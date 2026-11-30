@@ -18,6 +18,7 @@ jobs:
     env:
       ANDROID_HOME: /usr/lib/android-sdk
       JAVA_HOME: /usr/lib/jvm/java-17-openjdk-amd64
+      HOME: /github/home
     steps:
       - name: Checkout signing-key repository
         uses: actions/checkout@v4
@@ -75,6 +76,8 @@ jobs:
           set -eu
           yes | sdkmanager --licenses >/dev/null || true
           sdkmanager "platform-tools" "platforms;android-33" "platforms;android-34" "build-tools;33.0.2" "build-tools;34.0.0"
+          apt-get update -qq
+          apt-get install -y -qq curl unzip
           mkdir -p "$HOME/.config/godot" "$HOME/.local/share/godot/export_templates/4.3.stable"
           if [ ! -f "$HOME/.local/share/godot/export_templates/4.3.stable/android_release.apk" ]; then
             curl -fL --retry 3 "https://github.com/godotengine/godot/releases/download/4.3-stable/Godot_v4.3-stable_export_templates.tpz" -o /tmp/godot-templates.tpz
