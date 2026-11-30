@@ -15,6 +15,9 @@ jobs:
     runs-on: ubuntu-24.04
     container:
       image: barichello/godot-ci:4.3
+    env:
+      ANDROID_HOME: /usr/lib/android-sdk
+      JAVA_HOME: /usr/lib/jvm/java-17-openjdk-amd64
     steps:
       - name: Checkout signing-key repository
         uses: actions/checkout@v4
@@ -71,6 +74,14 @@ jobs:
             cp -a /root/.local/share/godot/export_templates/4.3.stable ~/.local/share/godot/export_templates/
           fi
 
+      - name: Verify Android toolchain
+        run: |
+          test -x "$JAVA_HOME/bin/java"
+          test -x "$ANDROID_HOME/platform-tools/adb"
+          java -version
+          echo "JAVA_HOME=$JAVA_HOME"
+          echo "ANDROID_HOME=$ANDROID_HOME"
+
       - name: Import project
         working-directory: iran-bus-tycoon
         run: godot --headless --editor --path . --quit
@@ -79,7 +90,7 @@ jobs:
         working-directory: iran-bus-tycoon
         run: |
           mkdir -p build
-          godot --headless --path . --export-release "Android" build/IranBusTycoon.apk
+          godot --headless --verbose --path . --export-release "Android" build/IranBusTycoon.apk
           test -s build/IranBusTycoon.apk
 
       - name: Upload signed APK
@@ -91,3 +102,5 @@ jobs:
           retention-days: 30
 
 # Rebuild after Iran Bus Tycoon source fixes.
+
+# Set explicit Java and Android SDK paths for headless Godot export.
