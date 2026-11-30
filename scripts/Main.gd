@@ -1021,7 +1021,7 @@ func _apply_responsive_layout():
 	# The five-item dock is the primary navigation on every screen size.
 	if bottom_navigation_bar != null and is_instance_valid(bottom_navigation_bar):
 		# Give the five primary touch targets more height on phones.
-		bottom_navigation_bar.custom_minimum_size.y = 178 if compact else 186
+		bottom_navigation_bar.custom_minimum_size.y = 150 if compact else 158
 	if main_navigation_grid != null and is_instance_valid(main_navigation_grid):
 		# Keep three columns on wider landscape phones so navigation does not
 		# consume most of the short screen; use two on portrait phones.
@@ -1182,7 +1182,7 @@ func _create_bottom_navigation(parent: VBoxContainer, compact_layout: bool):
 	bottom_navigation_bar = PanelContainer.new()
 	bottom_navigation_bar.name = "BottomNavigationBar"
 	bottom_navigation_bar.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	bottom_navigation_bar.custom_minimum_size = Vector2(0, 178 if compact_layout else 186)
+	bottom_navigation_bar.custom_minimum_size = Vector2(0, 150 if compact_layout else 158)
 	var dock_style = StyleBoxFlat.new()
 	dock_style.bg_color = Color("#34485b")
 	dock_style.border_color = Color("#8297a8")
@@ -1215,10 +1215,9 @@ func _create_bottom_navigation(parent: VBoxContainer, compact_layout: bool):
 		var button = Button.new()
 		button.name = "BottomNav_" + str(entry.id)
 		button.text = str(entry.icon) + "\n" + str(entry.label)
-		if str(entry.id) == "home":
-			button.tooltip_text = "با کشیدن به راست به نقشه برو؛ با کشیدن به چپ به شهر من برگرد."
+		
 		button.text_direction = Control.TEXT_DIRECTION_RTL if LanguageManager.is_rtl(ui_language) else Control.TEXT_DIRECTION_LTR
-		button.custom_minimum_size = Vector2(0, (142 if compact_layout else 150) if str(entry.id) == "home" else (168 if compact_layout else 176))
+		button.custom_minimum_size = Vector2(0, (122 if compact_layout else 130) if str(entry.id) == "home" else (138 if compact_layout else 146))
 		button.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		button.size_flags_stretch_ratio = 1.0
 		button.alignment = HORIZONTAL_ALIGNMENT_CENTER
@@ -1234,14 +1233,6 @@ func _create_bottom_navigation(parent: VBoxContainer, compact_layout: bool):
 			show_page(target_page)
 		)
 		item_column.add_child(button)
-		if str(entry.id) == "home":
-			var gesture_hint = Label.new()
-			gesture_hint.name = "HomeGestureHint"
-			gesture_hint.text = PersianText.reshaper("راست: نقشه | چپ: برگشت")
-			gesture_hint.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-			gesture_hint.add_theme_color_override("font_color", Color("#cbd5e1"))
-			_apply_font(gesture_hint, 10)
-			item_column.add_child(gesture_hint)
 		bottom_navigation_buttons[str(entry.id)] = button
 	_update_bottom_navigation()
 
@@ -1263,9 +1254,9 @@ func _update_bottom_navigation():
 			continue
 		var selected = str(id) == active_id
 		var style = StyleBoxFlat.new()
-		style.bg_color = Color("#17159a") if selected else Color(0, 0, 0, 0)
-		style.set_corner_radius_all(20 if selected else 8)
-		style.content_margin_top = 16 if selected else 13
+		style.bg_color = Color("#405a70") if selected else Color(0, 0, 0, 0)
+		style.set_corner_radius_all(12 if selected else 8)
+		style.content_margin_top = 10 if selected else 8
 		style.content_margin_bottom = 7
 		style.content_margin_left = 2
 		style.content_margin_right = 2
@@ -1278,7 +1269,7 @@ func _update_bottom_navigation():
 		button.add_theme_color_override("font_color", Color("#ffffff") if selected else Color("#e5edf5"))
 		button.scale = Vector2(1.0, 1.0)
 		# Keep every tab equally large; the active tab is highlighted by color only.
-		button.custom_minimum_size.y = 168 if bottom_navigation_bar != null and get_viewport_rect().size.x < 900.0 else 176
+		button.custom_minimum_size.y = 138 if bottom_navigation_bar != null and get_viewport_rect().size.x < 900.0 else 146
 
 
 func _build_ui():
