@@ -528,6 +528,7 @@ static func _make_vertical_road(owner):
 	var cross_section = HBoxContainer.new()
 	cross_section.add_theme_constant_override("separation", 0)
 	road.add_child(cross_section)
+	cross_section.add_child(_make_green_verge(true))
 	cross_section.add_child(_make_sidewalk(true))
 	var lane = VBoxContainer.new()
 	lane.name = "RoadLaneVertical"
@@ -542,9 +543,6 @@ static func _make_vertical_road(owner):
 		dash.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
 		lane.add_child(dash)
 	cross_section.add_child(_make_sidewalk(true))
-	var crossing = _make_crosswalk(true)
-	crossing.name = "RoadCrosswalkVertical"
-	lane.add_child(crossing)
 	return road
 
 
@@ -557,6 +555,7 @@ static func _make_horizontal_road(owner):
 	var cross_section = VBoxContainer.new()
 	cross_section.add_theme_constant_override("separation", 0)
 	road.add_child(cross_section)
+	cross_section.add_child(_make_green_verge(false))
 	cross_section.add_child(_make_sidewalk(false))
 	var lane = HBoxContainer.new()
 	lane.name = "RoadLaneHorizontal"
@@ -571,9 +570,6 @@ static func _make_horizontal_road(owner):
 		dash.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 		lane.add_child(dash)
 	cross_section.add_child(_make_sidewalk(false))
-	var crossing = _make_crosswalk(false)
-	crossing.name = "RoadCrosswalkHorizontal"
-	lane.add_child(crossing)
 	return road
 
 
@@ -594,12 +590,25 @@ static func _make_sidewalk(vertical):
 	var sidewalk = ColorRect.new()
 	sidewalk.color = Color("#9aa5a8")
 	if vertical:
-		sidewalk.custom_minimum_size.x = 5
+		sidewalk.custom_minimum_size.x = 6
 		sidewalk.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	else:
-		sidewalk.custom_minimum_size.y = 5
+		sidewalk.custom_minimum_size.y = 6
 		sidewalk.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	return sidewalk
+
+
+static func _make_green_verge(vertical):
+	var verge = ColorRect.new()
+	verge.name = "StreetGreenVerge"
+	verge.color = Color("#587b57")
+	if vertical:
+		verge.custom_minimum_size.x = 3
+		verge.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	else:
+		verge.custom_minimum_size.y = 3
+		verge.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	return verge
 
 
 static func _make_crosswalk(vertical):
@@ -629,13 +638,25 @@ static func _make_expansion_plot(owner):
 	style.set_border_width_all(1)
 	style.set_corner_radius_all(9)
 	plot.add_theme_stylebox_override("panel", style)
+	var park = VBoxContainer.new()
+	park.alignment = BoxContainer.ALIGNMENT_CENTER
+	park.add_theme_constant_override("separation", 2)
+	plot.add_child(park)
+	var trees = HBoxContainer.new()
+	trees.alignment = BoxContainer.ALIGNMENT_CENTER
+	trees.add_theme_constant_override("separation", 7)
+	park.add_child(trees)
+	for i in range(3):
+		var tree = Label.new()
+		tree.text = "🌳"
+		owner._apply_font(tree, 13)
+		trees.add_child(tree)
 	var label = Label.new()
-	label.text = owner.PersianText.reshaper("🌳\nفضای توسعه")
+	label.text = owner.PersianText.reshaper("فضای سبز و توسعه")
 	label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	label.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
 	owner._apply_font(label, 10)
-	label.add_theme_color_override("font_color", Color("#a7f3d0"))
-	plot.add_child(label)
+	label.add_theme_color_override("font_color", Color("#c5e6c2"))
+	park.add_child(label)
 	return plot
 
 
