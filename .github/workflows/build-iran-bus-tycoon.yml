@@ -1,0 +1,97 @@
+name: Build Iran Bus Tycoon with shared Android signing key
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - '.github/workflows/build-iran-bus-tycoon.yml'
+
+permissions:
+  contents: read
+
+jobs:
+  build-android:
+    runs-on: ubuntu-24.04
+    container:
+      image: barichello/godot-ci:4.3
+    steps:
+      - name: Checkout signing-key repository
+        uses: actions/checkout@v4
+
+      - name: Checkout Iran Bus Tycoon
+        uses: actions/checkout@v4
+        with:
+          repository: zekainstabot/iran-bus-tycoon
+          ref: main
+          path: iran-bus-tycoon
+
+      - name: Configure shared Android release signing key
+        working-directory: iran-bus-tycoon
+        env:
+          ANDROID_KEYSTORE_BASE64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
+          ANDROID_KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
+          ANDROID_KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
+        run: |
+          set -eu
+          test -n "$ANDROID_KEYSTORE_BASE64" || (echo "Missing source-repository secret: ANDROID_KEYSTORE_BASE64"; exit 1)
+          test -n "$ANDROID_KEYSTORE_PASSWORD" || (echo "Missing source-repository secret: ANDROID_KEYSTORE_PASSWORD"; exit 1)
+          test -n "$ANDROID_KEY_ALIAS" || (echo "Missing source-repository secret: ANDROID_KEY_ALIAS"; exit 1)
+          printf '%s' "$ANDROID_KEYSTORE_BASE64" | base64 --decode > /tmp/zeka-release.p12
+          test -s /tmp/zeka-release.p12
+          keytool -list -storetype PKCS12 -keystore /tmp/zeka-release.p12 -storepass "$ANDROID_KEYSTORE_PASSWORD" -alias "$ANDROID_KEY_ALIAS"
+          keytool -importkeystore -noprompt \
+            -srckeystore /tmp/zeka-release.p12 -srcstoretype PKCS12 \
+            -srcstorepass "$ANDROID_KEYSTORE_PASSWORD" -srcalias "$ANDROID_KEY_ALIAS" \
+            -destkeystore /tmp/zeka-release.keystore -deststoretype JKS \
+            -deststorepass "$ANDROID_KEYSTORE_PASSWORD" \
+            -destkeypass "$ANDROID_KEYSTORE_PASSWORD" -destalias "$ANDROID_KEY_ALIAS"
+          python3 - <<'PY'
+          import json, os
+          from pathlib import Path
+          p = Path("export_presets.cfg")
+          lines = p.read_text(encoding="utf-8").splitlines()
+          start = lines.index("[preset.0.options]") + 1
+          end = next((i for i in range(start, len(lines)) if lines[i].startswith("[preset.")), len(lines))
+          values = {
+              "keystore/release": "/tmp/zeka-release.keystore",
+              "keystore/release_user": os.environ["ANDROID_KEY_ALIAS"],
+              "keystore/release_password": os.environ["ANDROID_KEYSTORE_PASSWORD"],
+          }
+          for key, value in values.items():
+              entry = key + "=" + json.dumps(value)
+              found = next((i for i in range(start, end) if lines[i].startswith(key + "=")), None)
+              if found is None:
+                  lines.insert(end, entry)
+                  end += 1
+              else:
+                  lines[found] = entry
+          p.write_text("\n".join(lines) + "\n", encoding="utf-8")
+          PY
+
+      - name: Prepare Godot export templates
+        run: |
+          mkdir -p ~/.local/share/godot/export_templates/ ~/.config/
+          if [ -d /root/.config/godot ]; then cp -a /root/.config/godot ~/.config/; fi
+          if [ -d /root/.local/share/godot/export_templates/4.3.stable ]; then
+            cp -a /root/.local/share/godot/export_templates/4.3.stable ~/.local/share/godot/export_templates/
+          fi
+
+      - name: Import project
+        working-directory: iran-bus-tycoon
+        run: godot --headless --editor --path . --quit
+
+      - name: Export signed Android APK
+        working-directory: iran-bus-tycoon
+        run: |
+          mkdir -p build
+          godot --headless --path . --export-release "Android" build/IranBusTycoon.apk
+          test -s build/IranBusTycoon.apk
+
+      - name: Upload signed APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: IranBusTycoon-Android-Release-APK
+          path: iran-bus-tycoon/build/IranBusTycoon.apk
+          if-no-files-found: error
+          retention-days: 30
