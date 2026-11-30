@@ -89,3 +89,5 @@ jobs:
           path: iran-bus-tycoon/build/IranBusTycoon.apk
           if-no-files-found: error
           retention-days: 30
+
+# Rebuild after Iran Bus Tycoon source fixes.
