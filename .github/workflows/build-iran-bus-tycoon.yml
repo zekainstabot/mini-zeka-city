@@ -73,9 +73,17 @@ jobs:
       - name: Install Android SDK components and configure Godot
         run: |
           set -eu
+          export HOME=/root
           yes | sdkmanager --licenses >/dev/null || true
-          sdkmanager "platform-tools" "platforms;android-33" "build-tools;33.0.2"
-          mkdir -p "$HOME/.config/godot" "$HOME/.local/share/godot/export_templates/"
+          sdkmanager "platform-tools" "platforms;android-33" "platforms;android-34" "build-tools;33.0.2" "build-tools;34.0.0"
+          mkdir -p "$HOME/.config/godot" "$HOME/.local/share/godot/export_templates/4.3.stable"
+          if [ ! -f "$HOME/.local/share/godot/export_templates/4.3.stable/android_release.apk" ]; then
+            curl -fL --retry 3 "https://github.com/godotengine/godot/releases/download/4.3-stable/Godot_v4.3-stable_export_templates.tpz" -o /tmp/godot-templates.tpz
+            mkdir -p /tmp/godot-templates
+            unzip -q -o /tmp/godot-templates.tpz -d /tmp/godot-templates
+            test -d /tmp/godot-templates/templates
+            cp -a /tmp/godot-templates/templates/. "$HOME/.local/share/godot/export_templates/4.3.stable/"
+          fi
           cat > "$HOME/.config/godot/editor_settings-4.tres" <<EOF
           [gd_resource type="EditorSettings" format=3]
 
@@ -83,11 +91,9 @@ jobs:
           export/android/android_sdk_path = "$ANDROID_HOME"
           export/android/java_sdk_path = "$JAVA_HOME"
           EOF
-          if [ -d /root/.local/share/godot/export_templates/4.3.stable ]; then
-            cp -a /root/.local/share/godot/export_templates/4.3.stable "$HOME/.local/share/godot/export_templates/"
-          fi
           test -d "$ANDROID_HOME/build-tools/33.0.2"
-          test -d "$ANDROID_HOME/platforms/android-33"
+          test -d "$ANDROID_HOME/build-tools/34.0.0"
+          test -f "$HOME/.local/share/godot/export_templates/4.3.stable/android_release.apk"
           cat "$HOME/.config/godot/editor_settings-4.tres"
 
       - name: Verify Android toolchain
