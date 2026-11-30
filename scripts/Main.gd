@@ -3884,14 +3884,36 @@ func select_map_district(district_id):
 	selected_map_district_id = str(district_id)
 	selected_map_building_data = {}
 	show_page("map")
+	call_deferred("_scroll_map_selection_into_view", "SelectedDistrictDetails")
 
 
 func select_map_building(building_data):
 	selected_map_building_data = building_data.duplicate(true) if building_data is Dictionary else {}
 	selected_map_district_id = str(selected_map_building_data.get("district_id", selected_map_district_id))
 	show_page("map")
+	call_deferred("_scroll_map_selection_into_view", "SelectedMapBuildingDetails")
 
 
 func clear_selected_map_building():
 	selected_map_building_data = {}
 	show_page("map")
+
+
+func _scroll_map_selection_into_view(target_name):
+	if game_scroll_container == null or not is_instance_valid(game_scroll_container):
+		return
+	await get_tree().process_frame
+	await get_tree().process_frame
+	var target = content.find_child(str(target_name), true, false)
+	if target == null or not is_instance_valid(target):
+		return
+	var viewport_rect = game_scroll_container.get_global_rect()
+	var target_rect = target.get_global_rect()
+	var desired_scroll = game_scroll_container.scroll_vertical
+	if target_rect.position.y < viewport_rect.position.y + 12.0:
+		desired_scroll -= viewport_rect.position.y + 12.0 - target_rect.position.y
+	elif target_rect.end.y > viewport_rect.end.y - 12.0:
+		desired_scroll += target_rect.end.y - viewport_rect.end.y + 12.0
+	var scroll_bar = game_scroll_container.get_v_scroll_bar()
+	var max_scroll = max(0.0, scroll_bar.max_value - scroll_bar.page)
+	game_scroll_container.scroll_vertical = int(clamp(desired_scroll, 0.0, max_scroll))
