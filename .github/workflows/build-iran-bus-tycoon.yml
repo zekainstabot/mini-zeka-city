@@ -49,6 +49,8 @@ jobs:
             -destkeystore /tmp/zeka-release.keystore -deststoretype JKS \
             -deststorepass "$ANDROID_KEYSTORE_PASSWORD" \
             -destkeypass "$ANDROID_KEYSTORE_PASSWORD" -destalias "$ANDROID_KEY_ALIAS"
+          apt-get update -qq
+          apt-get install -y -qq python3
           python3 - <<'PY'
           import os
           path = "export_presets.cfg"
@@ -63,7 +65,7 @@ jobs:
           ]
           if marker not in data:
               raise SystemExit("Android export preset options section not found")
-          data = data.replace(marker, marker + "\\n" + "\\n".join(settings), 1)
+          data = data.replace(marker, marker + "\n" + "\n".join(settings), 1)
           open(path, "w", encoding="utf-8").write(data)
           PY
 
