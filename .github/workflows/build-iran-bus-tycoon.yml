@@ -140,3 +140,5 @@ jobs:
 # Rebuild with isolated debug keystore plus the shared production release key.
 
 # Trigger Android rebuild after explicit SDK target settings were added to the game preset.
+
+# Retry export with corrected Android preset.
