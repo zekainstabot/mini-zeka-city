@@ -165,14 +165,14 @@ static func _make_district_block(owner, district, index):
 
 	var accent = _district_color(index)
 	var style = StyleBoxFlat.new()
-	style.bg_color = Color("#24483f") if index % 2 == 0 else Color("#294d43")
-	style.border_color = Color("#facc15") if selected else Color("#54786a")
+	style.bg_color = Color("#344b3d") if index % 2 == 0 else Color("#3b5142")
+	style.border_color = Color("#facc15") if selected else Color("#718675")
 	style.set_border_width_all(2 if selected else 1)
-	style.set_corner_radius_all(12)
-	style.content_margin_left = 6
-	style.content_margin_right = 6
-	style.content_margin_top = 6
-	style.content_margin_bottom = 6
+	style.set_corner_radius_all(10)
+	style.content_margin_left = 8
+	style.content_margin_right = 8
+	style.content_margin_top = 8
+	style.content_margin_bottom = 8
 	panel.add_theme_stylebox_override("panel", style)
 
 	var stack = VBoxContainer.new()
@@ -207,10 +207,12 @@ static func _make_district_block(owner, district, index):
 	stats.add_theme_color_override("font_color", Color("#d1fae5"))
 	stack.add_child(stats)
 
-	var point_grid = VBoxContainer.new()
+	var point_grid = GridContainer.new()
+	point_grid.columns = 3
 	point_grid.name = "BuildingPointGrid_" + district_id
 	point_grid.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	point_grid.add_theme_constant_override("separation", 3)
+	point_grid.add_theme_constant_override("h_separation", 5)
+	point_grid.add_theme_constant_override("v_separation", 5)
 	stack.add_child(point_grid)
 
 	if buildings.is_empty():
@@ -221,18 +223,8 @@ static func _make_district_block(owner, district, index):
 		empty.add_theme_color_override("font_color", Color("#a7f3d0"))
 		point_grid.add_child(empty)
 	else:
-		for pair_start in range(0, buildings.size(), 2):
-			var building_row = HBoxContainer.new()
-			building_row.alignment = BoxContainer.ALIGNMENT_CENTER
-			building_row.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-			building_row.add_theme_constant_override("separation", 3)
-			point_grid.add_child(building_row)
-			building_row.add_child(_make_building_dot(owner, buildings[pair_start]))
-			if pair_start + 1 < buildings.size():
-				building_row.add_child(_make_small_road(owner))
-				building_row.add_child(_make_building_dot(owner, buildings[pair_start + 1]))
-			if pair_start + 2 < buildings.size():
-				point_grid.add_child(_make_small_road_vertical(owner))
+		for building in buildings:
+			point_grid.add_child(_make_building_dot(owner, building))
 
 	return panel
 
@@ -262,30 +254,30 @@ static func _make_small_road_vertical(owner):
 static func _make_building_dot(owner, building):
 	var dot = Button.new()
 	dot.name = "BuildingDot_" + str(building.get("map_key", "unknown"))
-	dot.text = "●"
+	dot.text = "⌂"
 	dot.tooltip_text = str(building.get("name", "ساختمان"))
-	dot.custom_minimum_size = Vector2(30, 30)
+	dot.custom_minimum_size = Vector2(42, 34)
 	dot.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
 	dot.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 	dot.flat = false
 	dot.focus_mode = Control.FOCUS_NONE
-	dot.add_theme_font_size_override("font_size", 21)
+	dot.add_theme_font_size_override("font_size", 19)
 	var tint = _building_color(str(building.get("building_id", "")), str(building.get("category", "")))
 	dot.add_theme_color_override("font_color", tint)
 	dot.add_theme_color_override("font_hover_color", tint.lightened(0.25))
 	dot.add_theme_color_override("font_pressed_color", tint.darkened(0.2))
 	var normal = StyleBoxFlat.new()
-	normal.bg_color = Color("#17372f")
+	normal.bg_color = Color("#263c35")
 	normal.border_color = tint.darkened(0.25)
 	normal.set_border_width_all(1)
-	normal.set_corner_radius_all(15)
+	normal.set_corner_radius_all(7)
 	dot.add_theme_stylebox_override("normal", normal)
 	var hover = normal.duplicate()
-	hover.bg_color = Color("#31574b")
+	hover.bg_color = Color("#496553")
 	hover.border_color = tint.lightened(0.2)
 	dot.add_theme_stylebox_override("hover", hover)
 	var pressed = normal.duplicate()
-	pressed.bg_color = Color("#0f2924")
+	pressed.bg_color = Color("#1b3028")
 	dot.add_theme_stylebox_override("pressed", pressed)
 	dot.pressed.connect(Callable(owner, "select_map_building").bind(building))
 	return dot
@@ -630,15 +622,15 @@ static func _make_crosswalk(vertical):
 static func _make_expansion_plot(owner):
 	var plot = PanelContainer.new()
 	plot.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	plot.custom_minimum_size = Vector2(0, 90)
+	plot.custom_minimum_size = Vector2(0, 100)
 	var style = StyleBoxFlat.new()
-	style.bg_color = Color("#203f38")
+	style.bg_color = Color("#304b3b")
 	style.border_color = Color("#416b5b")
 	style.set_border_width_all(1)
 	style.set_corner_radius_all(9)
 	plot.add_theme_stylebox_override("panel", style)
 	var label = Label.new()
-	label.text = owner.PersianText.reshaper("🌳\nزمین توسعه")
+	label.text = owner.PersianText.reshaper("🌳\nفضای توسعه")
 	label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	label.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
 	owner._apply_font(label, 10)
