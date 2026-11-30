@@ -73,7 +73,6 @@ jobs:
       - name: Install Android SDK components and configure Godot
         run: |
           set -eu
-          export HOME=/root
           yes | sdkmanager --licenses >/dev/null || true
           sdkmanager "platform-tools" "platforms;android-33" "platforms;android-34" "build-tools;33.0.2" "build-tools;34.0.0"
           mkdir -p "$HOME/.config/godot" "$HOME/.local/share/godot/export_templates/4.3.stable"
