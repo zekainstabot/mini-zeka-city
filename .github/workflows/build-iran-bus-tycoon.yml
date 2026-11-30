@@ -49,22 +49,24 @@ jobs:
             -destkeystore /tmp/zeka-release.keystore -deststoretype JKS \
             -deststorepass "$ANDROID_KEYSTORE_PASSWORD" \
             -destkeypass "$ANDROID_KEYSTORE_PASSWORD" -destalias "$ANDROID_KEY_ALIAS"
-          awk -v alias="$ANDROID_KEY_ALIAS" -v pass="$ANDROID_KEYSTORE_PASSWORD" '
-            function quote(s) {
-              gsub(/\\\\/, "\\\\\\\\", s)
-              gsub(/"/, "\\\\" ", s)
-              return "\\"" s "\\""
-            }
-            /^\\[preset\\.0\\.options\\]$/ {
-              print
-              print "keystore/release=" quote("/tmp/zeka-release.keystore")
-              print "keystore/release_user=" quote(alias)
-              print "keystore/release_password=" quote(pass)
-              next
-            }
-            { print }
-          ' export_presets.cfg > /tmp/export_presets.cfg
-          mv /tmp/export_presets.cfg export_presets.cfg
+          python3 - <<'PY'
+          import os
+          path = "export_presets.cfg"
+          data = open(path, encoding="utf-8").read()
+          marker = "[preset.0.options]"
+          def q(value):
+              return '"' + value.replace("\\", "\\\\").replace('"', '\\"') + '"'
+          settings = [
+              "keystore/release=" + q("/tmp/zeka-release.keystore"),
+              "keystore/release_user=" + q(os.environ["ANDROID_KEY_ALIAS"]),
+              "keystore/release_password=" + q(os.environ["ANDROID_KEYSTORE_PASSWORD"]),
+          ]
+          if marker not in data:
+              raise SystemExit("Android export preset options section not found")
+          data = data.replace(marker, marker + "\\n" + "\\n".join(settings), 1)
+          open(path, "w", encoding="utf-8").write(data)
+          PY
+
 
       - name: Install Android SDK components and configure Godot
         run: |
