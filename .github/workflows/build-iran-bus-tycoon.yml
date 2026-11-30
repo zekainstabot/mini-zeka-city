@@ -49,7 +49,13 @@ jobs:
             -srcstorepass "$ANDROID_KEYSTORE_PASSWORD" -srcalias "$ANDROID_KEY_ALIAS" \
             -destkeystore /tmp/zeka-release.keystore -deststoretype JKS \
             -deststorepass "$ANDROID_KEYSTORE_PASSWORD" \
-            -destkeypass "$ANDROID_KEYSTORE_PASSWORD" -destalias "$ANDROID_KEY_ALIAS"
+            -destkeypass "$ANDROID_KEYSTORE_PASSWORD" -destalias "$ANDROID_KEY_ALIAS" \
+            >/dev/null
+          keytool -genkeypair -noprompt -v \
+            -keystore /tmp/android-debug.keystore -storetype JKS \
+            -storepass android -keypass android -alias androiddebugkey \
+            -keyalg RSA -keysize 2048 -validity 10000 \
+            -dname "CN=Android Debug,O=Android,C=US" >/dev/null
           apt-get update -qq
           apt-get install -y -qq python3
           python3 - <<'PY'
@@ -63,6 +69,9 @@ jobs:
               "keystore/release=" + q("/tmp/zeka-release.keystore"),
               "keystore/release_user=" + q(os.environ["ANDROID_KEY_ALIAS"]),
               "keystore/release_password=" + q(os.environ["ANDROID_KEYSTORE_PASSWORD"]),
+              "keystore/debug=" + q("/tmp/android-debug.keystore"),
+              "keystore/debug_user=" + q("androiddebugkey"),
+              "keystore/debug_password=" + q("android"),
           ]
           if marker not in data:
               raise SystemExit("Android export preset options section not found")
@@ -126,4 +135,4 @@ jobs:
           if-no-files-found: error
           retention-days: 30
 
-# Rebuild after Android SDK and Godot export settings fix.
+# Rebuild with isolated debug keystore plus the shared production release key.
