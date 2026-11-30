@@ -118,7 +118,7 @@ static func _add_city_overview_panel(owner, city_state):
 	owner.content.add_child(panel)
 
 	var body = VBoxContainer.new()
-	body.add_theme_constant_override("separation", 8)
+	body.add_theme_constant_override("separation", 10)
 	panel.add_child(body)
 	var heading = Label.new()
 	heading.text = owner.PersianText.reshaper("نمای کلی شهر")
@@ -131,8 +131,8 @@ static func _add_city_overview_panel(owner, city_state):
 	grid.name = "CityOverviewGrid"
 	grid.columns = 2
 	grid.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	grid.add_theme_constant_override("h_separation", 8)
-	grid.add_theme_constant_override("v_separation", 8)
+	grid.add_theme_constant_override("h_separation", 10)
+	grid.add_theme_constant_override("v_separation", 10)
 	body.add_child(grid)
 	var employed = owner.game.get_employed_count()
 	var unemployed = owner.game.get_unemployed_count()
@@ -155,7 +155,7 @@ static func _add_overview_action(owner, parent, title_text, description_text, ta
 	var button = Button.new()
 	button.name = "HomeAction_" + str(target_page)
 	button.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	button.custom_minimum_size = Vector2(0, 82)
+	button.custom_minimum_size = Vector2(0, 88)
 	button.text = owner.PersianText.reshaper(str(title_text) + "\n" + str(description_text))
 	button.alignment = HORIZONTAL_ALIGNMENT_CENTER
 	button.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
@@ -166,10 +166,10 @@ static func _add_overview_action(owner, parent, title_text, description_text, ta
 	style.border_color = Color("#3b526a")
 	style.set_border_width_all(1)
 	style.set_corner_radius_all(10)
-	style.content_margin_left = 7
-	style.content_margin_right = 7
-	style.content_margin_top = 7
-	style.content_margin_bottom = 7
+	style.content_margin_left = 10
+	style.content_margin_right = 10
+	style.content_margin_top = 9
+	style.content_margin_bottom = 9
 	for style_name in ["normal", "hover", "pressed", "focus", "disabled"]:
 		button.add_theme_stylebox_override(style_name, style)
 	button.add_theme_color_override("font_color", Color("#f8fafc"))
