@@ -121,12 +121,21 @@ jobs:
         working-directory: iran-bus-tycoon
         run: godot --headless --editor --path . --quit
 
-      - name: Export signed Android APK
+      - name: Export signed Android APK with diagnostics
         working-directory: iran-bus-tycoon
         run: |
-          mkdir -p build
-          godot --headless --editor --path . --quit --verbose
-          godot --headless --verbose --path . --export-release "Android" build/IranBusTycoon.apk
+          mkdir -p build diagnostics
+          echo "=== Preset diagnostic dump ===" | tee diagnostics/export-diagnostics.txt
+          cat export_presets.cfg | tee -a diagnostics/export-diagnostics.txt
+          echo "=== Editor import diagnostic ===" | tee -a diagnostics/export-diagnostics.txt
+          godot --headless --editor --path . --quit --verbose 2>&1 | tee diagnostics/editor.log
+          echo "=== Android export diagnostic ===" | tee -a diagnostics/export-diagnostics.txt
+          set +e
+          godot --headless --verbose --path . --export-release "Android" build/IranBusTycoon.apk 2>&1 | tee diagnostics/export.log
+          EXPORT_STATUS=${PIPESTATUS:-}
+          set -e
+          echo "Export command output saved to diagnostics/export.log"
+          grep -Ein "error|warning|invalid|missing|failed|cannot|not found|configuration" diagnostics/export.log || true
           test -s build/IranBusTycoon.apk
 
       - name: Upload signed APK
@@ -142,3 +151,12 @@ jobs:
 # Trigger Android rebuild after explicit SDK target settings were added to the game preset.
 
 # Retry export with corrected Android preset.
+
+      - name: Upload export diagnostics on failure
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: IranBusTycoon-Export-Diagnostics
+          path: iran-bus-tycoon/diagnostics/
+          if-no-files-found: warn
+          retention-days: 7
