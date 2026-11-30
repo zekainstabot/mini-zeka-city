@@ -46,28 +46,7 @@ jobs:
             -destkeystore /tmp/zeka-release.keystore -deststoretype JKS \
             -deststorepass "$ANDROID_KEYSTORE_PASSWORD" \
             -destkeypass "$ANDROID_KEYSTORE_PASSWORD" -destalias "$ANDROID_KEY_ALIAS"
-          python3 - <<'PY'
-          import json, os
-          from pathlib import Path
-          p = Path("export_presets.cfg")
-          lines = p.read_text(encoding="utf-8").splitlines()
-          start = lines.index("[preset.0.options]") + 1
-          end = next((i for i in range(start, len(lines)) if lines[i].startswith("[preset.")), len(lines))
-          values = {
-              "keystore/release": "/tmp/zeka-release.keystore",
-              "keystore/release_user": os.environ["ANDROID_KEY_ALIAS"],
-              "keystore/release_password": os.environ["ANDROID_KEYSTORE_PASSWORD"],
-          }
-          for key, value in values.items():
-              entry = key + "=" + json.dumps(value)
-              found = next((i for i in range(start, end) if lines[i].startswith(key + "=")), None)
-              if found is None:
-                  lines.insert(end, entry)
-                  end += 1
-              else:
-                  lines[found] = entry
-          p.write_text("\n".join(lines) + "\n", encoding="utf-8")
-          PY
+          printf '\nkeystore/release="/tmp/zeka-release.keystore"\nkeystore/release_user="%s"\nkeystore/release_password="%s"\n' "$ANDROID_KEY_ALIAS" "$ANDROID_KEYSTORE_PASSWORD" >> export_presets.cfg
 
       - name: Prepare Godot export templates
         run: |
