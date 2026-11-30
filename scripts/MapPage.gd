@@ -8,7 +8,7 @@ static func build(owner, city_state):
 	var industrial = _collect_industrial_buildings(owner)
 
 	owner._add_label("🗺️ نقشه شهر", 24)
-	owner._add_label("شبکه خودکار معابر: خیابان اصلی بین محله‌ها، خیابان فرعی داخل محله و کوچه برای دسترسی ساختمان‌ها.", 13)
+	owner._add_label("محله‌ها، ساختمان‌ها و مسیرهای شهر", 12)
 
 	var map_panel = PanelContainer.new()
 	map_panel.name = "CityMapCanvas"
@@ -31,7 +31,7 @@ static func build(owner, city_state):
 
 	_add_map_header(owner, map_body, districts.size(), _count_all_buildings(owner))
 	_add_road_network_summary(owner, map_body, int(owner.game.state.get("road_level", 1)), _count_all_buildings(owner))
-	_add_map_compass(owner, map_body)
+	
 
 	if districts.is_empty():
 		_add_empty_city(owner, map_body)
@@ -57,7 +57,7 @@ static func build(owner, city_state):
 				map_body.add_child(_make_horizontal_road(owner))
 
 		_add_map_legend(owner, map_body)
-	_add_street_furniture(owner, map_body)
+	
 
 	_add_industrial_zone(owner, map_body, industrial)
 
@@ -119,7 +119,7 @@ static func _add_road_network_summary(owner, parent, road_level, building_count)
 	panel.add_theme_stylebox_override("panel", _road_style("#1b3440", "#496575", 9))
 	parent.add_child(panel)
 	var body = VBoxContainer.new()
-	body.add_theme_constant_override("separation", 4)
+	body.add_theme_constant_override("separation", 6)
 	panel.add_child(body)
 	var title = Label.new()
 	title.text = owner.PersianText.reshaper("🛣️ شبکه معابر شهر")
@@ -128,14 +128,14 @@ static func _add_road_network_summary(owner, parent, road_level, building_count)
 	title.add_theme_color_override("font_color", Color("#f1f5f9"))
 	body.add_child(title)
 	var detail = Label.new()
-	detail.text = owner.PersianText.reshaper("خیابان اصلی: اتصال محله‌ها  •  خیابان فرعی: مسیر داخل محله  •  کوچه: دسترسی ساختمان‌ها")
+	detail.text = owner.PersianText.reshaper("مسیرهای ارتباطی بین محله‌ها")
 	detail.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
 	detail.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	owner._apply_font(detail, 10)
+	owner._apply_font(detail, 11)
 	detail.add_theme_color_override("font_color", Color("#cbd5e1"))
 	body.add_child(detail)
 	var level = Label.new()
-	level.text = owner.PersianText.reshaper("کیفیت شبکه جاده‌ای: سطح %d از ۳  |  ساختمان‌های روی نقشه: %d" % [road_level, building_count])
+	level.text = owner.PersianText.reshaper("سطح معابر %d از ۳  •  %d ساختمان" % [road_level, building_count])
 	level.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
 	owner._apply_font(level, 10)
 	level.add_theme_color_override("font_color", Color("#86efac"))
@@ -168,7 +168,7 @@ static func _make_district_block(owner, district, index):
 	style.bg_color = Color("#24483f") if index % 2 == 0 else Color("#294d43")
 	style.border_color = Color("#facc15") if selected else Color("#54786a")
 	style.set_border_width_all(2 if selected else 1)
-	style.set_corner_radius_all(9)
+	style.set_corner_radius_all(12)
 	style.content_margin_left = 6
 	style.content_margin_right = 6
 	style.content_margin_top = 6
