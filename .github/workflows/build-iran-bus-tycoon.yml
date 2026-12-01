@@ -125,13 +125,13 @@ jobs:
         working-directory: iran-bus-tycoon
         run: |
           mkdir -p build diagnostics
-          echo "=== Preset diagnostic dump ===" | tee diagnostics/export-diagnostics.txt
-          cat export_presets.cfg | tee -a diagnostics/export-diagnostics.txt
+          echo "=== Sanitized preset diagnostic dump ===" | tee diagnostics/export-diagnostics.txt
+          sed -E 's#(keystore/[^=]+)=.*#\\1=<REDACTED>#' export_presets.cfg | tee -a diagnostics/export-diagnostics.txt
           echo "=== Editor import diagnostic ===" | tee -a diagnostics/export-diagnostics.txt
           godot --headless --editor --path . --quit --verbose 2>&1 | tee diagnostics/editor.log
           echo "=== Android export diagnostic ===" | tee -a diagnostics/export-diagnostics.txt
           set +e
-          godot --headless --verbose --path . --export-release "Android" build/IranBusTycoon.apk 2>&1 | tee diagnostics/export.log
+          godot --headless --editor --path . --export-release "Android" build/IranBusTycoon.apk --verbose 2>&1 | tee diagnostics/export.log
           EXPORT_STATUS=${PIPESTATUS:-}
           set -e
           echo "Export command output saved to diagnostics/export.log"
