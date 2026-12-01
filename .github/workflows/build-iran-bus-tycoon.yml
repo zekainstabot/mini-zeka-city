@@ -1,4 +1,5 @@
 name: Build Iran Bus Tycoon with shared Android signing key
+# Rebuild after Motorpolia-inspired map presentation update.
 # Rebuild after geographic projection correction.
 # Rebuild after initial unlock is limited to Tabriz.
 # Re-run after province polygon triangulation fix
