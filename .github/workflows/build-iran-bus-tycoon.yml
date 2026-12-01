@@ -140,7 +140,7 @@ jobs:
           godot --headless --path . --quit-after 5 --verbose 2>&1 | tee /tmp/godot-runtime.log
           RUNTIME_STATUS=${PIPESTATUS[0]}
           set -e
-          if [ "$RUNTIME_STATUS" -ne 0 ] || grep -Ein "SCRIPT ERROR:|Parse Error:|Failed to load script|ERROR:.*(loading|parse|script|resource)" /tmp/godot-runtime.log; then
+          if [ "$RUNTIME_STATUS" -ne 0 ] || grep -Ein "SCRIPT ERROR:|Parse Error:|Failed to load script|ERROR:|Invalid polygon data|triangulation failed" /tmp/godot-runtime.log; then
             echo "::error::Headless game startup test failed. APK export is blocked."
             exit 1
           fi
@@ -202,3 +202,5 @@ jobs:
 # Rebuild after correcting portrait map placement and adding visible province count.
 
 # Rebuild after fixing the map draw script conditional.
+
+# Trigger build to validate scanline-rendered province map.
