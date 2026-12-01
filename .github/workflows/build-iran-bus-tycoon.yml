@@ -5,6 +5,7 @@ name: Build Iran Bus Tycoon with shared Android signing key
 # Rebuild after initial unlock is limited to Tabriz.
 # Re-run after province polygon triangulation fix
 # Verification trigger: Rect2 map bounds fix
+# Trigger release build for current Iran Bus Tycoon source.
 
 on:
   workflow_dispatch:
@@ -50,18 +51,8 @@ jobs:
           printf '%s' "$ANDROID_KEYSTORE_BASE64" | base64 --decode > /tmp/zeka-release.p12
           test -s /tmp/zeka-release.p12
           keytool -list -storetype PKCS12 -keystore /tmp/zeka-release.p12 -storepass "$ANDROID_KEYSTORE_PASSWORD" -alias "$ANDROID_KEY_ALIAS"
-          keytool -importkeystore -noprompt \
-            -srckeystore /tmp/zeka-release.p12 -srcstoretype PKCS12 \
-            -srcstorepass "$ANDROID_KEYSTORE_PASSWORD" -srcalias "$ANDROID_KEY_ALIAS" \
-            -destkeystore /tmp/zeka-release.keystore -deststoretype JKS \
-            -deststorepass "$ANDROID_KEYSTORE_PASSWORD" \
-            -destkeypass "$ANDROID_KEYSTORE_PASSWORD" -destalias "$ANDROID_KEY_ALIAS" \
-            >/dev/null
-          keytool -genkeypair -noprompt -v \
-            -keystore /tmp/android-debug.keystore -storetype JKS \
-            -storepass android -keypass android -alias androiddebugkey \
-            -keyalg RSA -keysize 2048 -validity 10000 \
-            -dname "CN=Android Debug,O=Android,C=US" >/dev/null
+          keytool -importkeystore -noprompt -srckeystore /tmp/zeka-release.p12 -srcstoretype PKCS12 -srcstorepass "$ANDROID_KEYSTORE_PASSWORD" -srcalias "$ANDROID_KEY_ALIAS" -destkeystore /tmp/zeka-release.keystore -deststoretype JKS -deststorepass "$ANDROID_KEYSTORE_PASSWORD" -destkeypass "$ANDROID_KEYSTORE_PASSWORD" -destalias "$ANDROID_KEY_ALIAS" >/dev/null
+          keytool -genkeypair -noprompt -v -keystore /tmp/android-debug.keystore -storetype JKS -storepass android -keypass android -alias androiddebugkey -keyalg RSA -keysize 2048 -validity 10000 -dname "CN=Android Debug,O=Android,C=US" >/dev/null
           apt-get update -qq
           apt-get install -y -qq python3
           python3 - <<'PY'
@@ -71,20 +62,11 @@ jobs:
           marker = "[preset.0.options]"
           def q(value):
               return '"' + value.replace("\\", "\\\\").replace('"', '\\"') + '"'
-          settings = [
-              "keystore/release=" + q("/tmp/zeka-release.keystore"),
-              "keystore/release_user=" + q(os.environ["ANDROID_KEY_ALIAS"]),
-              "keystore/release_password=" + q(os.environ["ANDROID_KEYSTORE_PASSWORD"]),
-              "keystore/debug=" + q("/tmp/android-debug.keystore"),
-              "keystore/debug_user=" + q("androiddebugkey"),
-              "keystore/debug_password=" + q("android"),
-          ]
-          if marker not in data:
-              raise SystemExit("Android export preset options section not found")
-          data = data.replace(marker, marker + "\n" + "\n".join(settings), 1)
+          settings = ["keystore/release=" + q("/tmp/zeka-release.keystore"), "keystore/release_user=" + q(os.environ["ANDROID_KEY_ALIAS"]), "keystore/release_password=" + q(os.environ["ANDROID_KEYSTORE_PASSWORD"]), "keystore/debug=" + q("/tmp/android-debug.keystore"), "keystore/debug_user=" + q("androiddebugkey"), "keystore/debug_password=" + q("android")]
+          if marker not in data: raise SystemExit("Android export preset options section not found")
+          data = data.replace(marker, marker + "\\n" + "\\n".join(settings), 1)
           open(path, "w", encoding="utf-8").write(data)
           PY
-
 
       - name: Install Android SDK components and configure Godot
         run: |
@@ -103,7 +85,6 @@ jobs:
           fi
           cat > "$HOME/.config/godot/editor_settings-4.tres" <<EOF
           [gd_resource type="EditorSettings" format=3]
-
           [resource]
           export/android/android_sdk_path = "$ANDROID_HOME"
           export/android/java_sdk_path = "$JAVA_HOME"
@@ -112,7 +93,6 @@ jobs:
           test -d "$ANDROID_HOME/build-tools/34.0.0"
           test -d "$ANDROID_HOME/build-tools/35.0.0"
           test -f "$HOME/.local/share/godot/export_templates/4.3.stable/android_release.apk"
-          cat "$HOME/.config/godot/editor_settings-4.tres"
 
       - name: Verify Android toolchain
         run: |
@@ -121,51 +101,34 @@ jobs:
           java -version
           echo "JAVA_HOME=$JAVA_HOME"
           echo "ANDROID_HOME=$ANDROID_HOME"
-          ls -la "$ANDROID_HOME/build-tools"
 
       - name: Syntax and headless startup tests (required before APK export)
         working-directory: iran-bus-tycoon
         shell: bash
         run: |
           set -Eeuo pipefail
-
           echo "=== Test 1/2: Godot editor import and GDScript parsing ==="
           set +e
           godot --headless --editor --path . --quit --verbose 2>&1 | tee /tmp/godot-import.log
           IMPORT_STATUS=${PIPESTATUS[0]}
           set -e
-          if [ "$IMPORT_STATUS" -ne 0 ] || grep -Ein "SCRIPT ERROR:|Parse Error:|Failed to load script|Parse error" /tmp/godot-import.log; then
-            echo "::error::GDScript syntax/import test failed. APK export is blocked."
-            exit 1
-          fi
-
+          if [ "$IMPORT_STATUS" -ne 0 ] || grep -Ein "SCRIPT ERROR:|Parse Error:|Failed to load script|Parse error" /tmp/godot-import.log; then echo "::error::GDScript syntax/import test failed. APK export is blocked."; exit 1; fi
           echo "=== Test 2/2: Run the actual game scene headlessly ==="
           set +e
           godot --headless --path . --quit-after 5 --verbose 2>&1 | tee /tmp/godot-runtime.log
           RUNTIME_STATUS=${PIPESTATUS[0]}
           set -e
-          if [ "$RUNTIME_STATUS" -ne 0 ] || grep -Ein "SCRIPT ERROR:|Parse Error:|Failed to load script|ERROR:|Invalid polygon data|triangulation failed" /tmp/godot-runtime.log; then
-            echo "::error::Headless game startup test failed. APK export is blocked."
-            exit 1
-          fi
-
+          if [ "$RUNTIME_STATUS" -ne 0 ] || grep -Ein "SCRIPT ERROR:|Parse Error:|Failed to load script|ERROR:|Invalid polygon data|triangulation failed" /tmp/godot-runtime.log; then echo "::error::Headless game startup test failed. APK export is blocked."; exit 1; fi
           echo "PASS: GDScript syntax/import and headless startup tests."
 
       - name: Export signed Android APK with diagnostics
         working-directory: iran-bus-tycoon
         run: |
           mkdir -p build diagnostics
-          echo "=== Sanitized preset diagnostic dump ===" | tee diagnostics/export-diagnostics.txt
-          sed -E 's#(keystore/[^=]+)=.*#\\1=<REDACTED>#' export_presets.cfg | tee -a diagnostics/export-diagnostics.txt
-          echo "=== Editor import diagnostic ===" | tee -a diagnostics/export-diagnostics.txt
+          sed -E 's#(keystore/[^=]+)=.*#\\1=<REDACTED>#' export_presets.cfg > diagnostics/export-diagnostics.txt
           godot --headless --editor --path . --quit --verbose 2>&1 | tee diagnostics/editor.log
-          echo "=== Android export diagnostic ===" | tee -a diagnostics/export-diagnostics.txt
-          set +e
+          set -o pipefail
           godot --headless --editor --path . --export-release "Android" build/IranBusTycoon.apk --verbose 2>&1 | tee diagnostics/export.log
-          EXPORT_STATUS=${PIPESTATUS:-}
-          set -e
-          echo "Export command output saved to diagnostics/export.log"
-          grep -Ein "error|warning|invalid|missing|failed|cannot|not found|configuration" diagnostics/export.log || true
           test -s build/IranBusTycoon.apk
 
       - name: Upload signed APK
@@ -176,12 +139,6 @@ jobs:
           if-no-files-found: error
           retention-days: 30
 
-# Rebuild with isolated debug keystore plus the shared production release key.
-
-# Trigger Android rebuild after explicit SDK target settings were added to the game preset.
-
-# Retry export with corrected Android preset.
-
       - name: Upload export diagnostics on failure
         if: failure()
         uses: actions/upload-artifact@v4
@@ -190,21 +147,3 @@ jobs:
           path: iran-bus-tycoon/diagnostics/
           if-no-files-found: warn
           retention-days: 7
-
-# Rebuild after correcting Android project-name validation in Iran Bus Tycoon.
-
-# Rebuild after enabling Android ETC2 ASTC texture import support.
-
-# Rebuild with portrait orientation locked in project settings.
-
-# Trigger rebuild using the existing shared production signing key for the latest Iran Bus Tycoon map diagnostics.
-
-# Rebuild after improving province map visibility and contrast.
-
-# Rebuild with the framed, higher-contrast province map.
-
-# Rebuild after correcting portrait map placement and adding visible province count.
-
-# Rebuild after fixing the map draw script conditional.
-
-# Trigger build to validate scanline-rendered province map.
