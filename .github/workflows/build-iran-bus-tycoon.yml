@@ -117,16 +117,33 @@ jobs:
           echo "ANDROID_HOME=$ANDROID_HOME"
           ls -la "$ANDROID_HOME/build-tools"
 
-      - name: Import project and fail on script parse errors
+      - name: Syntax and headless startup tests (required before APK export)
         working-directory: iran-bus-tycoon
         shell: bash
         run: |
-          set -o pipefail
+          set -Eeuo pipefail
+
+          echo "=== Test 1/2: Godot editor import and GDScript parsing ==="
+          set +e
           godot --headless --editor --path . --quit --verbose 2>&1 | tee /tmp/godot-import.log
-          if grep -E "SCRIPT ERROR: Parse Error|Failed to load script" /tmp/godot-import.log; then
-            echo "::error::Godot script parse errors detected; refusing to export a broken APK."
+          IMPORT_STATUS=${PIPESTATUS[0]}
+          set -e
+          if [ "$IMPORT_STATUS" -ne 0 ] || grep -Ein "SCRIPT ERROR:|Parse Error:|Failed to load script|Parse error" /tmp/godot-import.log; then
+            echo "::error::GDScript syntax/import test failed. APK export is blocked."
             exit 1
           fi
+
+          echo "=== Test 2/2: Run the actual game scene headlessly ==="
+          set +e
+          godot --headless --path . --quit-after 5 --verbose 2>&1 | tee /tmp/godot-runtime.log
+          RUNTIME_STATUS=${PIPESTATUS[0]}
+          set -e
+          if [ "$RUNTIME_STATUS" -ne 0 ] || grep -Ein "SCRIPT ERROR:|Parse Error:|Failed to load script|ERROR:.*(loading|parse|script|resource)" /tmp/godot-runtime.log; then
+            echo "::error::Headless game startup test failed. APK export is blocked."
+            exit 1
+          fi
+
+          echo "PASS: GDScript syntax/import and headless startup tests."
 
       - name: Export signed Android APK with diagnostics
         working-directory: iran-bus-tycoon
