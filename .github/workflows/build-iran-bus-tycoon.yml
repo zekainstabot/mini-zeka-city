@@ -117,9 +117,15 @@ jobs:
           echo "ANDROID_HOME=$ANDROID_HOME"
           ls -la "$ANDROID_HOME/build-tools"
 
-      - name: Import project
+      - name: Import project and fail on script parse errors
         working-directory: iran-bus-tycoon
-        run: godot --headless --editor --path . --quit
+        run: |
+          set -o pipefail
+          godot --headless --editor --path . --quit --verbose 2>&1 | tee /tmp/godot-import.log
+          if grep -E "SCRIPT ERROR: Parse Error|Failed to load script" /tmp/godot-import.log; then
+            echo "::error::Godot script parse errors detected; refusing to export a broken APK."
+            exit 1
+          fi
 
       - name: Export signed Android APK with diagnostics
         working-directory: iran-bus-tycoon
