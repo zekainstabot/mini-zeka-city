@@ -85,3 +85,5 @@ jobs:
           retention-days: 7
 
 # Rebuild after fixing GDScript newline escapes in the game repository.
+
+# Rebuild after making zoom controls visible in the map draw pass.
