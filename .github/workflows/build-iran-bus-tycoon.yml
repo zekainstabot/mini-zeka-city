@@ -53,7 +53,20 @@ jobs:
           keytool -list -storetype PKCS12 -keystore /tmp/zeka-release.p12 -storepass "$ANDROID_KEYSTORE_PASSWORD" -alias "$ANDROID_KEY_ALIAS"
           keytool -importkeystore -noprompt -srckeystore /tmp/zeka-release.p12 -srcstoretype PKCS12 -srcstorepass "$ANDROID_KEYSTORE_PASSWORD" -srcalias "$ANDROID_KEY_ALIAS" -destkeystore /tmp/zeka-release.keystore -deststoretype JKS -deststorepass "$ANDROID_KEYSTORE_PASSWORD" -destkeypass "$ANDROID_KEYSTORE_PASSWORD" -destalias "$ANDROID_KEY_ALIAS" >/dev/null
           keytool -genkeypair -noprompt -v -keystore /tmp/android-debug.keystore -storetype JKS -storepass android -keypass android -alias androiddebugkey -keyalg RSA -keysize 2048 -validity 10000 -dname "CN=Android Debug,O=Android,C=US" >/dev/null
-          apt-get update -qq
+          command -v perl
+          export RELEASE_KEYSTORE=/tmp/zeka-release.keystore
+          export RELEASE_ALIAS="$ANDROID_KEY_ALIAS"
+          export RELEASE_PASSWORD="$ANDROID_KEYSTORE_PASSWORD"
+          export DEBUG_KEYSTORE=/tmp/android-debug.keystore
+          perl -0pi -e '
+            sub qcfg { my $v = shift; $v =~ s/\\\\/\\\\\\\\/g; $v =~ s/"/\\\\\\"/g; return qq{"$v"}; }
+            $settings = "keystore/release=" . qcfg($ENV{RELEASE_KEYSTORE}) . "\\n"
+              . "keystore/release_user=" . qcfg($ENV{RELEASE_ALIAS}) . "\\n"
+              . "keystore/release_password=" . qcfg($ENV{RELEASE_PASSWORD}) . "\\n"
+              . "keystore/debug=" . qcfg($ENV{DEBUG_KEYSTORE}) . "\\n"
+              . "keystore/debug_user=" . qcfg("androiddebugkey") . "\\n"
+              . "keystore/debug_password=" . qcfg("android") . "\\n";
+            s/\\[preset\\.0\\.options\\]\\n/\          apt-get update -qq
           apt-get install -y -qq python3
           python3 - <<'PY'
           import os
@@ -66,7 +79,8 @@ jobs:
           if marker not in data: raise SystemExit("Android export preset options section not found")
           data = data.replace(marker, marker + "\n" + "\n".join(settings), 1)
           open(path, "w", encoding="utf-8").write(data)
-          PY
+          PY$settings/ or die "Android export preset options section not found\\n";
+          ' export_presets.cfg
 
       - name: Install Android SDK components and configure Godot
         run: |
