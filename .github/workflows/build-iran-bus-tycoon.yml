@@ -162,3 +162,5 @@ jobs:
           retention-days: 7
 
 # Rebuild after correcting Android project-name validation in Iran Bus Tycoon.
+
+# Rebuild after enabling Android ETC2 ASTC texture import support.
