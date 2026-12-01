@@ -1,4 +1,5 @@
 name: Build Iran Bus Tycoon Android APK
+# Rebuild trigger for latest Iran Bus Tycoon map updates (Dec 2026)
 on:
   workflow_dispatch:
   push:
