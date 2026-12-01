@@ -93,3 +93,5 @@ jobs:
 # Rebuild with lower-cost province rendering for smoother pinch zoom.
 
 # Rebuild after adding continuous underlay to hide white province seams.
+
+# Rebuild with locked city markers hidden.
