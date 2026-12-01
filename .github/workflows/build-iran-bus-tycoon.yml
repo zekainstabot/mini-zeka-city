@@ -177,3 +177,5 @@ jobs:
 # Trigger rebuild using the existing shared production signing key for the latest Iran Bus Tycoon map diagnostics.
 
 # Rebuild after improving province map visibility and contrast.
+
+# Rebuild with the framed, higher-contrast province map.
