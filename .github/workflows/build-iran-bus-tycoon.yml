@@ -179,3 +179,5 @@ jobs:
 # Rebuild after improving province map visibility and contrast.
 
 # Rebuild with the framed, higher-contrast province map.
+
+# Rebuild after correcting portrait map placement and adding visible province count.
