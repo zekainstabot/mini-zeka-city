@@ -181,3 +181,5 @@ jobs:
 # Rebuild with the framed, higher-contrast province map.
 
 # Rebuild after correcting portrait map placement and adding visible province count.
+
+# Rebuild after fixing the map draw script conditional.
