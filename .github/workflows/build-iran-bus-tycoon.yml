@@ -89,3 +89,5 @@ jobs:
 # Rebuild after making zoom controls visible in the map draw pass.
 
 # Rebuild after adding two-finger pinch-to-zoom support.
+
+# Rebuild with lower-cost province rendering for smoother pinch zoom.
