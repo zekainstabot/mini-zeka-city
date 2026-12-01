@@ -87,3 +87,5 @@ jobs:
 # Rebuild after fixing GDScript newline escapes in the game repository.
 
 # Rebuild after making zoom controls visible in the map draw pass.
+
+# Rebuild after adding two-finger pinch-to-zoom support.
