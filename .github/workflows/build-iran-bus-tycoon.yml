@@ -95,3 +95,5 @@ jobs:
 # Rebuild after adding continuous underlay to hide white province seams.
 
 # Rebuild with locked city markers hidden.
+
+# Rebuild after removing zoom buttons; pinch gesture remains enabled.
