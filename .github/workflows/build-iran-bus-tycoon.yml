@@ -119,6 +119,7 @@ jobs:
 
       - name: Import project and fail on script parse errors
         working-directory: iran-bus-tycoon
+        shell: bash
         run: |
           set -o pipefail
           godot --headless --editor --path . --quit --verbose 2>&1 | tee /tmp/godot-import.log
