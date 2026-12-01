@@ -160,3 +160,5 @@ jobs:
           path: iran-bus-tycoon/diagnostics/
           if-no-files-found: warn
           retention-days: 7
+
+# Rebuild after correcting Android project-name validation in Iran Bus Tycoon.
