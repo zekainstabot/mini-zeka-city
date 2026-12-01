@@ -64,7 +64,7 @@ jobs:
               return '"' + value.replace("\\", "\\\\").replace('"', '\\"') + '"'
           settings = ["keystore/release=" + q("/tmp/zeka-release.keystore"), "keystore/release_user=" + q(os.environ["ANDROID_KEY_ALIAS"]), "keystore/release_password=" + q(os.environ["ANDROID_KEYSTORE_PASSWORD"]), "keystore/debug=" + q("/tmp/android-debug.keystore"), "keystore/debug_user=" + q("androiddebugkey"), "keystore/debug_password=" + q("android")]
           if marker not in data: raise SystemExit("Android export preset options section not found")
-          data = data.replace(marker, marker + "\\n" + "\\n".join(settings), 1)
+          data = data.replace(marker, marker + "\n" + "\n".join(settings), 1)
           open(path, "w", encoding="utf-8").write(data)
           PY
 
@@ -123,6 +123,7 @@ jobs:
 
       - name: Export signed Android APK with diagnostics
         working-directory: iran-bus-tycoon
+        shell: bash
         run: |
           mkdir -p build diagnostics
           sed -E 's#(keystore/[^=]+)=.*#\\1=<REDACTED>#' export_presets.cfg > diagnostics/export-diagnostics.txt
