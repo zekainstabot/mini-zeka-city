@@ -91,3 +91,5 @@ jobs:
 # Rebuild after adding two-finger pinch-to-zoom support.
 
 # Rebuild with lower-cost province rendering for smoother pinch zoom.
+
+# Rebuild after adding continuous underlay to hide white province seams.
