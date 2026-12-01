@@ -166,3 +166,5 @@ jobs:
 # Rebuild after enabling Android ETC2 ASTC texture import support.
 
 # Rebuild with portrait orientation locked in project settings.
+
+# Trigger rebuild using the existing shared production signing key for the latest Iran Bus Tycoon map diagnostics.
