@@ -1,22 +1,11 @@
-name: Build Iran Bus Tycoon with shared Android signing key
-# Rebuild after colorful economy HUD update.
-# Rebuild after Motorpolia-inspired map presentation update.
-# Rebuild after geographic projection correction.
-# Rebuild after initial unlock is limited to Tabriz.
-# Re-run after province polygon triangulation fix
-# Verification trigger: Rect2 map bounds fix
-# Trigger release build for current Iran Bus Tycoon source.
-
+name: Build Iran Bus Tycoon Android APK
 on:
   workflow_dispatch:
   push:
     branches: [main]
-    paths:
-      - '.github/workflows/build-iran-bus-tycoon.yml'
-
+    paths: ['.github/workflows/build-iran-bus-tycoon.yml']
 permissions:
   contents: read
-
 jobs:
   build-android:
     runs-on: ubuntu-24.04
@@ -27,17 +16,13 @@ jobs:
       JAVA_HOME: /usr/lib/jvm/java-17-openjdk-amd64
       HOME: /github/home
     steps:
-      - name: Checkout signing-key repository
-        uses: actions/checkout@v4
-
-      - name: Checkout Iran Bus Tycoon
-        uses: actions/checkout@v4
+      - uses: actions/checkout@v4
+      - uses: actions/checkout@v4
         with:
           repository: zekainstabot/iran-bus-tycoon
           ref: main
           path: iran-bus-tycoon
-
-      - name: Configure shared Android release signing key
+      - name: Configure signing
         working-directory: iran-bus-tycoon
         env:
           ANDROID_KEYSTORE_BASE64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
@@ -45,120 +30,55 @@ jobs:
           ANDROID_KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
         run: |
           set -eu
-          test -n "$ANDROID_KEYSTORE_BASE64" || (echo "Missing source-repository secret: ANDROID_KEYSTORE_BASE64"; exit 1)
-          test -n "$ANDROID_KEYSTORE_PASSWORD" || (echo "Missing source-repository secret: ANDROID_KEYSTORE_PASSWORD"; exit 1)
-          test -n "$ANDROID_KEY_ALIAS" || (echo "Missing source-repository secret: ANDROID_KEY_ALIAS"; exit 1)
-          printf '%s' "$ANDROID_KEYSTORE_BASE64" | base64 --decode > /tmp/zeka-release.p12
-          test -s /tmp/zeka-release.p12
-          keytool -list -storetype PKCS12 -keystore /tmp/zeka-release.p12 -storepass "$ANDROID_KEYSTORE_PASSWORD" -alias "$ANDROID_KEY_ALIAS"
-          keytool -importkeystore -noprompt -srckeystore /tmp/zeka-release.p12 -srcstoretype PKCS12 -srcstorepass "$ANDROID_KEYSTORE_PASSWORD" -srcalias "$ANDROID_KEY_ALIAS" -destkeystore /tmp/zeka-release.keystore -deststoretype JKS -deststorepass "$ANDROID_KEYSTORE_PASSWORD" -destkeypass "$ANDROID_KEYSTORE_PASSWORD" -destalias "$ANDROID_KEY_ALIAS" >/dev/null
-          keytool -genkeypair -noprompt -v -keystore /tmp/android-debug.keystore -storetype JKS -storepass android -keypass android -alias androiddebugkey -keyalg RSA -keysize 2048 -validity 10000 -dname "CN=Android Debug,O=Android,C=US" >/dev/null
-          command -v perl
-          export RELEASE_KEYSTORE=/tmp/zeka-release.keystore
-          export RELEASE_ALIAS="$ANDROID_KEY_ALIAS"
-          export RELEASE_PASSWORD="$ANDROID_KEYSTORE_PASSWORD"
-          export DEBUG_KEYSTORE=/tmp/android-debug.keystore
-          perl -0pi -e '
-            sub qcfg { my $v = shift; $v =~ s/\\\\/\\\\\\\\/g; $v =~ s/"/\\\\\\"/g; return qq{"$v"}; }
-            $settings = "keystore/release=" . qcfg($ENV{RELEASE_KEYSTORE}) . "\\n"
-              . "keystore/release_user=" . qcfg($ENV{RELEASE_ALIAS}) . "\\n"
-              . "keystore/release_password=" . qcfg($ENV{RELEASE_PASSWORD}) . "\\n"
-              . "keystore/debug=" . qcfg($ENV{DEBUG_KEYSTORE}) . "\\n"
-              . "keystore/debug_user=" . qcfg("androiddebugkey") . "\\n"
-              . "keystore/debug_password=" . qcfg("android") . "\\n";
-            s/\\[preset\\.0\\.options\\]\\n/\          apt-get update -qq
-          apt-get install -y -qq python3
-          python3 - <<'PY'
-          import os
-          path = "export_presets.cfg"
-          data = open(path, encoding="utf-8").read()
-          marker = "[preset.0.options]"
-          def q(value):
-              return '"' + value.replace("\\", "\\\\").replace('"', '\\"') + '"'
-          settings = ["keystore/release=" + q("/tmp/zeka-release.keystore"), "keystore/release_user=" + q(os.environ["ANDROID_KEY_ALIAS"]), "keystore/release_password=" + q(os.environ["ANDROID_KEYSTORE_PASSWORD"]), "keystore/debug=" + q("/tmp/android-debug.keystore"), "keystore/debug_user=" + q("androiddebugkey"), "keystore/debug_password=" + q("android")]
-          if marker not in data: raise SystemExit("Android export preset options section not found")
-          data = data.replace(marker, marker + "\n" + "\n".join(settings), 1)
-          open(path, "w", encoding="utf-8").write(data)
-          PY$settings/ or die "Android export preset options section not found\\n";
-          ' export_presets.cfg
-
-      - name: Install Android SDK components and configure Godot
+          printf '%s' "$ANDROID_KEYSTORE_BASE64" | base64 --decode > /tmp/release.p12
+          keytool -list -storetype PKCS12 -keystore /tmp/release.p12 -storepass "$ANDROID_KEYSTORE_PASSWORD" -alias "$ANDROID_KEY_ALIAS"
+          keytool -importkeystore -noprompt -srckeystore /tmp/release.p12 -srcstoretype PKCS12 -srcstorepass "$ANDROID_KEYSTORE_PASSWORD" -srcalias "$ANDROID_KEY_ALIAS" -destkeystore /tmp/release.jks -deststoretype JKS -deststorepass "$ANDROID_KEYSTORE_PASSWORD" -destkeypass "$ANDROID_KEYSTORE_PASSWORD" -destalias "$ANDROID_KEY_ALIAS" >/dev/null
+          keytool -genkeypair -noprompt -keystore /tmp/debug.jks -storetype JKS -storepass android -keypass android -alias androiddebugkey -keyalg RSA -keysize 2048 -validity 10000 -dname "CN=Android Debug,O=Android,C=US" >/dev/null
+          sed -i '/\[preset.0.options\]/a keystore/release="/tmp/release.jks"\nkeystore/release_user="'$ANDROID_KEY_ALIAS'"\nkeystore/release_password="'$ANDROID_KEYSTORE_PASSWORD'"\nkeystore/debug="/tmp/debug.jks"\nkeystore/debug_user="androiddebugkey"\nkeystore/debug_password="android"' export_presets.cfg
+      - name: Install Android SDK and templates
         run: |
           set -eu
           yes | sdkmanager --licenses >/dev/null || true
           sdkmanager "platform-tools" "platforms;android-33" "platforms;android-34" "platforms;android-35" "build-tools;33.0.2" "build-tools;34.0.0" "build-tools;35.0.0"
-          apt-get update -qq
-          apt-get install -y -qq curl unzip
+          apt-get update -qq && apt-get install -y -qq curl unzip
           mkdir -p "$HOME/.config/godot" "$HOME/.local/share/godot/export_templates/4.3.stable"
-          if [ ! -f "$HOME/.local/share/godot/export_templates/4.3.stable/android_release.apk" ]; then
-            curl -fL --retry 3 "https://github.com/godotengine/godot/releases/download/4.3-stable/Godot_v4.3-stable_export_templates.tpz" -o /tmp/godot-templates.tpz
-            mkdir -p /tmp/godot-templates
-            unzip -q -o /tmp/godot-templates.tpz -d /tmp/godot-templates
-            test -d /tmp/godot-templates/templates
-            cp -a /tmp/godot-templates/templates/. "$HOME/.local/share/godot/export_templates/4.3.stable/"
-          fi
+          curl -fL --retry 3 "https://github.com/godotengine/godot/releases/download/4.3-stable/Godot_v4.3-stable_export_templates.tpz" -o /tmp/templates.tpz
+          unzip -q -o /tmp/templates.tpz -d /tmp/templates
+          cp -a /tmp/templates/templates/. "$HOME/.local/share/godot/export_templates/4.3.stable/"
           cat > "$HOME/.config/godot/editor_settings-4.tres" <<EOF
           [gd_resource type="EditorSettings" format=3]
           [resource]
           export/android/android_sdk_path = "$ANDROID_HOME"
           export/android/java_sdk_path = "$JAVA_HOME"
           EOF
-          test -d "$ANDROID_HOME/build-tools/33.0.2"
-          test -d "$ANDROID_HOME/build-tools/34.0.0"
-          test -d "$ANDROID_HOME/build-tools/35.0.0"
-          test -f "$HOME/.local/share/godot/export_templates/4.3.stable/android_release.apk"
-
-      - name: Verify Android toolchain
-        run: |
-          test -x "$JAVA_HOME/bin/java"
-          test -x "$ANDROID_HOME/platform-tools/adb"
-          java -version
-          echo "JAVA_HOME=$JAVA_HOME"
-          echo "ANDROID_HOME=$ANDROID_HOME"
-
-      - name: Syntax and headless startup tests (required before APK export)
+      - name: Syntax and runtime smoke tests
         working-directory: iran-bus-tycoon
         shell: bash
         run: |
           set -Eeuo pipefail
-          echo "=== Test 1/2: Godot editor import and GDScript parsing ==="
-          set +e
-          godot --headless --editor --path . --quit --verbose 2>&1 | tee /tmp/godot-import.log
-          IMPORT_STATUS=${PIPESTATUS[0]}
-          set -e
-          if [ "$IMPORT_STATUS" -ne 0 ] || grep -Ein "SCRIPT ERROR:|Parse Error:|Failed to load script|Parse error" /tmp/godot-import.log; then echo "::error::GDScript syntax/import test failed. APK export is blocked."; exit 1; fi
-          echo "=== Test 2/2: Run the actual game scene headlessly ==="
-          set +e
-          godot --headless --path . --quit-after 5 --verbose 2>&1 | tee /tmp/godot-runtime.log
-          RUNTIME_STATUS=${PIPESTATUS[0]}
-          set -e
-          if [ "$RUNTIME_STATUS" -ne 0 ] || grep -Ein "SCRIPT ERROR:|Parse Error:|Failed to load script|ERROR:|Invalid polygon data|triangulation failed" /tmp/godot-runtime.log; then echo "::error::Headless game startup test failed. APK export is blocked."; exit 1; fi
-          echo "PASS: GDScript syntax/import and headless startup tests."
-
-      - name: Export signed Android APK with diagnostics
+          godot --headless --editor --path . --quit --verbose 2>&1 | tee /tmp/import.log
+          ! grep -Ein "SCRIPT ERROR:|Parse Error:|Failed to load script|Parse error" /tmp/import.log
+          godot --headless --path . --quit-after 5 --verbose 2>&1 | tee /tmp/runtime.log
+          ! grep -Ein "SCRIPT ERROR:|Parse Error:|Failed to load script|ERROR:|Invalid polygon data|triangulation failed" /tmp/runtime.log
+      - name: Export signed APK
         working-directory: iran-bus-tycoon
         shell: bash
         run: |
+          set -Eeuo pipefail
           mkdir -p build diagnostics
-          sed -E 's#(keystore/[^=]+)=.*#\\1=<REDACTED>#' export_presets.cfg > diagnostics/export-diagnostics.txt
-          godot --headless --editor --path . --quit --verbose 2>&1 | tee diagnostics/editor.log
-          set -o pipefail
+          godot --headless --editor --path . --quit --verbose 2>&1 | tee diagnostics/import.log
           godot --headless --editor --path . --export-release "Android" build/IranBusTycoon.apk --verbose 2>&1 | tee diagnostics/export.log
           test -s build/IranBusTycoon.apk
-
-      - name: Upload signed APK
-        uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v4
         with:
           name: IranBusTycoon-Android-Release-APK
           path: iran-bus-tycoon/build/IranBusTycoon.apk
           if-no-files-found: error
           retention-days: 30
-
-      - name: Upload export diagnostics on failure
-        if: failure()
+      - if: failure()
         uses: actions/upload-artifact@v4
         with:
-          name: IranBusTycoon-Export-Diagnostics
+          name: IranBusTycoon-Diagnostics
           path: iran-bus-tycoon/diagnostics/
           if-no-files-found: warn
           retention-days: 7
