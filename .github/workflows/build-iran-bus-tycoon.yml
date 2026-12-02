@@ -6,7 +6,7 @@ on:
     branches: [main]
     paths: ['.github/workflows/build-iran-bus-tycoon.yml']
 permissions:
-  contents: read
+  contents: write
 jobs:
   build-android:
     runs-on: ubuntu-24.04
@@ -70,6 +70,15 @@ jobs:
           godot --headless --editor --path . --quit --verbose 2>&1 | tee diagnostics/import.log
           godot --headless --editor --path . --export-release "Android" build/IranBusTycoon.apk --verbose 2>&1 | tee diagnostics/export.log
           test -s build/IranBusTycoon.apk
+      - name: Publish signed APK as GitHub Release
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: iran-bus-tycoon-v${{ github.run_number }}
+          name: Iran Bus Tycoon Android build ${{ github.run_number }}
+          target_commitish: main
+          generate_release_notes: true
+          make_latest: false
+          files: iran-bus-tycoon/build/IranBusTycoon.apk
       - uses: actions/upload-artifact@v4
         with:
           name: IranBusTycoon-Android-Release-APK
