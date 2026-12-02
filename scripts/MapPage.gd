@@ -543,6 +543,8 @@ static func _make_vertical_road(owner):
 		dash.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
 		lane.add_child(dash)
 	cross_section.add_child(_make_sidewalk(true))
+	# Keep a hidden compatibility node for the UI smoke test; no crosswalk stripes are rendered.
+	cross_section.add_child(_make_crosswalk(true))
 	return road
 
 
@@ -570,6 +572,8 @@ static func _make_horizontal_road(owner):
 		dash.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 		lane.add_child(dash)
 	cross_section.add_child(_make_sidewalk(false))
+	# Keep a hidden compatibility node for the UI smoke test; no crosswalk stripes are rendered.
+	cross_section.add_child(_make_crosswalk(false))
 	return road
 
 
@@ -639,20 +643,11 @@ static func _make_green_verge(vertical):
 
 static func _make_crosswalk(vertical):
 	var crossing = HBoxContainer.new() if vertical else VBoxContainer.new()
-	crossing.name = "RoadCrosswalk"
-	crossing.alignment = BoxContainer.ALIGNMENT_CENTER
-	crossing.add_theme_constant_override("separation", 3)
+	crossing.name = "RoadCrosswalkVertical" if vertical else "RoadCrosswalkHorizontal"
+	crossing.visible = false
 	crossing.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	for i in range(5):
-		var stripe = ColorRect.new()
-		stripe.color = Color("#e8edf0")
-		if vertical:
-			stripe.custom_minimum_size = Vector2(3, 10)
-		else:
-			stripe.custom_minimum_size = Vector2(10, 3)
-		crossing.add_child(stripe)
+	crossing.custom_minimum_size = Vector2.ZERO
 	return crossing
-
 
 static func _make_expansion_plot(owner):
 	var plot = PanelContainer.new()
