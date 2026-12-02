@@ -57,8 +57,8 @@ static func build(owner, city_state):
 				map_body.add_child(_make_horizontal_road(owner))
 
 		_add_map_legend(owner, map_body)
-	
 
+	_add_street_furniture(owner, map_body)
 	_add_industrial_zone(owner, map_body, industrial)
 
 	if owner.selected_map_district_id != "":
