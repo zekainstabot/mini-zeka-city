@@ -97,3 +97,5 @@ jobs:
 # Rebuild with locked city markers hidden.
 
 # Rebuild after removing zoom buttons; pinch gesture remains enabled.
+
+# Rebuild after removing map frame and switching to native polygon rendering.
