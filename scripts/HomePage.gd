@@ -155,7 +155,7 @@ static func _add_overview_action(owner, parent, title_text, description_text, ta
 	var button = Button.new()
 	button.name = "HomeAction_" + str(target_page)
 	button.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	button.custom_minimum_size = Vector2(0, 88)
+	button.custom_minimum_size = Vector2(0, 82)
 	button.text = owner.PersianText.reshaper(str(title_text) + "\n" + str(description_text))
 	button.alignment = HORIZONTAL_ALIGNMENT_CENTER
 	button.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
