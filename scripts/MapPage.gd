@@ -726,12 +726,15 @@ static func _add_district_details(owner, district):
 
 
 static func _add_building_details(owner, building):
+	var building_id = str(building.get("building_id", ""))
+	var definition = owner.game.get_building_definitions().get(building_id, {})
+	var status = str(building.get("status", "—"))
 	var details = PanelContainer.new()
 	details.name = "SelectedMapBuildingDetails"
 	details.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	var style = StyleBoxFlat.new()
 	style.bg_color = Color("#203b50")
-	style.border_color = _building_color(str(building.get("building_id", "")), str(building.get("category", "")))
+	style.border_color = _building_color(building_id, str(building.get("category", "")))
 	style.set_border_width_all(2)
 	style.set_corner_radius_all(12)
 	style.content_margin_left = 10
@@ -741,25 +744,55 @@ static func _add_building_details(owner, building):
 	details.add_theme_stylebox_override("panel", style)
 	owner.content.add_child(details)
 	var body = VBoxContainer.new()
-	body.add_theme_constant_override("separation", 4)
+	body.add_theme_constant_override("separation", 5)
 	details.add_child(body)
+
 	var title = Label.new()
-	title.text = owner.PersianText.reshaper("📍 " + str(building.get("name", "ساختمان")))
+	title.text = owner.PersianText.reshaper("🏢 " + str(building.get("name", "ساختمان")))
 	title.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
 	owner._apply_font(title, 16)
 	title.add_theme_color_override("font_color", Color("#f8fafc"))
 	body.add_child(title)
+
 	_add_detail_line(owner, body, "محله", str(building.get("district_id", "—")))
-	_add_detail_line(owner, body, "وضعیت", str(building.get("status", "—")))
-	if str(building.get("status", "")) != "در حال ساخت":
-		_add_detail_line(owner, body, "کارگر", str(building.get("workers", 0)))
-		_add_detail_line(owner, body, "موجودی حساب", str(building.get("balance", 0)))
+	_add_detail_line(owner, body, "وضعیت", status)
+
+	if status == "در حال ساخت":
+		var finish_at = int(building.get("finish_at", 0))
+		var seconds_left = max(0, finish_at - int(Time.get_unix_time_from_system()))
+		var time_text = "در انتظار تکمیل"
+		if finish_at > 0:
+			time_text = "%d دقیقه و %d ثانیه" % [int(seconds_left / 60), seconds_left % 60]
+			if seconds_left == 0:
+				time_text = "آماده بررسی تکمیل"
+		_add_detail_line(owner, body, "زمان باقی‌مانده", time_text)
+		_add_detail_line(owner, body, "مرحله بعد", "پس از پایان زمان، ساخت‌وساز را در بازی تکمیل کن")
+	else:
+		_add_detail_line(owner, body, "کارگران مشغول", str(building.get("workers", 0)))
+		_add_detail_line(owner, body, "شغل قابل ارائه", str(int(definition.get("jobs", building.get("jobs", 0)))))
+		_add_detail_line(owner, body, "موجودی حساب ساختمان", "%d سکه" % int(building.get("balance", 0)))
+		var output_id = str(definition.get("output", ""))
+		if output_id != "":
+			var resource_definition = owner.game.get_resource_definitions().get(output_id, {})
+			_add_detail_line(owner, body, "محصول", str(resource_definition.get("name", output_id)))
+
+	var actions = HBoxContainer.new()
+	actions.alignment = BoxContainer.ALIGNMENT_CENTER
+	actions.add_theme_constant_override("separation", 8)
+	body.add_child(actions)
+	var manage = Button.new()
+	manage.text = owner.PersianText.reshaper("مدیریت ساختمان‌ها")
+	manage.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	manage.pressed.connect(Callable(owner, "show_page").bind("buildings"))
+	owner._apply_font(manage, 11)
+	actions.add_child(manage)
+
 	var close = Button.new()
-	close.text = owner.PersianText.reshaper("بستن جزئیات")
-	close.size_flags_horizontal = Control.SIZE_SHRINK_END
+	close.text = owner.PersianText.reshaper("بستن")
+	close.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	close.pressed.connect(Callable(owner, "clear_selected_map_building"))
 	owner._apply_font(close, 11)
-	body.add_child(close)
+	actions.add_child(close)
 
 
 static func _add_detail_line(owner, parent, caption, value):
