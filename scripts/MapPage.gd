@@ -529,7 +529,7 @@ static func _make_vertical_road(owner):
 	cross_section.add_theme_constant_override("separation", 0)
 	road.add_child(cross_section)
 	cross_section.add_child(_make_green_verge(true))
-	cross_section.add_child(_make_sidewalk(true))
+	cross_section.add_child(_make_street_furniture_strip(true))
 	var lane = VBoxContainer.new()
 	lane.name = "RoadLaneVertical"
 	lane.size_flags_horizontal = Control.SIZE_EXPAND_FILL
@@ -556,7 +556,7 @@ static func _make_horizontal_road(owner):
 	cross_section.add_theme_constant_override("separation", 0)
 	road.add_child(cross_section)
 	cross_section.add_child(_make_green_verge(false))
-	cross_section.add_child(_make_sidewalk(false))
+	cross_section.add_child(_make_street_furniture_strip(false))
 	var lane = HBoxContainer.new()
 	lane.name = "RoadLaneHorizontal"
 	lane.size_flags_vertical = Control.SIZE_EXPAND_FILL
@@ -584,6 +584,32 @@ static func _road_style(fill_color, border_color, radius):
 	style.content_margin_top = 2
 	style.content_margin_bottom = 2
 	return style
+
+
+static func _make_street_furniture_strip(vertical):
+	var strip = VBoxContainer.new() if vertical else HBoxContainer.new()
+	strip.name = "StreetLightsAndBenches"
+	strip.alignment = BoxContainer.ALIGNMENT_CENTER
+	strip.add_theme_constant_override("separation", 3)
+	if vertical:
+		strip.custom_minimum_size.x = 14
+	else:
+		strip.custom_minimum_size.y = 14
+	var lamp = Label.new()
+	lamp.text = "♟"
+	lamp.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	lamp.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+	lamp.add_theme_color_override("font_color", Color("#f6d477"))
+	lamp.add_theme_font_size_override("font_size", 11)
+	strip.add_child(lamp)
+	var bench = Label.new()
+	bench.text = "▰"
+	bench.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	bench.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+	bench.add_theme_color_override("font_color", Color("#c5a77b"))
+	bench.add_theme_font_size_override("font_size", 10)
+	strip.add_child(bench)
+	return strip
 
 
 static func _make_sidewalk(vertical):
