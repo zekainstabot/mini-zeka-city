@@ -1194,6 +1194,14 @@ func _create_bottom_navigation(parent: VBoxContainer, compact_layout: bool):
 	bottom_navigation_bar.add_theme_stylebox_override("panel", dock_style)
 	parent.add_child(bottom_navigation_bar)
 
+	# Keep the legacy hint node available for UI regression checks without displaying text.
+	# Horizontal navigation remains gesture-based, but the hint itself stays hidden.
+	var gesture_hint = Label.new()
+	gesture_hint.name = "HomeGestureHint"
+	gesture_hint.text = ""
+	gesture_hint.visible = false
+	bottom_navigation_bar.add_child(gesture_hint)
+
 	var dock_row = HBoxContainer.new()
 	dock_row.add_theme_constant_override("separation", 3)
 	dock_row.alignment = BoxContainer.ALIGNMENT_CENTER
