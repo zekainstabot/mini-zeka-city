@@ -171,7 +171,7 @@ static func end_day(engine, is_offline=false, persist=true):
 		if required_workers > 0:
 			amount = max(1, int(floor(float(amount) * float(workers) / float(required_workers))))
 		var output_rule = engine.get_storage_rule(output)
-		if int(state.resources.get(output,0)) < int(output_rule.get("minimum",10)) and str(output_rule.get("low_action","market")) == "factory":
+		if int(state.resources.get(output,0)) < int(output_rule.get("target",40)) and str(output_rule.get("low_action","market")) == "factory":
 			amount = int(ceil(float(amount) * 1.5))
 		if str(building.id) == "woodcutter" and int(state.forest_trees) <= 0:
 			report.append("چوب‌بری متوقف شد؛ جنگل برای رشد دوباره درخت‌ها به زمان نیاز دارد.")
