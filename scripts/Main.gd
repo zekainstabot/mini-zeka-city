@@ -3360,6 +3360,10 @@ func toggle_home_city_details():
 		home_economy_expanded = false
 		demolish_panel_expanded = false
 	show_page("home")
+	# Rebuild the expanded services panel after the page refresh so its state
+	# cannot be lost during the content clear/rebuild cycle.
+	if home_city_details_expanded and content.find_child("HomeCityServicesPanel", true, false) == null:
+		_add_home_services_panel(game.state)
 	call_deferred("_scroll_to_home_expanded_section")
 
 func toggle_home_buildings():
