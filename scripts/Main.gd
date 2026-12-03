@@ -3418,26 +3418,26 @@ func _scroll_to_home_expanded_section():
 		target_name = "HomeEconomySectionStart"
 	if target_name == "":
 		return
-	# Wait for the rebuilt page and its nested containers to finish layout.
-	await get_tree().process_frame
+	# Let the rebuilt page enter the ScrollContainer before asking it to reveal
+	# the expanded section. ensure_control_visible handles nested VBox children.
 	await get_tree().process_frame
 	if current_page != "home":
 		return
 	var target = content.find_child(target_name, true, false)
 	if target == null or not is_instance_valid(target):
 		return
-	# Match the map-details scrolling logic: scroll only enough to reveal the
-	# section, and clamp against the actual ScrollBar range after layout.
+	game_scroll_container.ensure_control_visible(target)
+	await get_tree().process_frame
+	# Re-check after the ScrollContainer has applied its new range. This fallback
+	# covers cases where a tall nested panel extends below the viewport.
 	var viewport_rect = game_scroll_container.get_global_rect()
 	var target_rect = target.get_global_rect()
-	var desired_scroll = game_scroll_container.scroll_vertical
-	if target_rect.position.y < viewport_rect.position.y + 12.0:
-		desired_scroll -= viewport_rect.position.y + 12.0 - target_rect.position.y
-	elif target_rect.end.y > viewport_rect.end.y - 12.0:
-		desired_scroll += target_rect.end.y - viewport_rect.end.y + 12.0
-	var scroll_bar = game_scroll_container.get_v_scroll_bar()
-	var max_scroll = max(0.0, scroll_bar.max_value - scroll_bar.page)
-	game_scroll_container.scroll_vertical = int(clamp(desired_scroll, 0.0, max_scroll))
+	if target_rect.position.y >= viewport_rect.end.y - 12.0:
+		var scroll_bar = game_scroll_container.get_v_scroll_bar()
+		var max_scroll = max(0.0, scroll_bar.max_value - scroll_bar.page)
+		var desired_scroll = game_scroll_container.scroll_vertical + target_rect.end.y - viewport_rect.end.y + 12.0
+		game_scroll_container.scroll_vertical = int(clamp(desired_scroll, 0.0, max_scroll))
+	print("HOME SCROLL DEBUG: target=%s viewport=%s scroll=%d max=%d" % [str(target_rect), str(viewport_rect), game_scroll_container.scroll_vertical, int(max_scroll)])
 
 func select_home_building(id):
 	selected_home_building_id = str(id)
