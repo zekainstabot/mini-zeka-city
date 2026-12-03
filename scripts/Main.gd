@@ -391,6 +391,7 @@ func _start_game_loading():
 	ui_language = str(game.state.get("ui_language", "fa"))
 	if ui_language not in LanguageManager.LANGUAGES:
 		ui_language = "fa"
+	LanguageManager.active_language = ui_language
 	layout_direction = Control.LAYOUT_DIRECTION_RTL if LanguageManager.is_rtl(ui_language) else Control.LAYOUT_DIRECTION_LTR
 	if not has_existing_save:
 		game.new_game()
@@ -2685,6 +2686,7 @@ func set_language(language):
 	if selected_language not in LanguageManager.LANGUAGES:
 		return
 	ui_language = selected_language
+	LanguageManager.active_language = ui_language
 	if game != null:
 		game.state["ui_language"] = ui_language
 		game.save_game()
