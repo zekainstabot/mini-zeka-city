@@ -3044,7 +3044,9 @@ func show_page(page):
 			_add_button("🏗️ ساختمان‌ها و ساخت‌وساز", self, "show_page", ["buildings"])
 			_add_button("🛣️ توسعه شهر و حمل‌ونقل", self, "show_page", ["transport"])
 		"home":
+			print("HOME PAGE BUILD START: expanded=%s content=%d" % [str(home_city_details_expanded), content.get_child_count()])
 			HomePage.build(self, s)
+			print("HOME PAGE BUILD END: expanded=%s panel=%s content=%d" % [str(home_city_details_expanded), str(content.find_child("HomeCityServicesPanel", true, false) != null), content.get_child_count()])
 		"map":
 			MapPage.build(self, s)
 		"buildings":
