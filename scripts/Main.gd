@@ -3432,9 +3432,9 @@ func _scroll_to_home_expanded_section():
 	# covers cases where a tall nested panel extends below the viewport.
 	var viewport_rect = game_scroll_container.get_global_rect()
 	var target_rect = target.get_global_rect()
+	var scroll_bar = game_scroll_container.get_v_scroll_bar()
+	var max_scroll = max(0.0, scroll_bar.max_value - scroll_bar.page)
 	if target_rect.position.y >= viewport_rect.end.y - 12.0:
-		var scroll_bar = game_scroll_container.get_v_scroll_bar()
-		var max_scroll = max(0.0, scroll_bar.max_value - scroll_bar.page)
 		var desired_scroll = game_scroll_container.scroll_vertical + target_rect.end.y - viewport_rect.end.y + 12.0
 		game_scroll_container.scroll_vertical = int(clamp(desired_scroll, 0.0, max_scroll))
 	print("HOME SCROLL DEBUG: target=%s viewport=%s scroll=%d max=%d" % [str(target_rect), str(viewport_rect), game_scroll_container.scroll_vertical, int(max_scroll)])
