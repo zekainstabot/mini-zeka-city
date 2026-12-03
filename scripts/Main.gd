@@ -2666,10 +2666,11 @@ func _style_button(button, navigation=false):
 
 func _clear_content():
 	construction_time_labels.clear()
-	var existing_services_panel = content.find_child("HomeCityServicesPanel", true, false)
-	if existing_services_panel != null:
-		print("CLEAR CONTENT DEBUG: page=%s panel=%s queued=%s children=%d" % [current_page, str(existing_services_panel.get_path()), str(existing_services_panel.is_queued_for_deletion()), content.get_child_count()])
+	# Detach old controls immediately before queueing them for deletion. This
+	# prevents stale, queued nodes from shadowing same-named controls on a page
+	# rebuilt in the same frame.
 	for child in content.get_children():
+		content.remove_child(child)
 		child.queue_free()
 
 func _tr(text) -> String:
@@ -3047,9 +3048,7 @@ func show_page(page):
 			_add_button("🏗️ ساختمان‌ها و ساخت‌وساز", self, "show_page", ["buildings"])
 			_add_button("🛣️ توسعه شهر و حمل‌ونقل", self, "show_page", ["transport"])
 		"home":
-			print("HOME PAGE BUILD START: expanded=%s content=%d" % [str(home_city_details_expanded), content.get_child_count()])
 			HomePage.build(self, s)
-			print("HOME PAGE BUILD END: expanded=%s panel=%s content=%d" % [str(home_city_details_expanded), str(content.find_child("HomeCityServicesPanel", true, false) != null), content.get_child_count()])
 		"map":
 			MapPage.build(self, s)
 		"buildings":
@@ -3365,13 +3364,6 @@ func toggle_home_city_details():
 		home_economy_expanded = false
 		demolish_panel_expanded = false
 	show_page("home")
-	# Build the expanded panel synchronously so it participates in this frame's
-	# layout and the following frame can scroll to its final position.
-	var panel = content.find_child("HomeCityServicesPanel", true, false)
-	print("HOME TOGGLE DEBUG: was=%s expanded=%s page=%s panel_before=%s" % [str(was_expanded), str(home_city_details_expanded), current_page, str(panel != null)])
-	if panel == null or not is_instance_valid(panel) or panel.is_queued_for_deletion():
-		_add_home_services_panel(game.state)
-	print("HOME TOGGLE DEBUG: panel_after=%s" % str(content.find_child("HomeCityServicesPanel", true, false) != null))
 	call_deferred("_scroll_to_home_expanded_section")
 
 func toggle_home_buildings():
@@ -3419,9 +3411,8 @@ func _scroll_to_home_expanded_section():
 		target_name = "HomeEconomySectionStart"
 	if target_name == "":
 		return
-	# Schedule the scroll after the first layout frame. The caller/test gets
-	# another frame for ScrollContainer to apply the new scroll position.
-	await get_tree().process_frame
+	# This method is already called deferred, after show_page has rebuilt the
+	# content tree. Apply the scroll now so the next frame can update the viewport.
 	if current_page != "home":
 		return
 	var target = content.find_child(target_name, true, false)
