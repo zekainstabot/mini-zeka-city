@@ -175,7 +175,12 @@ static func _add_overview_action(owner, parent, title_text, description_text, ta
 	button.add_theme_color_override("font_color", Color("#f8fafc"))
 	button.add_theme_color_override("font_hover_color", accent_color)
 	button.add_theme_color_override("font_pressed_color", accent_color)
-	button.pressed.connect(Callable(owner, "show_page").bind(str(target_page)))
+	# Management cards target toggle methods, while service shortcuts target pages.
+	# Route each card to its actual action instead of passing every target to show_page().
+	if str(target_page).begins_with("toggle_"):
+		button.pressed.connect(Callable(owner, str(target_page)))
+	else:
+		button.pressed.connect(Callable(owner, "show_page").bind(str(target_page)))
 	parent.add_child(button)
 	return button
 
