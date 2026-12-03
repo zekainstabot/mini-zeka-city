@@ -231,6 +231,15 @@ jobs:
           test -s build/android/MiniZekaCity-release.apk
           echo "release_ready=true" >> "$GITHUB_OUTPUT"
 
+      - name: Verify signed Android Release APK
+        if: steps.android_release.outputs.release_ready == 'true'
+        run: |
+          set -euxo pipefail
+          APK="build/android/MiniZekaCity-release.apk"
+          "$ANDROID_HOME/build-tools/34.0.0/apksigner" verify --verbose --print-certs "$APK"
+          "$ANDROID_HOME/build-tools/34.0.0/aapt" dump badging "$APK" | grep -F "package: name='com.zekainstabot.minizekacity'"
+          sha256sum "$APK"
+
       - name: Publish signed APK as GitHub Release
         if: steps.android_release.outputs.release_ready == 'true'
         uses: softprops/action-gh-release@v2
