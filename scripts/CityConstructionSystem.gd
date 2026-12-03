@@ -61,7 +61,7 @@ static func build(engine, id):
 		return {"ok":false,"message":"ظرفیت ساخت‌وساز تکمیل است؛ حداکثر ۲ پروژه هم‌زمان می‌توانند فعال باشند."}
 	var data = engine.BUILDINGS[id]
 	if int(state.population) < int(data.get("unlock", 0)):
-		return {"ok":false,"message":"برای ساخت این ساختمان ZCعیت کافی نیست."}
+		return {"ok":false,"message":"برای ساخت این ساختمان جمعیت کافی نیست."}
 	if int(state.level) < int(data.get("level_unlock", 1)):
 		return {"ok":false,"message":"برای ساخت این ساختمان باید به سطح %d برسی." % int(data.get("level_unlock", 1))}
 	if id == "central_bank" and int(state.get("central_bank_rebuild_days_left", 0)) > 0:
@@ -283,7 +283,7 @@ static func assign_jobs(engine):
 			var building_id = str(state.buildings[building_index].get("id", ""))
 			var data = engine.BUILDINGS.get(building_id, {})
 			var sector = "services"
-			if building_id in ["farm", "grocery_store", "bakery", "restaurant", "fishing_dock", "fish_market", "fish_processing"]:
+			if building_id in ["farm", "grocery_store", "bakery", "restaurant", "fishing_dock", "fish_market", "fish_processing_plant"]:
 				sector = "food"
 			elif building_id in ["woodcutter", "sawmill", "carpenter", "factory", "iron_mine", "stone_mine"]:
 				sector = "industry"
