@@ -2666,6 +2666,9 @@ func _style_button(button, navigation=false):
 
 func _clear_content():
 	construction_time_labels.clear()
+	var existing_services_panel = content.find_child("HomeCityServicesPanel", true, false)
+	if existing_services_panel != null:
+		print("CLEAR CONTENT DEBUG: page=%s panel=%s queued=%s children=%d" % [current_page, str(existing_services_panel.get_path()), str(existing_services_panel.is_queued_for_deletion()), content.get_child_count()])
 	for child in content.get_children():
 		child.queue_free()
 
