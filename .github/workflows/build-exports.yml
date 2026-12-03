@@ -180,9 +180,8 @@ jobs:
         run: |
           set -euo pipefail
           if [ -z "$ANDROID_KEYSTORE_BASE64" ] || [ -z "$ANDROID_KEYSTORE_PASSWORD" ] || [ -z "$ANDROID_KEY_ALIAS" ]; then
-            echo "release_ready=false" >> "$GITHUB_OUTPUT"
-            echo "Release signing secrets are not configured; skipping signed APK."
-            exit 0
+            echo "Release signing secrets are missing; refusing to report a successful release build."
+            exit 1
           fi
           P12_PATH="$RUNNER_TEMP/minizekacity-release.p12"
           KEYSTORE_PATH="$RUNNER_TEMP/minizekacity-release.keystore"
