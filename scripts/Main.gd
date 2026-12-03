@@ -3363,8 +3363,10 @@ func toggle_home_city_details():
 	# Build the expanded panel synchronously so it participates in this frame's
 	# layout and the following frame can scroll to its final position.
 	var panel = content.find_child("HomeCityServicesPanel", true, false)
+	print("HOME TOGGLE DEBUG: was=%s expanded=%s page=%s panel_before=%s" % [str(was_expanded), str(home_city_details_expanded), current_page, str(panel != null)])
 	if panel == null or not is_instance_valid(panel) or panel.is_queued_for_deletion():
 		_add_home_services_panel(game.state)
+	print("HOME TOGGLE DEBUG: panel_after=%s" % str(content.find_child("HomeCityServicesPanel", true, false) != null))
 	call_deferred("_scroll_to_home_expanded_section")
 
 func toggle_home_buildings():
