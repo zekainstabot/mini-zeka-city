@@ -2,8 +2,32 @@ extends RefCounted
 class_name LanguageManager
 
 const LANGUAGES = ["fa", "en", "tr"]
+static var active_language: String = "fa"
 
 const TEXTS = {
+	"مأموریت‌ها": {"en":"Missions","tr":"Görevler"},
+	"ساختمان‌ها": {"en":"Buildings","tr":"Binalar"},
+	"ساخت‌وساز": {"en":"Construction","tr":"İnşaat"},
+	"خدمات شهری": {"en":"City Services","tr":"Şehir Hizmetleri"},
+	"اقتصاد خصوصی": {"en":"Private Economy","tr":"Özel Ekonomi"},
+	"گزارش‌ها": {"en":"Reports","tr":"Raporlar"},
+	"مشکلات شهر": {"en":"City Issues","tr":"Şehir Sorunları"},
+	"حمل‌ونقل": {"en":"Transport","tr":"Ulaşım"},
+	"شهروندان": {"en":"Citizens","tr":"Vatandaşlar"},
+	"زمین": {"en":"Land","tr":"Arsa"},
+	"خزانه شهرداری": {"en":"Municipal Treasury","tr":"Belediye Hazinesi"},
+	"درآمد روزانه شهرداری": {"en":"Daily Municipal Income","tr":"Günlük Belediye Geliri"},
+	"جمعیت شهر": {"en":"City Population","tr":"Şehir Nüfusu"},
+	"ظرفیت": {"en":"Capacity","tr":"Kapasite"},
+	"هزینه ساخت": {"en":"Construction Cost","tr":"İnşaat Maliyeti"},
+	"زمان ساخت": {"en":"Build Time","tr":"İnşaat Süresi"},
+	"نیروی کار": {"en":"Workers","tr":"İş Gücü"},
+	"ساختن": {"en":"Build","tr":"İnşa Et"},
+	"خرید زمین": {"en":"Buy Land","tr":"Arsa Satın Al"},
+	"بازگشت": {"en":"Back","tr":"Geri"},
+	"بستن": {"en":"Close","tr":"Kapat"},
+	"ادامه": {"en":"Continue","tr":"Devam Et"},
+	"لغو": {"en":"Cancel","tr":"İptal"},
 	"توسعه": {"en":"Development","tr":"Gelişim"},
 	"دستاوردها": {"en":"Achievements","tr":"Başarılar"},
 	"شهر من": {"en":"My City","tr":"Şehrim"},
