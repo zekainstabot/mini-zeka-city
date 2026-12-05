@@ -3,12 +3,8 @@ extends RefCounted
 # Builds city land expansion, roads, transport facilities, and fleet status.
 static func build(owner, s):
 	var game = owner.game
-	owner._add_label("🏗️ توسعه شهر",22)
-	owner._add_label("🗺️ زمین و گسترش محدوده شهر",19)
-	owner._add_label("زمین شهر: %d قطعه | اشغال‌شده: %d | آزاد: %d" % [int(s.get("land_owned",10)),game.get_land_used(),game.get_land_free()],17)
-	owner._add_label("برای گسترش شهر زمین بخر؛ هر ساختمان چند قطعه از زمین را اشغال می‌کند.",15)
-	var land_button = owner._add_button("خرید ۱ قطعه زمین | قیمت: %d سکه" % game.get_land_unit_price(), owner, "buy_land")
-	land_button.disabled = game.get_available_money() < game.get_land_unit_price()
+	owner._add_label("🛣️ حمل و نقل",22)
+	owner._add_label("جاده‌ها، ایستگاه‌ها و ناوگان حمل‌ونقل شهر را از این بخش مدیریت کن.",15)
 	owner._add_label("🛣️ جاده‌ها و مسیرهای حمل‌ونقل",19)
 	owner._add_label("جاده‌های اصلی شهر و مسیرهای بین‌شهری",19)
 	owner._add_label("سطح جاده‌های بین‌شهری: %d از ۳" % int(s.get("road_level",1)),17)
