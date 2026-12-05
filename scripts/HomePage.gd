@@ -139,7 +139,7 @@ static func _add_city_overview_panel(owner, city_state):
 	var satisfaction = int(city_state.get("satisfaction", 50))
 	var municipal_daily_total = int(city_state.get("last_economy", {}).get("accepted_income", 0))
 	_add_overview_metric(owner, grid, "👥 جمعیت", "%d نفر" % int(city_state.get("population", 0)), Color("#bfdbfe"))
-	_add_overview_metric(owner, grid, "🧑‍🏭 نیروی کار", "%d شاغل  •  %d بیکار" % [employed, unemployed], Color("#a7f3d0"))
+	_add_workforce_metric(owner, grid, employed, unemployed)
 	_add_satisfaction_metric(owner, grid, satisfaction)
 	_add_overview_metric(owner, grid, "🏛️ اعتبار شهرداری", "%d از ۱۰۰" % int(city_state.get("reputation", 50)), Color("#fcd34d"))
 	_add_overview_metric(owner, grid, "💰 درآمد روزانه شهرداری", "%d سکه" % municipal_daily_total, Color("#86efac"))
@@ -170,8 +170,17 @@ static func _add_overview_action(owner, parent, title_text, description_text, ta
 	style.content_margin_right = 10
 	style.content_margin_top = 9
 	style.content_margin_bottom = 9
-	for style_name in ["normal", "hover", "pressed", "focus", "disabled"]:
-		button.add_theme_stylebox_override(style_name, style)
+	button.add_theme_stylebox_override("normal", style)
+	var hover_style = style.duplicate()
+	hover_style.bg_color = Color("#2D4B65")
+	hover_style.shadow_color = Color(0, 0, 0, 0.28)
+	hover_style.shadow_size = 5
+	button.add_theme_stylebox_override("hover", hover_style)
+	var pressed_style = hover_style.duplicate()
+	pressed_style.bg_color = Color("#355875")
+	button.add_theme_stylebox_override("pressed", pressed_style)
+	button.add_theme_stylebox_override("focus", hover_style)
+	button.add_theme_stylebox_override("disabled", style)
 	button.add_theme_color_override("font_color", Color("#f8fafc"))
 	button.add_theme_color_override("font_hover_color", accent_color)
 	button.add_theme_color_override("font_pressed_color", accent_color)
@@ -184,21 +193,62 @@ static func _add_overview_action(owner, parent, title_text, description_text, ta
 	parent.add_child(button)
 	return button
 
+static func _add_workforce_metric(owner, parent, employed, unemployed):
+	var card = PanelContainer.new()
+	card.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	var style = StyleBoxFlat.new()
+	style.bg_color = Color("#223b53")
+	style.border_color = Color("#3b526a")
+	style.set_border_width_all(1)
+	style.set_corner_radius_all(10)
+	style.content_margin_left = 7
+	style.content_margin_right = 7
+	style.content_margin_top = 7
+	style.content_margin_bottom = 7
+	card.add_theme_stylebox_override("panel", style)
+	parent.add_child(card)
+	var stack = VBoxContainer.new()
+	stack.add_theme_constant_override("separation", 3)
+	card.add_child(stack)
+	var title = Label.new()
+	title.text = owner.PersianText.reshaper("🧑‍🏭 نیروی کار")
+	title.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	owner._apply_font(title, 13)
+	title.add_theme_color_override("font_color", Color("#cbd5e1"))
+	stack.add_child(title)
+	var amount = RichTextLabel.new()
+	amount.bbcode_enabled = true
+	amount.fit_content = true
+	amount.scroll_active = false
+	amount.text = owner.PersianText.reshaper("[color=#a7f3d0]%d شاغل[/color]  •  [color=#fbbf24]%d بیکار[/color]" % [int(employed), int(unemployed)])
+	amount.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	owner._apply_font(amount, 15)
+	stack.add_child(amount)
+
 static func _add_satisfaction_metric(owner, parent, satisfaction):
 	var button = Button.new()
 	button.name = "SatisfactionDetailsButton"
 	button.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	button.custom_minimum_size = Vector2(0, 76)
-	button.text = owner._display_text("😊 رضایت شهروندان\n%d از ۱۰۰\nبرای مشاهده دلیل لمس کن" % int(satisfaction))
+	button.text = owner._display_text("😊 رضایت شهروندان\n%d از ۱۰۰\nدلیل نارضایتی را ببین 🔍" % int(satisfaction))
 	button.alignment = HORIZONTAL_ALIGNMENT_CENTER
 	button.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	owner._apply_font(button, 14)
 	owner._style_button(button, false)
-	var border = Color("#ef4444") if int(satisfaction) < 30 else Color("#3b526a")
-	var background = Color("#4c2028") if int(satisfaction) < 30 else Color("#223b53")
+	var border = Color("#7A1C1C") if int(satisfaction) < 30 else Color("#3b526a")
+	var background = Color("#3D252B") if int(satisfaction) < 30 else Color("#223b53")
 	var style = owner._button_style(background, border)
-	for state_name in ["normal", "hover", "pressed", "focus", "disabled"]:
-		button.add_theme_stylebox_override(state_name, style)
+	button.add_theme_stylebox_override("normal", style)
+	var hover_style = style.duplicate()
+	hover_style.bg_color = Color("#563039") if int(satisfaction) < 30 else Color("#2D4B65")
+	hover_style.shadow_color = Color(0, 0, 0, 0.28)
+	hover_style.shadow_size = 5
+	button.add_theme_stylebox_override("hover", hover_style)
+	var pressed_style = hover_style.duplicate()
+	pressed_style.bg_color = Color("#633640") if int(satisfaction) < 30 else Color("#355875")
+	button.add_theme_stylebox_override("pressed", pressed_style)
+	button.add_theme_stylebox_override("focus", hover_style)
+	button.add_theme_stylebox_override("disabled", style)
 	button.add_theme_color_override("font_color", Color("#fee2e2") if int(satisfaction) < 30 else Color("#c4b5fd"))
 	button.pressed.connect(Callable(owner, "show_satisfaction_details"))
 	parent.add_child(button)
