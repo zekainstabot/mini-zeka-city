@@ -2668,7 +2668,7 @@ func confirm_restart_from_menu() -> void:
 	if restart_confirm_panel == null or not is_instance_valid(restart_confirm_panel):
 		push_error("Restart confirmation panel is not initialized")
 		return
-	# Keep every parent visible and reveal the confirmation inside the menu scroll.
+	# Show the standalone confirmation card above the menu backdrop.
 	if menu_overlay != null:
 		menu_overlay.visible = true
 	if menu_card != null:
@@ -2957,6 +2957,8 @@ func _show_welcome_mission_hint():
 
 
 func open_audio_settings():
+	# Settings are modal: keep simulation time paused until the player returns.
+	game_paused = true
 	# Close the full-screen modal backdrop as well as its card.
 	if menu_overlay != null:
 		menu_overlay.visible = false
@@ -2965,6 +2967,8 @@ func open_audio_settings():
 	show_page("audio")
 
 func open_game_settings():
+	# Settings are modal: keep simulation time paused until the player returns.
+	game_paused = true
 	# The backdrop is a full-screen input blocker; hiding only menu_panel
 	# leaves it covering the settings page and makes the page seem not to open.
 	if menu_overlay != null:
@@ -3040,6 +3044,7 @@ func _on_environment_volume_changed(value):
 	audio_manager.set_environment_volume(value)
 
 func _open_help():
+	game_paused = true
 	if help_overlay == null or not is_instance_valid(help_overlay) or game_scroll_container == null or not is_instance_valid(game_scroll_container):
 		return
 	help_previous_page = current_page if current_page != "help" else "home"
@@ -3058,6 +3063,7 @@ func _open_help():
 		game_scroll_container.scroll_vertical = 0
 
 func _close_help():
+	game_paused = false
 	if help_overlay != null and is_instance_valid(help_overlay):
 		help_overlay.visible = false
 	if game_scroll_container != null and is_instance_valid(game_scroll_container):
