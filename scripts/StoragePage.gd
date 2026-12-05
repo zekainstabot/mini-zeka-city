@@ -84,7 +84,7 @@ static func build(owner, s):
 					owner.set_storage_target_slider(str(id), int(round(target_slider.value)))
 			)
 			owner._add_label("روش جبران کمبود: " + ("خرید خودکار از بازار تا رسیدن به هدف" if str(rule.get("low_action", "factory")) == "market" else "خرید خودکار خاموش؛ فقط تولید عادی شهر"), 14)
-			owner._add_button("تغییر روش تأمین " + resource_name, owner, "toggle_storage_low_action", [id])
+			owner._add_button("↔ تغییر منبع تأمین " + resource_name, owner, "choose_storage_low_action", [id])
 			owner._add_label("مازاد بر مقدار هدف: فروش خودکار به بازار", 13)
 		owner.active_section_container = null
 	owner._add_label("ذخیره درختان جنگل: %d / ۱۰۰" % game.get_forest_tree_count())
