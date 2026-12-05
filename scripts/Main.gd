@@ -3242,7 +3242,7 @@ func show_satisfaction_details():
 		{"id":"leisure","label":"تفریح","building":"small_park","fallback":"playground"},
 		{"id":"sanitation","label":"بهداشت محیط","building":"waste_facility","fallback":"sewage_plant"}
 	]
-	var lines = ["رضایت فعلی شهر: %d از ۱۰۰" % int(state.get("satisfaction", 50)), "برای بهبود رضایت، نیازهای زیر را بررسی کن:"]
+	var lines = ["رضایت فعلی شهر: %d از ۱۰۰" % int(state.get("satisfaction", 50)), "گزارش بحران؛ موارد زیر در وضعیت نامطلوب هستند:"]
 	var problem_count = 0
 	for row in need_rows:
 		var need_id = str(row.get("id", ""))
@@ -3270,10 +3270,15 @@ func show_satisfaction_details():
 					lines.append("• %s: %d%% — ظرفیت اسمی کافی است؛ نیروی کار و پراکندگی محله‌ها را بررسی کن." % [str(row.get("label", need_id)), score])
 		if need_id == "food" and int(state.get("resources", {}).get("food", 0)) < population * 2:
 			lines.append("  برای افزایش تولید خوراک، مزرعه بساز یا نیروی کار مزرعه‌های موجود را تأمین کن.")
+	# A very high private-business tax can independently create public dissatisfaction.
+	var tax_rate = int(state.get("business_tax_rate", 8))
+	if tax_rate >= 20:
+		problem_count += 1
+		lines.append("❌ مالیات کسب‌وکارها بیش از حد بالاست: %d%% — کاهش نرخ مالیات را در بخش شهرداری بررسی کن." % tax_rate)
 	if problem_count == 0:
-		lines.append("در حال حاضر هیچ نیاز شهری زیر ۵۵ نیست. برای حفظ رضایت، پوشش خدمات و موجودی غذا را کنترل کن.")
+		lines.append("✅ در حال حاضر کمبود بحرانی خدمات یا مالیات بیش از حد شناسایی نشد.")
 	lines.append("")
-	lines.append("نکته: تعداد پیشنهادی بر اساس جمعیت و ظرفیت واقعی ساختمان‌ها محاسبه شده؛ لازم نیست همیشه تعداد ثابتی پارک یا بیمارستان بسازی.")
+	lines.append("تعداد ساختمان‌های پیشنهادی بر اساس جمعیت، ظرفیت واقعی خدمات و نیروی کار محاسبه می‌شود؛ پس از ساخت یا تغییر مالیات، گزارش را دوباره باز کن.")
 	var dialog = AcceptDialog.new()
 	dialog.title = _display_text("راهنمای رضایت شهروندان")
 	dialog.dialog_text = _display_text("\n".join(PackedStringArray(lines)))
