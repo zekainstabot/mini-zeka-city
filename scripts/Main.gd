@@ -2777,6 +2777,38 @@ func _add_label(text, size=18):
 	target.add_child(label)
 	return label
 
+func _add_category_icon_button(icon_text: String, label_text: String, button_target, callback: String, args=[]):
+	var row = HBoxContainer.new()
+	row.name = "CategoryAction_" + str(label_text).replace(" ", "_")
+	row.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	row.custom_minimum_size.y = 62
+	row.add_theme_constant_override("separation", 10)
+	row.layout_direction = Control.LAYOUT_DIRECTION_RTL
+	var icon_label = Label.new()
+	icon_label.text = icon_text
+	icon_label.custom_minimum_size = Vector2(52, 58)
+	icon_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	icon_label.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+	icon_label.add_theme_font_size_override("font_size", 34)
+	icon_label.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	row.add_child(icon_label)
+	var button = Button.new()
+	button.text = _display_text(label_text)
+	button.custom_minimum_size = Vector2(0, 58)
+	button.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	button.alignment = HORIZONTAL_ALIGNMENT_CENTER
+	button.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	button.text_direction = Control.TEXT_DIRECTION_RTL
+	_apply_font(button, 19 if get_viewport_rect().size.x < 900.0 else 17)
+	_style_button(button, false)
+	if audio_manager != null and button_target != audio_manager:
+		button.pressed.connect(Callable(audio_manager, "play_sfx").bind("click"))
+	button.pressed.connect(Callable(button_target, callback).bindv(args))
+	row.add_child(button)
+	var parent = active_section_container if active_section_container != null else content
+	parent.add_child(row)
+	return button
+
 func _add_button(text, button_target, callback, args=[]):
 	var button = Button.new()
 	button.text = _display_text(text)
@@ -3114,12 +3146,12 @@ func show_page(page):
 		"development":
 			_add_label("🏗️ ساخت‌وساز و مدیریت شهر", 25)
 			_add_label("یک بخش را برای ساخت یا مدیریت انتخاب کن:", 16)
-			_add_button("🏙️ توسعه شهر", self, "show_page", ["city_development"])
-			_add_button("🛣️ حمل و نقل", self, "show_page", ["transport"])
-			_add_button("🏠 مسکونی", self, "select_building_group", ["مسکونی"])
-			_add_button("📦 انبارها", self, "select_building_group", ["انبارها"])
-			_add_button("🏭 اقتصادی و تولید", self, "select_building_group", ["اقتصادی"])
-			_add_button("🏛️ خدمات و امکانات عمومی", self, "select_building_group", ["عمومی"])
+			_add_category_icon_button("🏙️", "توسعه شهر", self, "show_page", ["city_development"])
+			_add_category_icon_button("🛣️", "حمل و نقل", self, "show_page", ["transport"])
+			_add_category_icon_button("🏠", "مسکونی", self, "select_building_group", ["مسکونی"])
+			_add_category_icon_button("📦", "انبارها", self, "select_building_group", ["انبارها"])
+			_add_category_icon_button("🏭", "اقتصادی و تولید", self, "select_building_group", ["اقتصادی"])
+			_add_category_icon_button("🏛️", "خدمات و امکانات عمومی", self, "select_building_group", ["عمومی"])
 		"city_development":
 			_add_label("🏙️ توسعه شهر", 25)
 			_add_label("زمین، محله‌ها، امکانات و پروژه‌های بزرگ شهر را از این بخش مدیریت کن.", 16)
