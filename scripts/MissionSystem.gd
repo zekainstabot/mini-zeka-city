@@ -30,6 +30,7 @@ static func get_daily_missions(engine):
 	var day_progress = max(0, int(state.get("day", 1)) - int(daily.get("baseline_city_day", 1)))
 	var land_progress = max(0, int(state.get("land_owned", 10)) - int(daily.get("baseline_land", 10)))
 	var population_progress = max(0, int(state.get("population", 0)) - int(daily.get("baseline_population", 0)))
+	var population_goal = max(1, int(ceil(float(max(0, int(daily.get("baseline_population", 0)))) * 0.10)))
 	var export_progress = max(0, int(state.get("trade_exported_units_total", 0)) - int(daily.get("baseline_exports", 0)))
 	var profit_progress = max(0, int(state.get("business_profit_collections_total", 0)) - int(daily.get("baseline_profit_collections", 0)))
 	var claimed = daily.get("claimed", [])
@@ -43,7 +44,7 @@ static func get_daily_missions(engine):
 	elif rotation == 1:
 		return [
 			{"id":"daily_land","title":"گسترش محدوده","description":"امروز یک قطعه زمین به شهر اضافه کن.","progress":min(1, land_progress),"goal":1,"reward":160,"xp":11,"claimed":"daily_land" in claimed},
-			{"id":"daily_population","title":"شهر رو به رشد","description":"امروز جمعیت شهر را حداقل یک نفر افزایش بده.","progress":min(1, population_progress),"goal":1,"reward":170,"xp":12,"claimed":"daily_population" in claimed},
+			{"id":"daily_population","title":"شهر رو به رشد","description":"امروز جمعیت شهر را حداقل %d نفر افزایش بده (۱۰٪ جمعیت ابتدای روز)." % population_goal,"progress":min(population_goal, population_progress),"goal":population_goal,"reward":170,"xp":12,"claimed":"daily_population" in claimed},
 			{"id":"daily_export","title":"تاجر یک‌روزه","description":"امروز حداقل ۳ واحد کالا صادر کن.","progress":min(3, export_progress),"goal":3,"reward":200,"xp":15,"claimed":"daily_export" in claimed}
 		]
 	return [
