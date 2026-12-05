@@ -62,7 +62,7 @@ static func build(owner, s):
 			owner._add_daily_claim_button(daily_body, str(daily_mission.id))
 		else:
 			var daily_go_button = Button.new()
-			daily_go_button.text = owner.PersianText.reshaper("رفتن ←")
+			daily_go_button.text = owner.PersianText.reshaper("رفتن به شهر ←")
 			daily_go_button.custom_minimum_size = Vector2(132 if owner.get_viewport_rect().size.x < 900 else 144, 42 if owner.get_viewport_rect().size.x < 900 else 38)
 			daily_go_button.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 			owner._apply_font(daily_go_button, 17)
@@ -283,7 +283,13 @@ static func build(owner, s):
 		else:
 			# Keep the navigation action available only while the mission is in progress.
 			var go_button = Button.new()
-			go_button.text = owner.PersianText.reshaper("رفتن به بخش مربوط  ←")
+			var navigation_label = "رفتن به بخش مربوط ←"
+			match str(mission.get("id", "")):
+				"side_export_eight":
+					navigation_label = "رفتن به پایانه تجارت ←"
+				"side_reserve":
+					navigation_label = "رفتن به بانک ←"
+			go_button.text = owner.PersianText.reshaper(navigation_label)
 			go_button.custom_minimum_size = Vector2(0, 50 if owner.get_viewport_rect().size.x < 900 else 44)
 			go_button.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 			go_button.size_flags_vertical = Control.SIZE_SHRINK_CENTER
