@@ -30,6 +30,8 @@ var ui_language = "fa"
 var audio_manager = null
 var last_audio_night_mode = false
 var audio_warning_cooldown = 0.0
+var satisfaction_warning_control = null
+var satisfaction_warning_blink_timer = 0.0
 var current_page = "home"
 var report_filter_category = "all"
 var selected_map_district_id = ""
@@ -214,6 +216,10 @@ func _input(event):
 func _process(delta):
 	_update_ambient_background(delta)
 	_update_city_name_keyboard_position()
+	if satisfaction_warning_control != null and is_instance_valid(satisfaction_warning_control):
+		satisfaction_warning_blink_timer += delta
+		var pulse = 0.58 + 0.42 * absf(sin(satisfaction_warning_blink_timer * 5.0))
+		satisfaction_warning_control.modulate.a = pulse
 	if not touch_scroll_dragging and abs(horizontal_scroll_velocity) > 8.0 and game_scroll_container != null and is_instance_valid(game_scroll_container):
 		var horizontal_bar = game_scroll_container.get_h_scroll_bar()
 		var max_horizontal = max(0.0, horizontal_bar.max_value - horizontal_bar.page)
@@ -2667,6 +2673,8 @@ func _style_button(button, navigation=false):
 
 func _clear_content():
 	construction_time_labels.clear()
+	satisfaction_warning_control = null
+	satisfaction_warning_blink_timer = 0.0
 	# Detach old controls immediately before queueing them for deletion. This
 	# prevents stale, queued nodes from shadowing same-named controls on a page
 	# rebuilt in the same frame.
@@ -3186,6 +3194,60 @@ func _add_home_services_panel(city_state):
 
 func _add_service_metric_card(parent, title_text, coverage, need, building_count, compact):
 	return CityDashboardBuilder._add_service_metric_card(self, parent, title_text, coverage, need, building_count, compact)
+
+
+func show_satisfaction_details():
+	if game == null:
+		return
+	var state = game.state
+	var needs = state.get("needs", {})
+	var population = max(1, int(state.get("population", 0)))
+	var need_rows = [
+		{"id":"food","label":"خوراک","building":"grocery_store","fallback":"farm"},
+		{"id":"water","label":"آب","building":"water_tower"},
+		{"id":"power","label":"برق","building":"power_station"},
+		{"id":"health","label":"سلامت","building":"clinic"},
+		{"id":"education","label":"آموزش","building":"school"},
+		{"id":"safety","label":"امنیت","building":"police_station","fallback":"fire_station"},
+		{"id":"leisure","label":"تفریح","building":"small_park","fallback":"playground"},
+		{"id":"sanitation","label":"بهداشت محیط","building":"waste_facility","fallback":"sewage_plant"}
+	]
+	var lines = ["رضایت فعلی شهر: %d از ۱۰۰" % int(state.get("satisfaction", 50)), "برای بهبود رضایت، نیازهای زیر را بررسی کن:"]
+	var problem_count = 0
+	for row in need_rows:
+		var need_id = str(row.get("id", ""))
+		var score = int(needs.get(need_id, 60))
+		if score >= 55:
+			continue
+		problem_count += 1
+		var building_id = str(row.get("building", ""))
+		var definition = game.get_building_definitions().get(building_id, {})
+		if not definition.is_empty():
+			var target_served = int(ceil(float(population) * 0.8))
+			var current_served = int(game._get_service_capacity(need_id))
+			var missing = max(0, target_served - current_served)
+			var capacity = max(1, int(definition.get("service_capacity", 1)))
+			var extra_buildings = int(ceil(float(missing) / float(capacity)))
+			var building_name = str(definition.get("name", building_id))
+			if extra_buildings > 0:
+				lines.append("• %s: %d%% — پیشنهاد ساخت %d عدد %s" % [str(row.get("label", need_id)), score, extra_buildings, building_name])
+			else:
+				lines.append("• %s: %d%% — ظرفیت اسمی کافی است؛ نیروی کار و پراکندگی محله‌ها را بررسی کن." % [str(row.get("label", need_id)), score])
+		if need_id == "food" and int(state.get("resources", {}).get("food", 0)) < population * 2:
+			lines.append("  برای افزایش تولید خوراک، مزرعه بساز یا نیروی کار مزرعه‌های موجود را تأمین کن.")
+	if problem_count == 0:
+		lines.append("در حال حاضر هیچ نیاز شهری زیر ۵۵ نیست. برای حفظ رضایت، پوشش خدمات و موجودی غذا را کنترل کن.")
+	lines.append("")
+	lines.append("نکته: تعداد پیشنهادی بر اساس جمعیت و ظرفیت واقعی ساختمان‌ها محاسبه شده؛ لازم نیست همیشه تعداد ثابتی پارک یا بیمارستان بسازی.")
+	var dialog = AcceptDialog.new()
+	dialog.title = _display_text("راهنمای رضایت شهروندان")
+	dialog.dialog_text = _display_text("\n".join(lines))
+	dialog.ok_button_text = _display_text("متوجه شدم")
+	dialog.dialog_autowrap = true
+	add_child(dialog)
+	dialog.confirmed.connect(dialog.queue_free)
+	dialog.canceled.connect(dialog.queue_free)
+	dialog.popup_centered(Vector2i(520, 520))
 
 
 func _service_summary():
