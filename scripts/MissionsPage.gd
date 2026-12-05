@@ -254,8 +254,10 @@ static func build(owner, s):
 		mission_fill.set_corner_radius_all(6)
 		mission_progress.add_theme_stylebox_override("fill", mission_fill)
 		var mission_bg = StyleBoxFlat.new()
-		mission_bg.bg_color = Color("#334155")
-		mission_bg.set_corner_radius_all(6)
+		# Keep zero-progress missions visibly active: use a soft blue track instead of flat grey.
+		mission_bg.bg_color = Color("#405b78")
+		mission_bg.set_corner_radius_all(7)
+		mission_progress.custom_minimum_size = Vector2(0, 14)
 		mission_progress.add_theme_stylebox_override("background", mission_bg)
 		card_body.add_child(mission_progress)
 		if not is_claimed:
