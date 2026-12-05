@@ -378,7 +378,8 @@ static func _default_rival_cities(engine):
 			"ai_actions": 0,
 			"wealth": 5000 + index * 1250,
 			"satisfaction": 58 + (index % 5) * 5,
-			"score": 280 + index * 115
+			"reputation": 50,
+			"score": 0
 		})
 	return defaults
 
@@ -402,7 +403,6 @@ static func _advance_rival_cities(engine, report):
 		var population = int(rival.get("population", 0))
 		var action = "maintain"
 		var action_cost = 0
-		var action_score = 0
 
 		# Every mayor makes a budget-aware decision each simulated city day.
 		if int(randi() % 100) < 72:
@@ -414,28 +414,24 @@ static func _advance_rival_cities(engine, report):
 						rival["population"] = population + (1 if int(randi() % 100) < 75 else 2)
 						rival["buildings"] = int(rival.get("buildings", 0)) + 1
 						rival["satisfaction"] = int(clamp(int(rival.get("satisfaction", 50)) + 1, 25, 100))
-						action_score = 9 + level * 2
 				"economy":
 					if wealth >= 250 and int(randi() % 100) < 82:
 						action = "economy"
 						action_cost = 220 + level * 45
 						rival["wealth"] = wealth + 650 + int(randi() % 450)
 						rival["buildings"] = int(rival.get("buildings", 0)) + (1 if int(randi() % 100) < 45 else 0)
-						action_score = 11 + int(randi() % 7)
 				"services":
 					if wealth >= 280 and int(randi() % 100) < 76:
 						action = "services"
 						action_cost = 260 + level * 40
 						rival["satisfaction"] = int(clamp(int(rival.get("satisfaction", 50)) + 2 + int(randi() % 3), 25, 100))
 						rival["population"] = population + (1 if int(randi() % 100) < 35 else 0)
-						action_score = 8 + int(randi() % 6)
 				"innovation":
 					if wealth >= 500 and int(randi() % 100) < 68:
 						action = "innovation"
 						action_cost = 420 + level * 65
 						if int(randi() % 100) < 24 and level < 15:
 							rival["level"] = level + 1
-						action_score = 13 + int(randi() % 9)
 
 		if action_cost > 0:
 			rival["wealth"] = max(0, int(rival.get("wealth", wealth)) - action_cost)
@@ -444,8 +440,6 @@ static func _advance_rival_cities(engine, report):
 			# A city that saves money can still grow slowly through routine activity.
 			rival["wealth"] = max(0, wealth + int(randi() % 321) - 170)
 
-		var routine_growth = 2 + int(rival.get("level", 1)) + int(randi() % 4)
-		rival["score"] = int(rival.get("score", 0)) + routine_growth + action_score
 		if int(randi() % 100) < 18 and int(rival.get("population", 0)) < 500:
 			rival["population"] = int(rival.get("population", 0)) + 1
 		if int(randi() % 100) < 12 and int(rival.get("buildings", 0)) < 250:
@@ -453,6 +447,7 @@ static func _advance_rival_cities(engine, report):
 		if int(randi() % 100) < 10 and int(rival.get("level", 1)) < 15:
 			rival["level"] = int(rival.get("level", 1)) + 1
 		rival["satisfaction"] = int(clamp(int(rival.get("satisfaction", 50)) + int(randi() % 5) - 2, 25, 100))
+		rival["reputation"] = int(clamp(int(rival.get("reputation", 50)) + int(randi() % 3) - 1, 0, 100))
 		# Rival XP is persistent progress within its current city level.
 		var rival_level = int(clamp(int(rival.get("level", 1)), 1, 15))
 		var rival_xp = max(0, int(rival.get("xp", 0))) + 8 + int(randi() % 21)
@@ -467,6 +462,7 @@ static func _advance_rival_cities(engine, report):
 		rival["xp"] = rival_xp
 		var building_count = max(1, int(rival.get("buildings", 1)))
 		rival["district_count"] = max(int(rival.get("district_count", 1)), int(ceil(float(building_count) / 3.0)))
+		rival["score"] = engine.GameRanking.development_score(rival.get("level", 1), rival.get("population", 0), building_count, rival.get("satisfaction", 50), rival.get("reputation", 50))
 		rivals[index] = rival
 
 	state["rival_cities"] = rivals
@@ -522,7 +518,8 @@ static func _sync_rival_cities(engine):
 				"buildings": 6 + index,
 				"wealth": 5000 + index * 1250,
 				"satisfaction": 58 + (index % 5) * 5,
-				"score": 280 + index * 115,
+				"reputation": 50,
+				"score": 0,
 				"district_count": max(1, int(ceil(float(6 + index) / 3.0))),
 				"xp": int(randi() % 100),
 				"ai_style_index": int(randi() % 4),
@@ -537,6 +534,8 @@ static func _sync_rival_cities(engine):
 			if not rival_data.has("district_count"):
 				rival_data["district_count"] = max(1, int(ceil(float(int(rival_data.get("buildings", 1))) / 3.0)))
 			rival_data["ai_actions"] = int(rival_data.get("ai_actions", 0))
+			rival_data["reputation"] = int(rival_data.get("reputation", 50))
+			rival_data["score"] = engine.GameRanking.development_score(rival_data.get("level", 1), rival_data.get("population", 0), rival_data.get("buildings", 0), rival_data.get("satisfaction", 50), rival_data.get("reputation", 50))
 		rival_data["id"] = rival_id + "_rival"
 		rival_data["name"] = rival_name
 		rivals.append(rival_data)
@@ -549,7 +548,7 @@ static func get_rival_standings(engine):
 	var player_geo = engine.get_geographic_rank_for_district_count(state.get("districts", []).size())
 	standings.append({"id":"player","name":str(state.get("city_name","شهر من")),"score":int(engine.get_city_league().score),"geographic_tier":int(player_geo.tier),"geographic_rank":str(player_geo.name),"district_count":int(player_geo.district_count),"xp":int(state.get("xp",0)),"population":int(state.get("population",0)),"level":int(state.get("level",1)),"is_player":true})
 	for rival in state.get("rival_cities", engine._default_rival_cities()):
-		var rival_score = int(rival.get("score",0))
+		var rival_score = engine.GameRanking.development_score(rival.get("level", 1), rival.get("population", 0), rival.get("buildings", 0), rival.get("satisfaction", 50), rival.get("reputation", 50))
 		var rival_geo = engine.get_geographic_rank_for_district_count(int(rival.get("district_count",1)))
 		standings.append({"id":str(rival.get("id","rival")),"name":str(rival.get("name","شهر رقیب")),"score":rival_score,"geographic_tier":int(rival_geo.tier),"geographic_rank":str(rival_geo.name),"district_count":int(rival_geo.district_count),"xp":int(rival.get("xp",0)),"population":int(rival.get("population",0)),"level":int(rival.get("level",1)),"is_player":false})
 	standings.sort_custom(Callable(engine, "_sort_rival_standings"))
