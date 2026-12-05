@@ -74,7 +74,7 @@ static func build(owner, s):
 		if category_items.is_empty():
 			continue
 		owner._add_label(str(category.title), 20)
-		for unlocked_state in [true, false]:
+		for unlocked_state in [false, true]:
 			for achievement in category_items:
 				var is_unlocked = bool(achievement.get("unlocked", false))
 				if is_unlocked != unlocked_state:
