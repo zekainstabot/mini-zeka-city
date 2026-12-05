@@ -30,7 +30,11 @@ static func geographic_rank_for_district_count(district_count):
 	return {"name":str(ranks[tier]),"tier":tier,"district_count":safe_count,"next_at":(tier + 1) * 3 + 1 if tier < ranks.size() - 1 else 0}
 
 static func development_score(level, population, building_count, satisfaction, reputation):
-	return int(level) * 100 + int(population) * 5 + int(building_count) * 12 + int(satisfaction) * 2 + int(reputation) * 2
+	var raw_score = int(level) * 100 + int(population) * 5 + int(building_count) * 12 + int(satisfaction) * 2 + int(reputation) * 2
+	# Very low citizen satisfaction must have a meaningful impact on development.
+	if int(satisfaction) < 30:
+		raw_score = int(floor(float(raw_score) * 0.5))
+	return raw_score
 
 static func city_league(city_state):
 	var buildings_value = city_state.get("buildings", [])
