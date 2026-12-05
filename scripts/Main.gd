@@ -3112,10 +3112,13 @@ func show_page(page):
 	match page:
 		"development":
 			_add_label("🏗️ توسعه شهر", 25)
-			_add_label("تمام ابزارهای ساخت، گسترش و مدیریت زیرساخت‌های شهر در این بخش قرار دارند.", 16)
-			_add_button("🏗️ ساختمان‌ها و ساخت‌وساز", self, "show_page", ["buildings"])
-			_add_button("📦 مدیریت انبار و تولید", self, "show_page", ["storage"])
-			_add_button("🛣️ توسعه شهر و حمل‌ونقل", self, "show_page", ["transport"])
+			_add_label("بخش موردنظرت را انتخاب کن:", 16)
+			_add_button("🛣️ حمل و نقل", self, "show_page", ["transport"])
+			_add_button("🏠 مسکونی", self, "select_building_group", ["مسکونی"])
+			_add_button("📦 انبارها", self, "select_building_group", ["انبارها"])
+			_add_button("🏭 اقتصادی و تولید", self, "select_building_group", ["اقتصادی"])
+			_add_button("🏛️ خدمات و امکانات عمومی", self, "select_building_group", ["عمومی"])
+			_add_button("🏗️ مشاهده همه ساختمان‌ها", self, "_open_all_buildings")
 		"home":
 			HomePage.build(self, s)
 		"map":
@@ -3500,6 +3503,12 @@ func _sort_building_ids_by_unlock_priority(a, b):
 
 func _add_building_category_items(category):
 	return CityDashboardBuilder._add_building_category_items(self, category)
+
+
+func _open_all_buildings():
+	selected_building_group = ""
+	selected_building_category = ""
+	show_page("buildings")
 
 
 func select_building_group(group_name):
