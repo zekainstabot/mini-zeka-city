@@ -301,7 +301,7 @@ static func end_day(engine, is_offline=false, persist=true):
 				report.append("مهلت بازسازی بانک مرکزی تمام شد؛ %d سکه مازاد از خزانه حذف شد." % destroyed)
 			else:
 				report.append("مهلت بازسازی بانک مرکزی تمام شد؛ ظرفیت عادی خزانه فعال شد.")
-	engine._update_city_services(report)
+	engine._update_city_services(report, true)
 	engine._process_city_event(report)
 	engine._process_resident_requests(report)
 	engine._advance_rival_cities(report)
