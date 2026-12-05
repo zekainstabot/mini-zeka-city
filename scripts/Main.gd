@@ -3121,13 +3121,14 @@ func show_page(page):
 			_add_button("🏛️ خدمات و امکانات عمومی", self, "select_building_group", ["عمومی"])
 		"city_development":
 			_add_label("🏙️ توسعه شهر", 25)
-			_add_label("گسترش محدوده، محله‌ها، پروژه‌های عمرانی و امکانات شهری را از اینجا مدیریت کن.", 16)
-			_add_button("🏞️ خرید زمین و گسترش محدوده شهر", self, "buy_land")
+			_add_label("زمین، محله‌ها، امکانات و پروژه‌های بزرگ شهر را از این بخش مدیریت کن.", 16)
+			_add_label("زمین شهر: %d قطعه | اشغال‌شده: %d | آزاد: %d" % [int(s.get("land_owned", 10)), game.get_land_used(), game.get_land_free()], 17)
+			_add_button("🏞️ خرید ۱ قطعه زمین | قیمت: %d سکه" % game.get_land_unit_price(), self, "buy_land")
 			_add_button("🗺️ محله‌ها و نقشه شهر", self, "show_page", ["map"])
-			_add_button("🏗️ پروژه‌های عمرانی و ساختمان‌ها", self, "_open_all_buildings")
-			_add_button("🏛️ خدمات شهری", self, "_open_building_category", ["خدمات شهری", "عمومی"])
+			_add_button("🏗️ فهرست همه ساختمان‌ها", self, "_open_all_buildings")
+			_add_button("🏛️ ساخت خدمات شهری", self, "_open_building_category", ["خدمات شهری", "عمومی"])
 			_add_button("🌳 پارک‌ها و فضای سبز", self, "_open_building_category", ["تفریح و فرهنگ", "عمومی"])
-			_add_button("📈 سطح و پیشرفت شهر", self, "show_page", ["progress"])
+			_add_button("🏛️ پروژه‌های بزرگ و پیشرفت شهر", self, "show_page", ["progress"])
 		"home":
 			HomePage.build(self, s)
 		"map":
