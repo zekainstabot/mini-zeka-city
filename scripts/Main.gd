@@ -77,7 +77,6 @@ var construction_time_labels = []
 var game_paused = false
 var menu_panel = null
 var menu_overlay = null
-var menu_pause_button = null
 var game_scroll_container = null
 var touch_scroll_active = false
 var touch_scroll_start = Vector2()
@@ -1621,40 +1620,63 @@ func _build_ui():
 	menu_divider.color = Color(0.55, 0.78, 0.91, 0.22)
 	menu_divider.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	menu_panel.add_child(menu_divider)
-	menu_pause_button = _create_menu_action("⏸ توقف بازی", "toggle_pause")
 	# The menu is closed from the X button in the card header.
 	menu_button.connect("pressed", Callable(self, "_toggle_game_menu"))
-	restart_confirm_panel = VBoxContainer.new()
-	restart_confirm_panel.visible = false
-	restart_confirm_panel.add_theme_constant_override("separation", 8)
-	menu_panel.add_child(restart_confirm_panel)
-	# Place the confirmation directly below the restart action, not after the menu footer.
-	menu_panel.move_child(restart_confirm_panel, 6)
+	# Restart confirmation is a separate centered modal, never part of the
+	# scrolling menu. This keeps both actions fully visible on short phone screens.
+	var restart_center = CenterContainer.new()
+	restart_center.name = "RestartConfirmationCenter"
+	restart_center.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	var restart_safe = _get_safe_area_insets()
+	restart_center.offset_left = restart_safe.x + 18.0
+	restart_center.offset_right = -(restart_safe.z + 18.0)
+	restart_center.offset_top = restart_safe.y + 18.0
+	restart_center.offset_bottom = -(restart_safe.w + 18.0)
+	restart_center.mouse_filter = Control.MOUSE_FILTER_STOP
+	restart_center.visible = false
+	menu_overlay.add_child(restart_center)
+	restart_confirm_panel = PanelContainer.new()
+	restart_confirm_panel.name = "RestartConfirmationCard"
+	restart_confirm_panel.custom_minimum_size = Vector2(min(420.0, initial_viewport_size.x - restart_safe.x - restart_safe.z - 52.0), 0)
+	var restart_card_style = StyleBoxFlat.new()
+	restart_card_style.bg_color = Color("#14243a")
+	restart_card_style.border_color = Color("#f59e0b")
+	restart_card_style.set_border_width_all(2)
+	restart_card_style.set_corner_radius_all(20)
+	restart_card_style.content_margin_left = 18
+	restart_card_style.content_margin_right = 18
+	restart_card_style.content_margin_top = 18
+	restart_card_style.content_margin_bottom = 18
+	restart_confirm_panel.add_theme_stylebox_override("panel", restart_card_style)
+	restart_center.add_child(restart_confirm_panel)
+	var restart_confirm_content = VBoxContainer.new()
+	restart_confirm_content.add_theme_constant_override("separation", 10)
+	restart_confirm_panel.add_child(restart_confirm_content)
 	var restart_confirm_text = Label.new()
 	restart_confirm_text.text = PersianText.reshaper("⚠️ شروع دوباره شهر؟\nتمام پیشرفت فعلی این شهر پاک می‌شود و یک شهر تازه ساخته خواهد شد.")
 	restart_confirm_text.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	restart_confirm_text.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	restart_confirm_text.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	restart_confirm_text.custom_minimum_size = Vector2(0, 100 if compact_layout else 76)
-	_apply_font(restart_confirm_text, 19 if compact_layout else 17)
+	restart_confirm_text.custom_minimum_size = Vector2(0, 94 if compact_layout else 76)
+	_apply_font(restart_confirm_text, 18 if compact_layout else 17)
 	restart_confirm_text.add_theme_color_override("font_color", Color("#fde68a"))
-	restart_confirm_panel.add_child(restart_confirm_text)
+	restart_confirm_content.add_child(restart_confirm_text)
 	var restart_yes_button = Button.new()
 	restart_yes_button.text = PersianText.reshaper("بله، شروع دوباره")
-	restart_yes_button.custom_minimum_size = Vector2(0, 54 if compact_layout else 46)
+	restart_yes_button.custom_minimum_size = Vector2(0, 52)
 	restart_yes_button.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	_apply_font(restart_yes_button, 19 if compact_layout else 17)
+	_apply_font(restart_yes_button, 18 if compact_layout else 17)
 	_style_button(restart_yes_button, false)
-	restart_yes_button.connect("pressed", Callable(self, "_restart_city"))
-	restart_confirm_panel.add_child(restart_yes_button)
+	restart_yes_button.pressed.connect(_restart_city)
+	restart_confirm_content.add_child(restart_yes_button)
 	var restart_no_button = Button.new()
 	restart_no_button.text = PersianText.reshaper("انصراف")
-	restart_no_button.custom_minimum_size = Vector2(0, 54 if compact_layout else 46)
+	restart_no_button.custom_minimum_size = Vector2(0, 52)
 	restart_no_button.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	_apply_font(restart_no_button, 19 if compact_layout else 17)
-	_style_button(restart_no_button, false)
-	restart_no_button.connect("pressed", Callable(self, "_cancel_restart"))
-	restart_confirm_panel.add_child(restart_no_button)
+	_apply_font(restart_no_button, 18 if compact_layout else 17)
+	_style_button(restart_no_button, true)
+	restart_no_button.pressed.connect(_cancel_restart)
+	restart_confirm_content.add_child(restart_no_button)
 	_build_exit_confirmation(menu_layer)
 	# Persistent city progression panel: stays visible above navigation on every page.
 	var progress_panel = VBoxContainer.new()
@@ -2491,16 +2513,19 @@ func _toggle_game_menu():
 		exit_overlay.visible = false
 	var should_open = not menu_overlay.visible
 	menu_overlay.visible = should_open
+	game_paused = should_open
 	# Settings pages hide the menu contents while leaving the menu overlay closed.
 	# Restore the contents whenever the player opens the menu again.
 	menu_panel.visible = should_open
-	_update_menu_pause_button()
 
 func _close_game_menu():
 	if menu_overlay != null and is_instance_valid(menu_overlay):
 		menu_overlay.visible = false
+	game_paused = false
 	if restart_confirm_panel != null and is_instance_valid(restart_confirm_panel):
-		restart_confirm_panel.visible = false
+		restart_confirm_panel.get_parent().visible = false
+	if menu_card != null and is_instance_valid(menu_card):
+		menu_card.visible = true
 
 func _handle_device_back():
 	# Android may report one physical press through both KEY_BACK and the
@@ -2527,8 +2552,8 @@ func _handle_device_back():
 	if help_overlay != null and is_instance_valid(help_overlay) and help_overlay.visible:
 		_close_help()
 		return
-	if restart_confirm_panel != null and is_instance_valid(restart_confirm_panel) and restart_confirm_panel.visible:
-		restart_confirm_panel.visible = false
+	if restart_confirm_panel != null and is_instance_valid(restart_confirm_panel) and restart_confirm_panel.get_parent().visible:
+		_cancel_restart()
 		return
 	if menu_overlay != null and is_instance_valid(menu_overlay) and menu_overlay.visible:
 		_close_game_menu()
@@ -2633,20 +2658,11 @@ func _confirm_exit_game():
 		game.save_game()
 	get_tree().quit()
 
-func _update_menu_pause_button():
-	if menu_pause_button != null:
-		menu_pause_button.text = PersianText.reshaper("▶ ادامه بازی" if game_paused else "⏸ توقف بازی")
-
-func toggle_pause():
-	game_paused = not game_paused
-	_update_menu_pause_button()
-	_show_message("بازی متوقف شد." if game_paused else "بازی ادامه پیدا کرد.")
-
 func save_from_menu():
 	var saved = game.save_game()
 	_show_message("شهر ذخیره شد." if saved else "ذخیره‌سازی ناموفق بود.")
 	if menu_panel != null:
-		menu_overlay.visible = false
+		_close_game_menu()
 
 func confirm_restart_from_menu() -> void:
 	if restart_confirm_panel == null or not is_instance_valid(restart_confirm_panel):
@@ -2655,21 +2671,23 @@ func confirm_restart_from_menu() -> void:
 	# Keep every parent visible and reveal the confirmation inside the menu scroll.
 	if menu_overlay != null:
 		menu_overlay.visible = true
-	if menu_panel != null:
-		menu_panel.visible = true
-	restart_confirm_panel.visible = true
+	if menu_card != null:
+		menu_card.visible = false
+	var restart_center = restart_confirm_panel.get_parent()
+	if restart_center != null:
+		restart_center.visible = true
+	game_paused = true
 	restart_confirm_panel.queue_sort()
-	var menu_scroll = menu_panel.get_parent() if menu_panel != null else null
-	if menu_scroll is ScrollContainer:
-		menu_scroll.call_deferred("ensure_control_visible", restart_confirm_panel)
 
 func _cancel_restart():
-	if restart_confirm_panel != null:
-		restart_confirm_panel.visible = false
+	if restart_confirm_panel != null and is_instance_valid(restart_confirm_panel):
+		restart_confirm_panel.get_parent().visible = false
+	if menu_card != null and is_instance_valid(menu_card):
+		menu_card.visible = true
+	game_paused = true
 
 func return_home_from_menu():
 	game_paused = false
-	_update_menu_pause_button()
 	if menu_panel != null:
 		menu_panel.visible = false
 	show_page("home")
