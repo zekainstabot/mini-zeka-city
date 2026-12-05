@@ -1652,7 +1652,7 @@ func _build_ui():
 	restart_confirm_content.add_theme_constant_override("separation", 10)
 	restart_confirm_panel.add_child(restart_confirm_content)
 	var restart_confirm_text = Label.new()
-	restart_confirm_text.text = PersianText.reshaper("⚠️ شروع دوباره شهر؟\n\nصفر می‌شوند: ساختمان‌ها، جمعیت، خزانه و پول، منابع و کالاها، سطح و تجربه شهر، مأموریت‌ها و پیشرفت دستاوردها.\n\nحفظ می‌شود: موجودی Zeka Coin شما.\n\nآیا مطمئن هستید؟")
+	restart_confirm_text.text = PersianText.reshaper("⚠️ شروع دوباره شهر؟\n\nصفر می‌شوند: ساختمان‌ها، جمعیت، خزانه و پول، منابع و کالاها، سطح و تجربه شهر، مأموریت‌ها و پیشرفت دستاوردها.\n\nپس از کسر زکای دریافت‌شده از دستاوردها، باقی‌مانده موجودی Zeka Coin حفظ می‌شود.\n\nآیا مطمئن هستید؟")
 	restart_confirm_text.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	restart_confirm_text.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	restart_confirm_text.size_flags_horizontal = Control.SIZE_EXPAND_FILL
