@@ -1250,10 +1250,11 @@ func _create_bottom_navigation(parent: VBoxContainer, compact_layout: bool):
 			mission_badge_panel.mouse_filter = Control.MOUSE_FILTER_IGNORE
 			mission_badge_panel.custom_minimum_size = Vector2(22, 22)
 			mission_badge_panel.set_anchors_preset(Control.PRESET_TOP_RIGHT)
-			mission_badge_panel.offset_left = -24
-			mission_badge_panel.offset_top = 0
-			mission_badge_panel.offset_right = -2
-			mission_badge_panel.offset_bottom = 22
+			# Float the reward counter just outside the icon's top-right corner.
+			mission_badge_panel.offset_left = -12
+			mission_badge_panel.offset_top = -6
+			mission_badge_panel.offset_right = 10
+			mission_badge_panel.offset_bottom = 16
 			mission_badge_panel.z_index = 10
 			var badge_style = StyleBoxFlat.new()
 			badge_style.bg_color = Color("#ef4444")
