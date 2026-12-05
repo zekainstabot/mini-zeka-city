@@ -1231,20 +1231,30 @@ func _create_bottom_navigation(parent: VBoxContainer, compact_layout: bool):
 		item_column.size_flags_stretch_ratio = 1.0
 		item_column.add_theme_constant_override("separation", 1)
 		dock_row.add_child(item_column)
+		# Icons are separate labels so every tab uses one identical icon size,
+		# independent of the Persian text length or font metrics.
+		var icon_label = Label.new()
+		icon_label.name = "BottomNavIcon_" + str(entry.id)
+		icon_label.text = str(entry.icon)
+		icon_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+		icon_label.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+		icon_label.custom_minimum_size = Vector2(0, 54)
+		icon_label.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		icon_label.add_theme_font_size_override("font_size", 28)
+		item_column.add_child(icon_label)
+
 		var button = Button.new()
 		button.name = "BottomNav_" + str(entry.id)
-		button.text = str(entry.icon) + "\n" + str(entry.label)
-		
+		button.text = str(entry.label)
 		button.text_direction = Control.TEXT_DIRECTION_RTL if LanguageManager.is_rtl(ui_language) else Control.TEXT_DIRECTION_LTR
-		# All five navigation tabs share the same height; the home tab is not raised or reduced.
-		button.custom_minimum_size = Vector2(0, 138 if compact_layout else 146)
+		# All five navigation tabs share the same height and label typography.
+		button.custom_minimum_size = Vector2(0, 80)
 		button.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		button.size_flags_stretch_ratio = 1.0
 		button.alignment = HORIZONTAL_ALIGNMENT_CENTER
 		button.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 		button.add_theme_color_override("font_color", Color("#e5edf5"))
 		button.add_theme_color_override("font_hover_color", Color("#ffffff"))
-		# Keep the construction label compact enough to remain on one line.
 		var nav_font_size = 18 if compact_layout else 19
 		_apply_font(button, nav_font_size)
 		button.flat = true
