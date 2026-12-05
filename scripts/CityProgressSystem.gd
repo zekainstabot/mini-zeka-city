@@ -277,7 +277,12 @@ static func get_weekly_city_event(engine):
 		saved["week_serial"] = week_serial
 		state["weekly_city_event"] = saved
 		engine.save_game()
-	return saved.duplicate(true)
+	var result = saved.duplicate(true)
+	# Weekly events rotate on local calendar weeks (7-day blocks), not on the in-game day counter.
+	var days_remaining = max(1, (week_serial + 1) * 7 - today)
+	result["days_remaining"] = days_remaining
+	return result
+
 
 static func get_weekly_challenge(engine):
 	var state = engine.state
