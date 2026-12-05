@@ -11,7 +11,7 @@ static func build(owner, s):
 	owner._add_label("%s | اثر: %s" % [str(weekly_city_event.get("description","")),str(weekly_city_event.get("effect",""))],14)
 	var event_days_left = int(weekly_city_event.get("days_remaining", 7))
 	var event_countdown_text = "امروز آخرین روز رویداد است" if event_days_left == 1 else "%d روز تا پایان رویداد" % event_days_left
-	owner._add_label("⏳ %s | شروع: ابتدای هفته تقویمی جاری" % event_countdown_text,14)
+	owner._add_label("⏳ %s | شروع: ابتدای بازه ۷روزه جاری" % event_countdown_text,14)
 
 	var pending_decision = game.get_pending_city_decision()
 	if not pending_decision.is_empty():
