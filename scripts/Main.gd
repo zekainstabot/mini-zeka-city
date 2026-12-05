@@ -3263,7 +3263,7 @@ func show_satisfaction_details():
 	lines.append("نکته: تعداد پیشنهادی بر اساس جمعیت و ظرفیت واقعی ساختمان‌ها محاسبه شده؛ لازم نیست همیشه تعداد ثابتی پارک یا بیمارستان بسازی.")
 	var dialog = AcceptDialog.new()
 	dialog.title = _display_text("راهنمای رضایت شهروندان")
-	dialog.dialog_text = _display_text(PackedStringArray(lines).join("\n"))
+	dialog.dialog_text = _display_text("\n".join(PackedStringArray(lines)))
 	dialog.ok_button_text = _display_text("متوجه شدم")
 	dialog.dialog_autowrap = true
 	add_child(dialog)
