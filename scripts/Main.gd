@@ -1235,7 +1235,8 @@ func _create_bottom_navigation(parent: VBoxContainer, compact_layout: bool):
 		button.text = str(entry.icon) + "\n" + str(entry.label)
 		
 		button.text_direction = Control.TEXT_DIRECTION_RTL if LanguageManager.is_rtl(ui_language) else Control.TEXT_DIRECTION_LTR
-		button.custom_minimum_size = Vector2(0, (122 if compact_layout else 130) if str(entry.id) == "home" else (138 if compact_layout else 146))
+		# All five navigation tabs share the same height; the home tab is not raised or reduced.
+		button.custom_minimum_size = Vector2(0, 138 if compact_layout else 146)
 		button.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		button.size_flags_stretch_ratio = 1.0
 		button.alignment = HORIZONTAL_ALIGNMENT_CENTER
@@ -1272,21 +1273,25 @@ func _update_bottom_navigation():
 			continue
 		var selected = str(id) == active_id
 		var style = StyleBoxFlat.new()
-		style.bg_color = Color("#405a70") if selected else Color(0, 0, 0, 0)
-		style.set_corner_radius_all(12 if selected else 8)
-		style.content_margin_top = 10 if selected else 8
+		# A subtle teal selection is applied uniformly to whichever tab is active.
+		style.bg_color = Color("#29495B") if selected else Color(0, 0, 0, 0)
+		style.set_corner_radius_all(8)
+		style.set_border_width_all(0)
+		style.border_width_bottom = 3 if selected else 0
+		style.border_color = Color("#65C8E8")
+		style.content_margin_top = 8
 		style.content_margin_bottom = 7
 		style.content_margin_left = 2
 		style.content_margin_right = 2
 		button.add_theme_stylebox_override("normal", style)
 		var hover = style.duplicate()
 		if not selected:
-			hover.bg_color = Color("#405a70")
+			hover.bg_color = Color("#223D50")
 		button.add_theme_stylebox_override("hover", hover)
 		button.add_theme_stylebox_override("pressed", hover)
 		button.add_theme_color_override("font_color", Color("#ffffff") if selected else Color("#e5edf5"))
 		button.scale = Vector2(1.0, 1.0)
-		# Keep every tab equally large; the active tab is highlighted by color only.
+		# Preserve identical geometry for every tab, including the center home tab.
 		button.custom_minimum_size.y = 138 if bottom_navigation_bar != null and get_viewport_rect().size.x < 900.0 else 146
 
 
