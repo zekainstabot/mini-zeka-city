@@ -3912,6 +3912,31 @@ func set_storage_target_slider(resource_id, value):
 	show_page("storage")
 	_show_message(result.message)
 
+func choose_storage_low_action(resource_id):
+	var resource_name = str(game.get_resource_definitions().get(str(resource_id), {}).get("name", resource_id))
+	var current_rule = game.get_storage_rule(str(resource_id))
+	var current_action = str(current_rule.get("low_action", "factory"))
+	var dialog = ConfirmationDialog.new()
+	dialog.title = "انتخاب منبع تأمین"
+	dialog.dialog_text = "برای جبران کمبود «%s» کدام روش را می‌خواهی؟\n\nخرید از بازار: انبار به‌صورت خودکار تا مقدار هدف خرید می‌کند.\nتولید شهر: خرید خودکار خاموش می‌ماند و فقط تولید عادی شهر کالا را تأمین می‌کند." % resource_name
+	dialog.ok_button_text = "بستن"
+	var market_button = dialog.add_button("🛒 خرید خودکار از بازار", true, "market")
+	var factory_button = dialog.add_button("🏭 تولید عادی شهر", false, "factory")
+	market_button.disabled = current_action == "market"
+	factory_button.disabled = current_action == "factory"
+	dialog.custom_action.connect(func(action):
+		if str(action) == "market" or str(action) == "factory":
+			var rule = game.get_storage_rule(str(resource_id))
+			rule["low_action"] = str(action)
+			game.state.storage_rules[str(resource_id)] = rule
+			game.save_game()
+			dialog.queue_free()
+			show_page("storage")
+			_show_message("منبع تأمین %s: %s" % [resource_name, "خرید خودکار از بازار" if str(action) == "market" else "تولید عادی شهر"])
+	)
+	add_child(dialog)
+	dialog.popup_centered(Vector2i(560, 300))
+
 func toggle_storage_low_action(resource_id):
 	var result = game.toggle_storage_action(str(resource_id), "low")
 	show_page("storage")
