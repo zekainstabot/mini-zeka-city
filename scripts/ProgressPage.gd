@@ -55,6 +55,27 @@ static func build(owner, s):
 		project_bar.custom_minimum_size = Vector2(0, 16)
 		project_bar.add_theme_stylebox_override("background", project_background)
 		owner.content.add_child(project_bar)
+		# Offer a direct construction shortcut for every long-term goal.
+		var suggested_buildings = {
+			"population_25":"small_house",
+			"public_services_5":"water_tower",
+			"industry_chain":"woodcutter",
+			"level_8":"high_apartment",
+			"beloved_city":"clinic"
+		}
+		var target_building = str(suggested_buildings.get(str(project.id), ""))
+		if not project_done and not bool(project.claimed):
+			var build_button = owner._add_button("🏗️ رفتن به منوی ساخت",owner,"_open_recommended_construction",[target_building])
+			if build_button is Button:
+				build_button.custom_minimum_size = Vector2(0, 38)
+				build_button.add_theme_font_size_override("font_size", 14)
+				var build_style = StyleBoxFlat.new()
+				build_style.bg_color = Color("#24445b")
+				build_style.border_color = Color("#60a5fa")
+				build_style.set_border_width_all(1)
+				build_style.set_corner_radius_all(9)
+				build_button.add_theme_stylebox_override("normal", build_style)
+				build_button.add_theme_stylebox_override("hover", build_style)
 		if bool(project.claimed):
 			owner._add_label("✓ این جایزه را دریافت کرده‌ای",15)
 		elif project_done:
