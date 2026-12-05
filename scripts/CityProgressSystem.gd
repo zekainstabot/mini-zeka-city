@@ -807,7 +807,8 @@ static func get_long_term_projects(engine):
 		{"id":"population_25","title":"شهر ۲۵ نفره","description":"جمعیت شهر را به ۲۵ نفر برسان.","progress":min(25,int(state.get("population",0))),"goal":25,"reward":1200,"xp":90,"claimed":"population_25" in claimed},
 		{"id":"public_services_5","title":"زیرساخت پایدار","description":"حداقل ۵ ساختمان خدمات عمومی بساز.","progress":min(5,public_count),"goal":5,"reward":1000,"xp":75,"claimed":"public_services_5" in claimed},
 		{"id":"industry_chain","title":"قطب تولیدی","description":"هر سه حلقه چوب‌بری، الوارسازی و کارگاه مبلمان را بساز.","progress":min(3,industry_count),"goal":3,"reward":1400,"xp":100,"claimed":"industry_chain" in claimed},
-		{"id":"level_8","title":"پایتخت منطقه","description":"شهر را به سطح ۸ برسان.","progress":min(8,int(state.get("level",1))),"goal":8,"reward":2000,"xp":150,"claimed":"level_8" in claimed}
+		{"id":"level_8","title":"پایتخت منطقه","description":"شهر را به سطح ۸ برسان.","progress":min(8,int(state.get("level",1))),"goal":8,"reward":2000,"xp":150,"claimed":"level_8" in claimed},
+		{"id":"beloved_city","title":"شهر محبوب","description":"رضایت شهروندان را به ۵۰ از ۱۰۰ برسان.","progress":min(50,int(state.get("satisfaction",0))),"goal":50,"reward":1100,"xp":85,"claimed":"beloved_city" in claimed}
 	]
 
 static func claim_long_term_project(engine, project_id):
