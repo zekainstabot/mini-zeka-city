@@ -3223,16 +3223,21 @@ func show_satisfaction_details():
 		var building_id = str(row.get("building", ""))
 		var definition = game.get_building_definitions().get(building_id, {})
 		if not definition.is_empty():
-			var target_served = int(ceil(float(population) * 0.8))
-			var current_served = int(game._get_service_capacity(need_id))
-			var missing = max(0, target_served - current_served)
-			var capacity = max(1, int(definition.get("service_capacity", 1)))
-			var extra_buildings = int(ceil(float(missing) / float(capacity)))
-			var building_name = str(definition.get("name", building_id))
-			if extra_buildings > 0:
-				lines.append("• %s: %d%% — پیشنهاد ساخت %d عدد %s" % [str(row.get("label", need_id)), score, extra_buildings, building_name])
+			var required_population = int(definition.get("unlock", 0))
+			var required_level = int(definition.get("level_unlock", 1))
+			if population < required_population or int(state.get("level", 1)) < required_level:
+				lines.append("• %s: %d%% — برای ساخت %s به جمعیت %d و سطح %d نیاز داری." % [str(row.get("label", need_id)), score, str(definition.get("name", building_id)), required_population, required_level])
 			else:
-				lines.append("• %s: %d%% — ظرفیت اسمی کافی است؛ نیروی کار و پراکندگی محله‌ها را بررسی کن." % [str(row.get("label", need_id)), score])
+				var target_served = int(ceil(float(population) * 0.8))
+				var current_served = int(game._get_service_capacity(need_id))
+				var missing = max(0, target_served - current_served)
+				var capacity = max(1, int(definition.get("service_capacity", 1)))
+				var extra_buildings = int(ceil(float(missing) / float(capacity)))
+				var building_name = str(definition.get("name", building_id))
+				if extra_buildings > 0:
+					lines.append("• %s: %d%% — پیشنهاد ساخت %d عدد %s" % [str(row.get("label", need_id)), score, extra_buildings, building_name])
+				else:
+					lines.append("• %s: %d%% — ظرفیت اسمی کافی است؛ نیروی کار و پراکندگی محله‌ها را بررسی کن." % [str(row.get("label", need_id)), score])
 		if need_id == "food" and int(state.get("resources", {}).get("food", 0)) < population * 2:
 			lines.append("  برای افزایش تولید خوراک، مزرعه بساز یا نیروی کار مزرعه‌های موجود را تأمین کن.")
 	if problem_count == 0:
@@ -3241,7 +3246,7 @@ func show_satisfaction_details():
 	lines.append("نکته: تعداد پیشنهادی بر اساس جمعیت و ظرفیت واقعی ساختمان‌ها محاسبه شده؛ لازم نیست همیشه تعداد ثابتی پارک یا بیمارستان بسازی.")
 	var dialog = AcceptDialog.new()
 	dialog.title = _display_text("راهنمای رضایت شهروندان")
-	dialog.dialog_text = _display_text("\n".join(lines))
+	dialog.dialog_text = _display_text(PackedStringArray(lines).join("\n"))
 	dialog.ok_button_text = _display_text("متوجه شدم")
 	dialog.dialog_autowrap = true
 	add_child(dialog)
