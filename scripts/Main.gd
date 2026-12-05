@@ -31,6 +31,7 @@ var audio_manager = null
 var last_audio_night_mode = false
 var audio_warning_cooldown = 0.0
 var satisfaction_warning_control = null
+var satisfaction_dialog_layer = null
 var satisfaction_warning_blink_timer = 0.0
 var current_page = "home"
 var report_filter_category = "all"
@@ -3207,20 +3208,99 @@ func _add_service_metric_card(parent, title_text, coverage, need, building_count
 func show_satisfaction_details():
 	if game == null:
 		return
+	if satisfaction_dialog_layer != null and is_instance_valid(satisfaction_dialog_layer):
+		satisfaction_dialog_layer.queue_free()
+	satisfaction_dialog_layer = CanvasLayer.new()
+	satisfaction_dialog_layer.name = "SatisfactionActionDialog"
+	satisfaction_dialog_layer.layer = 86
+	add_child(satisfaction_dialog_layer)
+
+	var backdrop = ColorRect.new()
+	backdrop.color = Color(0.0, 0.0, 0.0, 0.76)
+	backdrop.mouse_filter = Control.MOUSE_FILTER_STOP
+	backdrop.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	satisfaction_dialog_layer.add_child(backdrop)
+
+	var center = CenterContainer.new()
+	center.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	center.mouse_filter = Control.MOUSE_FILTER_PASS
+	satisfaction_dialog_layer.add_child(center)
+
+	var viewport_size = get_viewport_rect().size
+	var card = PanelContainer.new()
+	card.name = "SatisfactionActionCard"
+	card.custom_minimum_size = Vector2(min(560.0, viewport_size.x - 28.0), 0)
+	var card_style = StyleBoxFlat.new()
+	card_style.bg_color = Color("#172536")
+	card_style.border_color = Color("#64748b")
+	card_style.set_border_width_all(1)
+	card_style.set_corner_radius_all(14)
+	card_style.content_margin_left = 12
+	card_style.content_margin_right = 12
+	card_style.content_margin_top = 10
+	card_style.content_margin_bottom = 10
+	card.add_theme_stylebox_override("panel", card_style)
+	center.add_child(card)
+
+	var scroll = ScrollContainer.new()
+	scroll.name = "SatisfactionActionScroll"
+	scroll.custom_minimum_size = Vector2(0, min(590.0, viewport_size.y * 0.78))
+	scroll.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	card.add_child(scroll)
+	var body = VBoxContainer.new()
+	body.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	body.add_theme_constant_override("separation", 9)
+	scroll.add_child(body)
+
+	var header = HBoxContainer.new()
+	header.alignment = BoxContainer.ALIGNMENT_CENTER
+	body.add_child(header)
+	var close_button = Button.new()
+	close_button.text = "×"
+	close_button.custom_minimum_size = Vector2(42, 42)
+	_apply_font(close_button, 24)
+	_style_button(close_button, false)
+	close_button.pressed.connect(_close_satisfaction_details)
+	header.add_child(close_button)
+	var header_spacer = Control.new()
+	header_spacer.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	header.add_child(header_spacer)
+	var heading = Label.new()
+	heading.text = PersianText.reshaper("🔎 گزارش و راه‌حل رضایت شهروندان")
+	heading.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
+	heading.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	_apply_font(heading, 18)
+	heading.add_theme_color_override("font_color", Color("#f8fafc"))
+	header.add_child(heading)
+
 	var state = game.state
 	var needs = state.get("needs", {})
 	var population = max(1, int(state.get("population", 0)))
+	var satisfaction_label = Label.new()
+	satisfaction_label.text = PersianText.reshaper("رضایت فعلی شهر: %d از ۱۰۰" % int(state.get("satisfaction", 50)))
+	satisfaction_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
+	_apply_font(satisfaction_label, 16)
+	satisfaction_label.add_theme_color_override("font_color", Color("#fcd34d"))
+	body.add_child(satisfaction_label)
+
+	var intro = Label.new()
+	intro.text = PersianText.reshaper("برای هر مشکل، دکمه «ساخت» را بزن تا بدون جست‌وجو در منو، ساخت همان ساختمان شروع شود.")
+	intro.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
+	intro.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	_apply_font(intro, 14)
+	intro.add_theme_color_override("font_color", Color("#cbd5e1"))
+	body.add_child(intro)
+
 	var need_rows = [
-		{"id":"food","label":"خوراک","building":"grocery_store","fallback":"farm"},
-		{"id":"water","label":"آب","building":"water_tower"},
-		{"id":"power","label":"برق","building":"power_station"},
-		{"id":"health","label":"سلامت","building":"clinic"},
-		{"id":"education","label":"آموزش","building":"school"},
-		{"id":"safety","label":"امنیت","building":"police_station","fallback":"fire_station"},
-		{"id":"leisure","label":"تفریح","building":"small_park","fallback":"playground"},
-		{"id":"sanitation","label":"بهداشت محیط","building":"waste_facility","fallback":"sewage_plant"}
+		{"id":"water","label":"آب","building":"water_tower","tier":"critical"},
+		{"id":"power","label":"برق","building":"power_station","tier":"critical"},
+		{"id":"food","label":"خوراک","building":"grocery_store","fallback":"farm","tier":"critical"},
+		{"id":"health","label":"سلامت","building":"clinic","tier":"warning"},
+		{"id":"safety","label":"امنیت","building":"police_station","fallback":"fire_station","tier":"warning"},
+		{"id":"sanitation","label":"بهداشت محیط","building":"waste_facility","fallback":"sewage_plant","tier":"warning"},
+		{"id":"education","label":"آموزش","building":"school","tier":"later"},
+		{"id":"leisure","label":"تفریح","building":"small_park","fallback":"playground","tier":"later"}
 	]
-	var lines = ["رضایت فعلی شهر: %d از ۱۰۰" % int(state.get("satisfaction", 50)), "گزارش بحران؛ موارد زیر در وضعیت نامطلوب هستند:"]
 	var problem_count = 0
 	for row in need_rows:
 		var need_id = str(row.get("id", ""))
@@ -3228,45 +3308,129 @@ func show_satisfaction_details():
 		if score >= 55:
 			continue
 		problem_count += 1
-		var building_id = str(row.get("building", ""))
+		var building_id = _get_service_action_building_id(row)
 		var definition = game.get_building_definitions().get(building_id, {})
-		if not definition.is_empty():
-			var required_population = int(definition.get("unlock", 0))
-			var required_level = int(definition.get("level_unlock", 1))
-			if population < required_population or int(state.get("level", 1)) < required_level:
-				lines.append("• %s: %d%% — برای ساخت %s به جمعیت %d و سطح %d نیاز داری." % [str(row.get("label", need_id)), score, str(definition.get("name", building_id)), required_population, required_level])
-			else:
-				var target_served = int(ceil(float(population) * 0.8))
-				var current_served = int(game._get_service_capacity(need_id))
-				var missing = max(0, target_served - current_served)
-				var capacity = max(1, int(definition.get("service_capacity", 1)))
-				var extra_buildings = int(ceil(float(missing) / float(capacity)))
-				var building_name = str(definition.get("name", building_id))
-				if extra_buildings > 0:
-					lines.append("• %s: %d%% — پیشنهاد ساخت %d عدد %s" % [str(row.get("label", need_id)), score, extra_buildings, building_name])
-				else:
-					lines.append("• %s: %d%% — ظرفیت اسمی کافی است؛ نیروی کار و پراکندگی محله‌ها را بررسی کن." % [str(row.get("label", need_id)), score])
-		if need_id == "food" and int(state.get("resources", {}).get("food", 0)) < population * 2:
-			lines.append("  برای افزایش تولید خوراک، مزرعه بساز یا نیروی کار مزرعه‌های موجود را تأمین کن.")
-	# A very high private-business tax can independently create public dissatisfaction.
-	var tax_rate = int(state.get("business_tax_rate", 8))
-	if tax_rate >= 20:
-		problem_count += 1
-		lines.append("❌ مالیات کسب‌وکارها بیش از حد بالاست: %d%% — کاهش نرخ مالیات را در بخش شهرداری بررسی کن." % tax_rate)
-	if problem_count == 0:
-		lines.append("✅ در حال حاضر کمبود بحرانی خدمات یا مالیات بیش از حد شناسایی نشد.")
-	lines.append("")
-	lines.append("تعداد ساختمان‌های پیشنهادی بر اساس جمعیت، ظرفیت واقعی خدمات و نیروی کار محاسبه می‌شود؛ پس از ساخت یا تغییر مالیات، گزارش را دوباره باز کن.")
-	var dialog = AcceptDialog.new()
-	dialog.title = _display_text("راهنمای رضایت شهروندان")
-	dialog.dialog_text = _display_text("\n".join(PackedStringArray(lines)))
-	dialog.ok_button_text = _display_text("متوجه شدم")
-	dialog.dialog_autowrap = true
-	add_child(dialog)
-	dialog.confirmed.connect(dialog.queue_free)
-	dialog.canceled.connect(dialog.queue_free)
-	dialog.popup_centered(Vector2i(520, 520))
+		var building_name = str(definition.get("name", building_id))
+		var required_population = int(definition.get("unlock", 0))
+		var required_level = int(definition.get("level_unlock", 1))
+		var is_unlocked = population >= required_population and int(state.get("level", 1)) >= required_level
+		var target_served = int(ceil(float(population) * 0.8))
+		var current_served = int(game._get_service_capacity(need_id))
+		var missing = max(0, target_served - current_served)
+		var capacity = max(1, int(definition.get("service_capacity", 1)))
+		var extra_buildings = max(1, int(ceil(float(missing) / float(capacity))))
+		var tier = str(row.get("tier", "later"))
+		var row_panel = PanelContainer.new()
+		row_panel.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		var row_style = StyleBoxFlat.new()
+		row_style.bg_color = Color("#38252b") if tier == "critical" else (Color("#3a3023") if tier == "warning" else Color("#202f43"))
+		row_style.border_color = Color("#ef4444") if tier == "critical" else (Color("#f59e0b") if tier == "warning" else Color("#64748b"))
+		row_style.set_border_width_all(1)
+		row_style.set_corner_radius_all(9)
+		row_style.content_margin_left = 8
+		row_style.content_margin_right = 8
+		row_style.content_margin_top = 7
+		row_style.content_margin_bottom = 7
+		row_panel.add_theme_stylebox_override("panel", row_style)
+		body.add_child(row_panel)
 
+		var row_layout = HBoxContainer.new()
+		row_layout.layout_direction = Control.LAYOUT_DIRECTION_RTL
+		row_layout.add_theme_constant_override("separation", 8)
+		row_panel.add_child(row_layout)
+		var details = VBoxContainer.new()
+		details.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		details.add_theme_constant_override("separation", 3)
+		row_layout.add_child(details)
+		var title = Label.new()
+		title.text = PersianText.reshaper("%s  •  وضعیت: %d٪" % [str(row.get("label", need_id)), score])
+		title.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
+		_apply_font(title, 15)
+		title.add_theme_color_override("font_color", Color("#fecaca") if tier == "critical" else (Color("#fde68a") if tier == "warning" else Color("#e2e8f0")))
+		details.add_child(title)
+		var recommendation = Label.new()
+		if not definition.is_empty() and not is_unlocked:
+			recommendation.text = PersianText.reshaper("%s بساز — نیازمند جمعیت %d و سطح %d" % [building_name, required_population, required_level])
+		elif not definition.is_empty():
+			recommendation.text = PersianText.reshaper("پیشنهاد: ساخت %d عدد %s" % [extra_buildings, building_name])
+		else:
+			recommendation.text = PersianText.reshaper("ساختمان پیشنهادی در اطلاعات بازی پیدا نشد.")
+		recommendation.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
+		recommendation.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+		_apply_font(recommendation, 13)
+		recommendation.add_theme_color_override("font_color", Color("#cbd5e1"))
+		details.add_child(recommendation)
+
+		if not definition.is_empty():
+			var build_button = Button.new()
+			build_button.text = PersianText.reshaper("ساخت")
+			build_button.custom_minimum_size = Vector2(82, 48)
+			_apply_font(build_button, 15)
+			_style_button(build_button, false)
+			build_button.add_theme_color_override("font_color", Color("#ffffff"))
+			build_button.pressed.connect(_build_from_satisfaction_popup.bind(building_id))
+			row_layout.add_child(build_button)
+
+	if int(state.get("business_tax_rate", 8)) >= 20:
+		problem_count += 1
+		var tax_warning = Label.new()
+		tax_warning.text = PersianText.reshaper("⚠️ مالیات کسب‌وکارها بالاست: %d٪ — نرخ مالیات را در بخش شهرداری کاهش بده." % int(state.get("business_tax_rate", 8)))
+		tax_warning.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
+		tax_warning.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+		_apply_font(tax_warning, 14)
+		tax_warning.add_theme_color_override("font_color", Color("#fbbf24"))
+		body.add_child(tax_warning)
+
+	if problem_count == 0:
+		var healthy = Label.new()
+		healthy.text = PersianText.reshaper("✅ در حال حاضر کمبود بحرانی خدمات یا مالیات بیش از حد شناسایی نشد.")
+		healthy.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
+		healthy.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+		_apply_font(healthy, 15)
+		healthy.add_theme_color_override("font_color", Color("#86efac"))
+		body.add_child(healthy)
+
+	var footer = Label.new()
+	footer.text = PersianText.reshaper("ساخت از این میانبر همان بررسی هزینه، زمین، سطح و ظرفیت ساخت‌وساز را انجام می‌دهد؛ محل ساختمان طبق سیستم فعلی شهر به‌صورت خودکار تعیین می‌شود.")
+	footer.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
+	footer.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	_apply_font(footer, 12)
+	footer.add_theme_color_override("font_color", Color("#94a3b8"))
+	body.add_child(footer)
+
+
+func _get_service_action_building_id(row):
+	var candidates = []
+	var primary = str(row.get("building", ""))
+	var fallback = str(row.get("fallback", ""))
+	if str(row.get("id", "")) == "food" and int(game.state.get("resources", {}).get("food", 0)) < int(game.state.get("population", 0)) * 2 and fallback != "":
+		candidates.append(fallback)
+	if primary != "":
+		candidates.append(primary)
+	if fallback != "" and not candidates.has(fallback):
+		candidates.append(fallback)
+	var definitions = game.get_building_definitions()
+	for candidate in candidates:
+		if not definitions.has(candidate):
+			continue
+		var definition = definitions[candidate]
+		if int(game.state.get("population", 0)) >= int(definition.get("unlock", 0)) and int(game.state.get("level", 1)) >= int(definition.get("level_unlock", 1)):
+			return candidate
+	for candidate in candidates:
+		if definitions.has(candidate):
+			return candidate
+	return ""
+
+
+func _build_from_satisfaction_popup(building_id):
+	_close_satisfaction_details()
+	build_building(str(building_id))
+
+
+func _close_satisfaction_details():
+	if satisfaction_dialog_layer != null and is_instance_valid(satisfaction_dialog_layer):
+		satisfaction_dialog_layer.queue_free()
+	satisfaction_dialog_layer = null
 
 func _service_summary():
 	return CityDashboardBuilder._service_summary(self)
