@@ -50,8 +50,20 @@ static func _add_home_services_panel(owner, city_state):
 	grid.add_theme_constant_override("v_separation", 8)
 	grid.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	body.add_child(grid)
-	var service_order = ["food","water","power","health","education","safety","leisure","sanitation"]
-	for service_id in service_order:
+	# Weighted onboarding order: essentials first, then supporting services, then quality-of-life.
+	var service_priorities = [
+		{"id":"water","weight":100,"tier":"critical","tier_label":"ضروری • اولویت ۱"},
+		{"id":"power","weight":95,"tier":"critical","tier_label":"ضروری • اولویت ۲"},
+		{"id":"food","weight":90,"tier":"critical","tier_label":"ضروری • اولویت ۳"},
+		{"id":"health","weight":70,"tier":"warning","tier_label":"مهم • اولویت ۴"},
+		{"id":"safety","weight":65,"tier":"warning","tier_label":"مهم • اولویت ۵"},
+		{"id":"sanitation","weight":60,"tier":"warning","tier_label":"مهم • اولویت ۶"},
+		{"id":"education","weight":40,"tier":"later","tier_label":"توسعه • اولویت بعدی"},
+		{"id":"leisure","weight":30,"tier":"later","tier_label":"توسعه • اولویت بعدی"}
+	]
+	service_priorities.sort_custom(func(a, b): return int(a.weight) > int(b.weight))
+	for priority in service_priorities:
+		var service_id = str(priority.id)
 		if not owner.game.SERVICE_GROUPS.has(service_id):
 			continue
 		var service_data = owner.game.SERVICE_GROUPS[service_id]
@@ -60,7 +72,7 @@ static func _add_home_services_panel(owner, city_state):
 		var building_total = 0
 		for building_id in service_data.get("buildings", []):
 			building_total += owner.game.get_building_count(str(building_id))
-		owner._add_service_metric_card(grid, str(service_data.get("name", service_id)), coverage, need, building_total, compact)
+		owner._add_service_metric_card(grid, str(service_data.get("name", service_id)), coverage, need, building_total, compact, str(priority.tier), str(priority.tier_label))
 
 	var road_title = Label.new()
 	road_title.text = owner.PersianText.reshaper("پوشش جاده‌ای")
@@ -113,11 +125,13 @@ static func _add_home_services_panel(owner, city_state):
 	infra_label.add_theme_color_override("font_color", Color("#dbeafe"))
 	body.add_child(infra_label)
 
-static func _add_service_metric_card(owner, parent, title_text, coverage, need, building_count, compact):
+static func _add_service_metric_card(owner, parent, title_text, coverage, need, building_count, compact, priority_tier = "later", priority_label = "توسعه • اولویت بعدی"):
 	var card = PanelContainer.new()
 	var card_style = StyleBoxFlat.new()
-	card_style.bg_color = Color("#202f43")
-	card_style.border_color = Color("#3b4b61")
+	var tier_bg = Color("#38252b") if priority_tier == "critical" else (Color("#3a3023") if priority_tier == "warning" else Color("#202f43"))
+	var tier_border = Color("#ef4444") if priority_tier == "critical" else (Color("#f59e0b") if priority_tier == "warning" else Color("#3b4b61"))
+	card_style.bg_color = tier_bg
+	card_style.border_color = tier_border
 	card_style.set_border_width_all(1)
 	card_style.set_corner_radius_all(9)
 	card_style.content_margin_left = 8
@@ -137,8 +151,15 @@ static func _add_service_metric_card(owner, parent, title_text, coverage, need, 
 	title.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	title.custom_minimum_size = Vector2(0, 52 if owner.get_viewport_rect().size.x < 500.0 else (38 if compact else 32))
 	owner._apply_font(title, 16 if compact else 15)
-	title.add_theme_color_override("font_color", Color("#f8fafc"))
+	title.add_theme_color_override("font_color", Color("#fecaca") if priority_tier == "critical" else (Color("#fde68a") if priority_tier == "warning" else Color("#e2e8f0")))
 	stack.add_child(title)
+
+	var priority_badge = Label.new()
+	priority_badge.text = owner.PersianText.reshaper(priority_label)
+	priority_badge.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
+	owner._apply_font(priority_badge, 12)
+	priority_badge.add_theme_color_override("font_color", Color("#f87171") if priority_tier == "critical" else (Color("#fbbf24") if priority_tier == "warning" else Color("#94a3b8")))
+	stack.add_child(priority_badge)
 
 	var coverage_label = Label.new()
 	coverage_label.text = owner.PersianText.reshaper("پوشش خدمات: %d٪" % coverage)
