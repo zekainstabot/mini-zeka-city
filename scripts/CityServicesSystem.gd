@@ -141,7 +141,7 @@ static func _get_service_capacity(engine, need_id):
 	var state = engine.state
 	return int(engine._calculate_district_service_coverage(str(need_id)).get("total_served", 0))
 
-static func _update_city_services(engine, report):
+static func _update_city_services(engine, report, apply_beginner_support=false):
 	var state = engine.state
 	engine._ensure_building_locations()
 	var population = max(1, int(state.population))
@@ -153,7 +153,7 @@ static func _update_city_services(engine, report):
 	var daily_decay = {"food":8,"water":10,"power":4,"health":3,"education":2,"safety":2,"leisure":4,"sanitation":3}
 	# Beginner grace period: new cities get their first seven game days to establish services.
 	var city_day = int(state.get("day", 1))
-	var beginner_period = city_day <= 7
+	var beginner_period = apply_beginner_support and city_day <= 7
 	var decay_multiplier = 0.35 if beginner_period else 1.0
 	var recovery_multiplier = 0.15 if beginner_period else 0.12
 	var total_need = 0
