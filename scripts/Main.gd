@@ -1652,7 +1652,7 @@ func _build_ui():
 	restart_confirm_content.add_theme_constant_override("separation", 10)
 	restart_confirm_panel.add_child(restart_confirm_content)
 	var restart_confirm_text = Label.new()
-	restart_confirm_text.text = PersianText.reshaper("⚠️ شروع دوباره شهر؟\nتمام پیشرفت فعلی این شهر پاک می‌شود و یک شهر تازه ساخته خواهد شد.")
+	restart_confirm_text.text = PersianText.reshaper("⚠️ شروع دوباره شهر؟\n\nصفر می‌شوند: ساختمان‌ها، جمعیت، خزانه و پول، منابع و کالاها، سطح و تجربه شهر، مأموریت‌ها و پیشرفت دستاوردها.\n\nحفظ می‌شود: موجودی Zeka Coin شما.\n\nآیا مطمئن هستید؟")
 	restart_confirm_text.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	restart_confirm_text.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	restart_confirm_text.size_flags_horizontal = Control.SIZE_EXPAND_FILL
@@ -2694,7 +2694,10 @@ func _restart_city():
 	clock_cycle_seconds = 0.0
 	clock_save_accumulator = 0.0
 	construction_check_accumulator = 0.0
+	# Zeka Coin is a player-level balance: keep earned/purchased coins when resetting the city.
+	var preserved_zeka_coins = game.get_zeka_coins()
 	game.new_game()
+	game.state["zeka_coins"] = preserved_zeka_coins
 	game.state["clock_last_unix"] = Time.get_unix_time_from_system()
 	game.state["clock_cycle_seconds"] = 0
 	game.save_game()
