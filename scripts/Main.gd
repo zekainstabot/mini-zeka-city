@@ -216,10 +216,13 @@ func _input(event):
 func _process(delta):
 	_update_ambient_background(delta)
 	_update_city_name_keyboard_position()
-	if satisfaction_warning_control != null and is_instance_valid(satisfaction_warning_control):
-		satisfaction_warning_blink_timer += delta
-		var pulse = 0.58 + 0.42 * absf(sin(satisfaction_warning_blink_timer * 5.0))
-		satisfaction_warning_control.modulate.a = pulse
+	if satisfaction_warning_control != null and is_instance_valid(satisfaction_warning_control) and game != null:
+		var warning_active = int(game.state.get("satisfaction", 50)) < 30
+		satisfaction_warning_control.visible = warning_active
+		if warning_active:
+			satisfaction_warning_blink_timer += delta
+			var pulse = 0.58 + 0.42 * absf(sin(satisfaction_warning_blink_timer * 5.0))
+			satisfaction_warning_control.modulate.a = pulse
 	if not touch_scroll_dragging and abs(horizontal_scroll_velocity) > 8.0 and game_scroll_container != null and is_instance_valid(game_scroll_container):
 		var horizontal_bar = game_scroll_container.get_h_scroll_bar()
 		var max_horizontal = max(0.0, horizontal_bar.max_value - horizontal_bar.page)
@@ -1333,6 +1336,22 @@ func _build_ui():
 	brand_label.add_theme_constant_override("shadow_offset_y", 1)
 	_apply_font(brand_label, 12 if compact_layout else 14)
 	root.add_child(brand_label)
+	satisfaction_warning_control = Button.new()
+	satisfaction_warning_control.name = "GlobalSatisfactionWarning"
+	satisfaction_warning_control.text = _display_text("⚠️ شهروندان ناراضی هستند! به خدمات رسیدگی کنید")
+	satisfaction_warning_control.custom_minimum_size = Vector2(0, 48)
+	satisfaction_warning_control.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	satisfaction_warning_control.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	satisfaction_warning_control.alignment = HORIZONTAL_ALIGNMENT_CENTER
+	satisfaction_warning_control.visible = false
+	_apply_font(satisfaction_warning_control, 16 if compact_layout else 17)
+	_style_button(satisfaction_warning_control, false)
+	var satisfaction_warning_style = _button_style(Color("#7f1d1d"), Color("#ef4444"))
+	for warning_state in ["normal", "hover", "pressed", "focus", "disabled"]:
+		satisfaction_warning_control.add_theme_stylebox_override(warning_state, satisfaction_warning_style)
+	satisfaction_warning_control.add_theme_color_override("font_color", Color("#fee2e2"))
+	satisfaction_warning_control.pressed.connect(show_satisfaction_details)
+	root.add_child(satisfaction_warning_control)
 	# Add a little breathing room above the currency cards.
 	var currency_top_spacing = Control.new()
 	currency_top_spacing.name = "CurrencyTopSpacing"
@@ -2673,8 +2692,6 @@ func _style_button(button, navigation=false):
 
 func _clear_content():
 	construction_time_labels.clear()
-	satisfaction_warning_control = null
-	satisfaction_warning_blink_timer = 0.0
 	# Detach old controls immediately before queueing them for deletion. This
 	# prevents stale, queued nodes from shadowing same-named controls on a page
 	# rebuilt in the same frame.
