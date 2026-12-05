@@ -97,6 +97,7 @@ var active_section_container = null
 var mission_navigation_button = null
 var mission_navigation_title = ""
 var mission_badge_refresh_timer = 0.0
+var mission_badge_panel: PanelContainer = null
 var mission_target_building_id = ""
 var mission_target_building_button = null
 var last_activity_ticks = 0
@@ -1242,6 +1243,36 @@ func _create_bottom_navigation(parent: VBoxContainer, compact_layout: bool):
 		icon_label.mouse_filter = Control.MOUSE_FILTER_IGNORE
 		icon_label.add_theme_font_size_override("font_size", 28)
 		item_column.add_child(icon_label)
+
+		if str(entry.id) == "missions":
+			mission_badge_panel = PanelContainer.new()
+			mission_badge_panel.name = "MissionRewardNotificationBadge"
+			mission_badge_panel.mouse_filter = Control.MOUSE_FILTER_IGNORE
+			mission_badge_panel.custom_minimum_size = Vector2(22, 22)
+			mission_badge_panel.set_anchors_preset(Control.PRESET_TOP_RIGHT)
+			mission_badge_panel.offset_left = -24
+			mission_badge_panel.offset_top = 0
+			mission_badge_panel.offset_right = -2
+			mission_badge_panel.offset_bottom = 22
+			mission_badge_panel.z_index = 10
+			var badge_style = StyleBoxFlat.new()
+			badge_style.bg_color = Color("#ef4444")
+			badge_style.set_corner_radius_all(11)
+			badge_style.content_margin_left = 2
+			badge_style.content_margin_right = 2
+			badge_style.content_margin_top = 0
+			badge_style.content_margin_bottom = 0
+			mission_badge_panel.add_theme_stylebox_override("panel", badge_style)
+			var badge_text = Label.new()
+			badge_text.name = "MissionRewardNotificationCount"
+			badge_text.text = "0"
+			badge_text.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+			badge_text.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+			badge_text.add_theme_color_override("font_color", Color("#ffffff"))
+			badge_text.add_theme_font_size_override("font_size", 12)
+			mission_badge_panel.add_child(badge_text)
+			icon_label.add_child(mission_badge_panel)
+			mission_badge_panel.visible = false
 
 		var button = Button.new()
 		button.name = "BottomNav_" + str(entry.id)
@@ -2408,7 +2439,13 @@ func _update_mission_reward_badge():
 		ready_count += 1
 
 	if mission_navigation_button != null and is_instance_valid(mission_navigation_button):
-		mission_navigation_button.text = PersianText.reshaper(mission_navigation_title + (" 🎁" if ready_count > 0 else ""))
+		mission_navigation_button.text = PersianText.reshaper(mission_navigation_title)
+
+	if mission_badge_panel != null and is_instance_valid(mission_badge_panel):
+		mission_badge_panel.visible = ready_count > 0
+		var badge_text = mission_badge_panel.get_node_or_null("MissionRewardNotificationCount")
+		if badge_text != null:
+			badge_text.text = str(ready_count) if ready_count <= 99 else "99+"
 
 func _on_settings_menu_action(action_name: String) -> void:
 	match action_name:
