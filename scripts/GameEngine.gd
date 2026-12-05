@@ -1213,8 +1213,8 @@ func _get_service_capacity(need_id):
 	return CityServicesSystem._get_service_capacity(self, need_id)
 
 
-func _update_city_services(report):
-	return CityServicesSystem._update_city_services(self, report)
+func _update_city_services(report, apply_beginner_support=false):
+	return CityServicesSystem._update_city_services(self, report, apply_beginner_support)
 
 
 func _sync_missions():
