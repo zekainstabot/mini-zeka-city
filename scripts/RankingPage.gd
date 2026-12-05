@@ -29,6 +29,15 @@ static func _make_label(owner, parent, value, size, color, alignment=HORIZONTAL_
 	parent.add_child(label)
 	return label
 
+
+static func _show_score_help(owner):
+	var dialog = AcceptDialog.new()
+	dialog.title = owner.PersianText.reshaper("راهنمای امتیاز توسعه")
+	dialog.dialog_text = owner.PersianText.reshaper("امتیاز توسعه شهر تو از پنج عامل ساخته می‌شود:\n\n• سطح شهر: هر سطح ۱۰۰ امتیاز\n• جمعیت: هر نفر ۵ امتیاز\n• ساختمان‌ها: هر ساختمان ۱۲ امتیاز\n• رضایت شهروندان: هر واحد ۲ امتیاز\n• اعتبار شهر: هر واحد ۲ امتیاز\n\nنکته درباره شهرهای رقیب: امتیاز آن‌ها در نسخه فعلی به‌صورت امتیاز رشد روزانه و عملکرد هوش مصنوعی افزایش پیدا می‌کند و هنوز با همین فرمول پنج‌عاملی محاسبه نمی‌شود.\n\nترتیب رتبه‌بندی ابتدا بر اساس رتبه جغرافیایی، سپس تجربه (XP) و در صورت برابری بر اساس امتیاز توسعه است.")
+	dialog.layout_direction = Control.LAYOUT_DIRECTION_RTL
+	owner.add_child(dialog)
+	dialog.popup_centered(Vector2i(560, 420))
+
 static func build(owner, s):
 	var game = owner.game
 	var rows = game.get_rival_standings()
@@ -82,7 +91,25 @@ static func build(owner, s):
 			_make_label(owner, stack, str(row.get("name", "شهر")), 14, Color("#ffffff"), HORIZONTAL_ALIGNMENT_CENTER)
 			_make_label(owner, stack, "%d XP" % int(row.get("xp", 0)), 13, Color("#a7f3d0"), HORIZONTAL_ALIGNMENT_CENTER)
 
-	_make_label(owner, owner.content, "جدول رتبه‌بندی", 19, Color("#f8fafc"), HORIZONTAL_ALIGNMENT_RIGHT)
+	var ranking_title_row = HBoxContainer.new()
+	ranking_title_row.add_theme_constant_override("separation", 8)
+	ranking_title_row.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	owner.content.add_child(ranking_title_row)
+	_make_label(owner, ranking_title_row, "جدول رتبه‌بندی", 19, Color("#f8fafc"), HORIZONTAL_ALIGNMENT_RIGHT)
+	var score_help_button = Button.new()
+	score_help_button.text = owner.PersianText.reshaper("ⓘ راهنمای امتیاز")
+	score_help_button.custom_minimum_size = Vector2(112, 34)
+	score_help_button.add_theme_font_size_override("font_size", 12)
+	score_help_button.add_theme_color_override("font_color", Color("#bae6fd"))
+	var score_help_style = StyleBoxFlat.new()
+	score_help_style.bg_color = Color("#20384a")
+	score_help_style.border_color = Color("#52758c")
+	score_help_style.set_border_width_all(1)
+	score_help_style.set_corner_radius_all(9)
+	score_help_button.add_theme_stylebox_override("normal", score_help_style)
+	score_help_button.add_theme_stylebox_override("hover", score_help_style)
+	ranking_title_row.add_child(score_help_button)
+	score_help_button.pressed.connect(func(): _show_score_help(owner))
 	var table_header = HBoxContainer.new()
 	table_header.add_theme_constant_override("separation", 8)
 	owner.content.add_child(table_header)
