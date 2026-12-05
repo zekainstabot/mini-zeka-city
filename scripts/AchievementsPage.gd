@@ -119,7 +119,7 @@ static func _add_achievement_card(owner, game, achievement, is_unlocked):
 	description.add_theme_color_override("font_color", Color("#e2e8f0"))
 	body.add_child(description)
 	var status = Label.new()
-	var status_text = ("✓ نشان باز شده" if is_unlocked else "در انتظار تکمیل")
+	var status_text = "✓ نشان باز شده" if is_unlocked else ("در انتظار ثبت دستاورد" if int(progress.current) >= int(progress.goal) else ("در حال انجام" if int(progress.current) > 0 else "قفل است | هنوز شروع نشده"))
 	if is_unlocked and reward_claimed:
 		status_text = "✔ پاداش دریافت شد  |  " + status_text
 	status_text += "   |   پاداش: %d Zeka Coin" % reward
