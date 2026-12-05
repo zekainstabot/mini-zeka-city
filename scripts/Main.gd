@@ -1338,18 +1338,26 @@ func _build_ui():
 	root.add_child(brand_label)
 	satisfaction_warning_control = Button.new()
 	satisfaction_warning_control.name = "GlobalSatisfactionWarning"
-	satisfaction_warning_control.text = _display_text("⚠️ شهروندان ناراضی هستند! به خدمات رسیدگی کنید")
-	satisfaction_warning_control.custom_minimum_size = Vector2(0, 48)
-	satisfaction_warning_control.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	# Keep the warning compact and centered instead of stretching across the HUD.
+	# In RTL layout the leading warning icon is displayed on the right side.
+	satisfaction_warning_control.text = _display_text("⚠️  شهروندان ناراضی هستند! به خدمات رسیدگی کنید")
+	satisfaction_warning_control.custom_minimum_size = Vector2(0, 36)
+	satisfaction_warning_control.custom_maximum_size = Vector2(560, 40)
+	satisfaction_warning_control.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
 	satisfaction_warning_control.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	satisfaction_warning_control.alignment = HORIZONTAL_ALIGNMENT_CENTER
+	satisfaction_warning_control.text_direction = Control.TEXT_DIRECTION_RTL
 	satisfaction_warning_control.visible = false
-	_apply_font(satisfaction_warning_control, 16 if compact_layout else 17)
+	_apply_font(satisfaction_warning_control, 13)
 	_style_button(satisfaction_warning_control, false)
-	var satisfaction_warning_style = _button_style(Color("#7f1d1d"), Color("#ef4444"))
+	var satisfaction_warning_style = _button_style(Color("#8B0000"), Color("#A94442"))
+	satisfaction_warning_style.content_margin_left = 12
+	satisfaction_warning_style.content_margin_right = 12
+	satisfaction_warning_style.content_margin_top = 5
+	satisfaction_warning_style.content_margin_bottom = 5
 	for warning_state in ["normal", "hover", "pressed", "focus", "disabled"]:
 		satisfaction_warning_control.add_theme_stylebox_override(warning_state, satisfaction_warning_style)
-	satisfaction_warning_control.add_theme_color_override("font_color", Color("#fee2e2"))
+	satisfaction_warning_control.add_theme_color_override("font_color", Color("#FFF1F1"))
 	satisfaction_warning_control.pressed.connect(show_satisfaction_details)
 	root.add_child(satisfaction_warning_control)
 	# Add a little breathing room above the currency cards.
