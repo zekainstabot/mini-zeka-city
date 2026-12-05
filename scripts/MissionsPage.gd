@@ -144,14 +144,40 @@ static func build(owner, s):
 	summary_panel.add_theme_stylebox_override("panel", summary_style)
 	summary_panel.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	owner.content.add_child(summary_panel)
+	var total_claimed = main_claimed + side_claimed
+	var total_missions = main_total + side_total
 	var summary_label = Label.new()
-	summary_label.text = owner.PersianText.reshaper("پیشرفت کلی مأموریت‌ها: %d از %d" % [main_claimed + side_claimed, main_total + side_total])
+	summary_label.text = owner.PersianText.reshaper("%d مأموریت انجام شده" % total_claimed)
 	summary_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	summary_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	summary_label.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	owner._apply_font(summary_label, 19)
 	summary_label.add_theme_color_override("font_color", Color("#ffffff"))
 	summary_panel.add_child(summary_label)
+	var summary_detail = Label.new()
+	summary_detail.text = owner.PersianText.reshaper("از مجموع %d مأموریت بازی، شامل مراحل آینده" % total_missions)
+	summary_detail.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	summary_detail.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	summary_detail.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	owner._apply_font(summary_detail, 14)
+	summary_detail.add_theme_color_override("font_color", Color("#bfdbfe"))
+	summary_panel.add_child(summary_detail)
+	var overall_progress = ProgressBar.new()
+	overall_progress.min_value = 0
+	overall_progress.max_value = max(1, total_missions)
+	overall_progress.value = clamp(total_claimed, 0, total_missions)
+	overall_progress.show_percentage = false
+	overall_progress.custom_minimum_size = Vector2(0, 16)
+	overall_progress.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	var overall_fill = StyleBoxFlat.new()
+	overall_fill.bg_color = Color("#22c55e")
+	overall_fill.set_corner_radius_all(8)
+	overall_progress.add_theme_stylebox_override("fill", overall_fill)
+	var overall_bg = StyleBoxFlat.new()
+	overall_bg.bg_color = Color("#405b78")
+	overall_bg.set_corner_radius_all(8)
+	overall_progress.add_theme_stylebox_override("background", overall_bg)
+	summary_panel.add_child(overall_progress)
 	var visible_missions = 0
 	var visible_side_missions = 0
 	var last_mission_type = ""
