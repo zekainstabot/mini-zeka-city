@@ -151,6 +151,11 @@ static func _update_city_services(engine, report):
 	var needs = state.get("needs", {})
 	var need_ids = ["food","water","power","health","education","safety","leisure","sanitation"]
 	var daily_decay = {"food":8,"water":10,"power":4,"health":3,"education":2,"safety":2,"leisure":4,"sanitation":3}
+	# Beginner grace period: new cities get their first seven game days to establish services.
+	var city_day = int(state.get("day", 1))
+	var beginner_period = city_day <= 7
+	var decay_multiplier = 0.35 if beginner_period else 1.0
+	var recovery_multiplier = 0.15 if beginner_period else 0.12
 	var total_need = 0
 	for district in state.get("districts", []):
 		var district_id = str(district.get("id", ""))
@@ -178,8 +183,9 @@ static func _update_city_services(engine, report):
 			var district_coverage = int(round(float(district_served) * 100.0 / float(max(1, residents)))) if residents > 0 else 100
 			district_status[district_id]["services"][need_id] = {"served":district_served,"capacity":residents,"coverage":district_coverage}
 		var current = int(needs.get(need_id, 60))
-		var decay = int(daily_decay.get(need_id, 2))
-		var recovery = int(round(float(coverage) * 0.12))
+		var base_decay = int(daily_decay.get(need_id, 2))
+		var decay = int(round(float(base_decay) * decay_multiplier))
+		var recovery = int(round(float(coverage) * recovery_multiplier))
 		needs[need_id] = int(clamp(current - decay + recovery, 0, 100))
 	# A staffed police station provides a modest night-patrol safety benefit.
 	var night_patrol_active = false
@@ -219,4 +225,6 @@ static func _update_city_services(engine, report):
 		report.append("📨 گزارش شورای شهروندان: مردم از این مشکلات خبر داده‌اند: " + "؛ ".join(citizen_problems) + ".")
 	else:
 		report.append("📨 گزارش شورای شهروندان: نیازهای اصلی شهر در وضعیت قابل‌قبول است؛ شکایت فوری ثبت نشده است.")
+	if beginner_period:
+		report.append("حمایت شروع بازی فعال است: تا پایان روز هفتم، افت نیازها کمتر و بازیابی خدمات مؤثرتر است.")
 	report.append("رضایت میانگین: %d از ۱۰۰" % average)
