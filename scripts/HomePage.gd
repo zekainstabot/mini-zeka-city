@@ -5,23 +5,6 @@ static func build(owner, s):
 	var game = owner.game
 	owner._add_label("وضعیت کلی شهر", 22)
 	owner._show_welcome_mission_hint()
-	if int(s.get("satisfaction", 50)) < 30:
-		var warning = Button.new()
-		warning.name = "SatisfactionWarningBanner"
-		warning.text = owner._display_text("⚠️ شهروندان ناراضی هستند! به خدمات رسیدگی کنید")
-		warning.custom_minimum_size = Vector2(0, 54)
-		warning.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-		warning.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-		warning.alignment = HORIZONTAL_ALIGNMENT_CENTER
-		owner._apply_font(warning, 17)
-		owner._style_button(warning, false)
-		var warning_style = owner._button_style(Color("#7f1d1d"), Color("#ef4444"))
-		for state_name in ["normal", "hover", "pressed", "focus", "disabled"]:
-			warning.add_theme_stylebox_override(state_name, warning_style)
-		warning.add_theme_color_override("font_color", Color("#fee2e2"))
-		warning.pressed.connect(Callable(owner, "show_satisfaction_details"))
-		owner.content.add_child(warning)
-		owner.satisfaction_warning_control = warning
 	_add_city_overview_panel(owner, s)
 	var weekly_city_event = game.get_weekly_city_event()
 	owner._add_label("🌟 رویداد این هفته: %s" % str(weekly_city_event.get("title","")),17)
