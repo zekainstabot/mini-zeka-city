@@ -143,15 +143,18 @@ static func _add_achievement_card(owner, game, achievement, is_unlocked):
 	bar.max_value = max(1, int(progress.goal))
 	bar.value = bar.max_value if is_unlocked else min(int(progress.current), int(progress.goal))
 	bar.show_percentage = false
-	bar.custom_minimum_size = Vector2(0, 10)
+	bar.custom_minimum_size = Vector2(0, 13)
+	# A clearly framed track remains visible even when a locked achievement is at 0%.
 	var fill = StyleBoxFlat.new()
-	fill.bg_color = Color("#4ade80") if is_unlocked else Color("#38bdf8")
-	fill.set_corner_radius_all(5)
-	bar.add_theme_stylebox_override("fg", fill)
+	fill.bg_color = Color("#4ade80") if is_unlocked else (Color("#38bdf8") if int(progress.current) > 0 else Color("#64748b"))
+	fill.set_corner_radius_all(6)
+	bar.add_theme_stylebox_override("fill", fill)
 	var background = StyleBoxFlat.new()
-	background.bg_color = Color("#334155")
-	background.set_corner_radius_all(5)
-	bar.add_theme_stylebox_override("bg", background)
+	background.bg_color = Color("#172334")
+	background.border_color = Color("#64748b") if not is_unlocked and int(progress.current) == 0 else Color("#334155")
+	background.set_border_width_all(1)
+	background.set_corner_radius_all(6)
+	bar.add_theme_stylebox_override("background", background)
 	body.add_child(bar)
 
 static func _get_achievement_progress(game, achievement_id):
