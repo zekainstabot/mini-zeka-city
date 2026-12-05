@@ -5,6 +5,23 @@ static func build(owner, s):
 	var game = owner.game
 	owner._add_label("وضعیت کلی شهر", 22)
 	owner._show_welcome_mission_hint()
+	if int(s.get("satisfaction", 50)) < 30:
+		var warning = Button.new()
+		warning.name = "SatisfactionWarningBanner"
+		warning.text = owner._display_text("⚠️ شهروندان ناراضی هستند! به خدمات رسیدگی کنید")
+		warning.custom_minimum_size = Vector2(0, 54)
+		warning.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		warning.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+		warning.alignment = HORIZONTAL_ALIGNMENT_CENTER
+		owner._apply_font(warning, 17)
+		owner._style_button(warning, false)
+		var warning_style = owner._button_style(Color("#7f1d1d"), Color("#ef4444"))
+		for state_name in ["normal", "hover", "pressed", "focus", "disabled"]:
+			warning.add_theme_stylebox_override(state_name, warning_style)
+		warning.add_theme_color_override("font_color", Color("#fee2e2"))
+		warning.pressed.connect(Callable(owner, "show_satisfaction_details"))
+		owner.content.add_child(warning)
+		owner.satisfaction_warning_control = warning
 	_add_city_overview_panel(owner, s)
 	var weekly_city_event = game.get_weekly_city_event()
 	owner._add_label("🌟 رویداد این هفته: %s" % str(weekly_city_event.get("title","")),17)
@@ -140,7 +157,7 @@ static func _add_city_overview_panel(owner, city_state):
 	var municipal_daily_total = int(city_state.get("last_economy", {}).get("accepted_income", 0))
 	_add_overview_metric(owner, grid, "👥 جمعیت", "%d نفر" % int(city_state.get("population", 0)), Color("#bfdbfe"))
 	_add_overview_metric(owner, grid, "🧑‍🏭 نیروی کار", "%d شاغل  •  %d بیکار" % [employed, unemployed], Color("#a7f3d0"))
-	_add_overview_metric(owner, grid, "😊 رضایت شهروندان", "%d از ۱۰۰" % satisfaction, Color("#c4b5fd"))
+	_add_satisfaction_metric(owner, grid, satisfaction)
 	_add_overview_metric(owner, grid, "🏛️ اعتبار شهرداری", "%d از ۱۰۰" % int(city_state.get("reputation", 50)), Color("#fcd34d"))
 	_add_overview_metric(owner, grid, "💰 درآمد روزانه شهرداری", "%d سکه" % municipal_daily_total, Color("#86efac"))
 	_add_overview_action(owner, grid, "📋 گزارش‌ها و مشکلات شهر", "مشاهده گزارش‌ها و رسیدگی به مشکلات", "report", Color("#93c5fd"))
@@ -181,6 +198,26 @@ static func _add_overview_action(owner, parent, title_text, description_text, ta
 		button.pressed.connect(Callable(owner, str(target_page)))
 	else:
 		button.pressed.connect(Callable(owner, "show_page").bind(str(target_page)))
+	parent.add_child(button)
+	return button
+
+static func _add_satisfaction_metric(owner, parent, satisfaction):
+	var button = Button.new()
+	button.name = "SatisfactionDetailsButton"
+	button.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	button.custom_minimum_size = Vector2(0, 76)
+	button.text = owner._display_text("😊 رضایت شهروندان\n%d از ۱۰۰\nبرای مشاهده دلیل لمس کن" % int(satisfaction))
+	button.alignment = HORIZONTAL_ALIGNMENT_CENTER
+	button.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	owner._apply_font(button, 14)
+	owner._style_button(button, false)
+	var border = Color("#ef4444") if int(satisfaction) < 30 else Color("#3b526a")
+	var background = Color("#4c2028") if int(satisfaction) < 30 else Color("#223b53")
+	var style = owner._button_style(background, border)
+	for state_name in ["normal", "hover", "pressed", "focus", "disabled"]:
+		button.add_theme_stylebox_override(state_name, style)
+	button.add_theme_color_override("font_color", Color("#fee2e2") if int(satisfaction) < 30 else Color("#c4b5fd"))
+	button.pressed.connect(Callable(owner, "show_satisfaction_details"))
 	parent.add_child(button)
 	return button
 
