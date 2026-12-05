@@ -1,6 +1,24 @@
 extends RefCounted
 
 # Builds construction categories, building options, districts, and mines.
+static func _building_matches_group(owner, game, building):
+	var selected_group = str(owner.selected_building_group)
+	if selected_group == "":
+		return true
+	var building_id = str(building.get("id", ""))
+	var definition = game.get_building_definitions().get(building_id, {})
+	var category = str(definition.get("category", ""))
+	match selected_group:
+		"مسکونی":
+			return category == "خانه‌ها"
+		"انبارها":
+			return category == "انبارها"
+		"اقتصادی":
+			return category in ["کشاورزی", "ماهیگیری", "معادن", "کارخانه‌ها", "کسب‌وکارها"]
+		"عمومی":
+			return category in ["خدمات شهری", "تفریح و فرهنگ"]
+	return true
+
 static func build(owner, s):
 	var game = owner.game
 	owner._add_label("ساخت‌وساز شهر", 22)
@@ -66,6 +84,8 @@ static func build(owner, s):
 	var district_ids = []
 	var district_names = {}
 	for building in s.buildings:
+		if not _building_matches_group(owner, game, building):
+			continue
 		var district_id = str(building.get("district_id", ""))
 		var district_name = str(building.get("district_name", "منطقه صنعتی خارج شهر"))
 		var group_id = district_id if district_id != "" else "industrial"
@@ -83,6 +103,8 @@ static func build(owner, s):
 			owner._add_label("حداکثر ۲ عدد از هر نوع ساختمان؛ سهمیه اضطراری جدا از ظرفیت عادی است.", 14)
 			var district_building_counts = {}
 			for building in s.buildings:
+				if not _building_matches_group(owner, game, building):
+					continue
 				var count_district_id = str(building.get("district_id", ""))
 				var count_group_id = count_district_id if count_district_id != "" else "industrial"
 				if count_group_id != district_id:
@@ -92,6 +114,8 @@ static func build(owner, s):
 			var district_building_labels = {}
 			for i in range(s.buildings.size()):
 				var building = s.buildings[i]
+				if not _building_matches_group(owner, game, building):
+					continue
 				var building_district_id = str(building.get("district_id", ""))
 				var building_group_id = building_district_id if building_district_id != "" else "industrial"
 				if building_group_id != district_id:
