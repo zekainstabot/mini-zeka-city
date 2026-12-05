@@ -18,12 +18,12 @@ static func _get_button_styles(navigation: bool) -> Dictionary:
 	var cache_key = "navigation" if navigation else "regular"
 	if _button_style_cache.has(cache_key):
 		return _button_style_cache[cache_key]
-	var normal_color = Color("#202124") if navigation else Color("#FFFFFF")
-	var hover_color = Color("#34363A") if navigation else Color("#E8EAED")
-	var pressed_color = Color("#111214") if navigation else Color("#DADCE0")
-	var border_normal = Color("#64748B") if navigation else Color("#73777D")
-	var border_hover = Color("#94A3B8") if navigation else Color("#4B5057")
-	var border_pressed = Color("#CBD5E1") if navigation else Color("#30343A")
+	var normal_color = Color("#202124") if navigation else Color("#2563EB")
+	var hover_color = Color("#34363A") if navigation else Color("#1D4ED8")
+	var pressed_color = Color("#111214") if navigation else Color("#1E40AF")
+	var border_normal = Color("#64748B") if navigation else Color("#60A5FA")
+	var border_hover = Color("#94A3B8") if navigation else Color("#93C5FD")
+	var border_pressed = Color("#CBD5E1") if navigation else Color("#1E3A8A")
 	var styles = {
 		"normal": button_style(normal_color, border_normal),
 		"hover": button_style(hover_color, border_hover),
@@ -44,7 +44,7 @@ static func style_button(button, navigation=false):
 	button.action_mode = BaseButton.ACTION_MODE_BUTTON_RELEASE
 	button.focus_mode = Control.FOCUS_NONE
 	var styles = _get_button_styles(bool(navigation))
-	var text_color = Color("#FFFFFF") if navigation else Color("#111111")
+	var text_color = Color("#FFFFFF")
 	button.add_theme_stylebox_override("normal", styles.normal)
 	button.add_theme_stylebox_override("hover", styles.hover)
 	button.add_theme_stylebox_override("focus", styles.hover)
@@ -57,4 +57,4 @@ static func style_button(button, navigation=false):
 	button.add_theme_color_override("font_color_pressed", text_color)
 	button.add_theme_color_override("font_color_disabled", text_color)
 	button.add_theme_constant_override("outline_size", 1)
-	button.add_theme_color_override("font_outline_color", Color("#FFFFFF") if not navigation else Color("#111827"))
+	button.add_theme_color_override("font_outline_color", Color("#1E3A8A") if not navigation else Color("#111827"))
