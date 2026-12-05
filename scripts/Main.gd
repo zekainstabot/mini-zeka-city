@@ -3118,7 +3118,7 @@ func show_page(page):
 			_add_button("📦 انبارها", self, "select_building_group", ["انبارها"])
 			_add_button("🏭 اقتصادی و تولید", self, "select_building_group", ["اقتصادی"])
 			_add_button("🏛️ خدمات و امکانات عمومی", self, "select_building_group", ["عمومی"])
-			_add_button("🏗️ مشاهده همه ساختمان‌ها", self, "_open_all_buildings")
+			_add_button("🏙️ توسعه شهر", self, "_open_all_buildings")
 		"home":
 			HomePage.build(self, s)
 		"map":
