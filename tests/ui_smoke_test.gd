@@ -107,7 +107,9 @@ func _run_tests():
 	var construction_dock_button = main.bottom_navigation_buttons.get("development")
 	assert(construction_dock_button is Button, "Construction bottom navigation button is missing")
 	assert(construction_dock_button.text.ends_with("ساخت و ساز"), "Construction button label changed unexpectedly")
-	assert(construction_dock_button.get_theme_font_size("font_size") < main.bottom_navigation_buttons.home.get_theme_font_size("font_size"), "Construction label must use a smaller font than My City")
+	var shared_bottom_font_size = main.bottom_navigation_buttons.home.get_theme_font_size("font_size")
+	for bottom_button in main.bottom_navigation_buttons.values():
+		assert(bottom_button.get_theme_font_size("font_size") == shared_bottom_font_size, "All five bottom navigation buttons must use the same font size")
 	assert(not main.bottom_navigation_buttons.home.text.contains("راست: نقشه"), "Swipe instructions must not be inside the My City button")
 	assert(main.bottom_navigation_bar.find_child("HomeGestureHint", true, false) is Label, "Swipe instructions must appear separately from the My City button")
 	main._open_daily_reward_calendar()
