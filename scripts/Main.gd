@@ -1245,7 +1245,7 @@ func _create_bottom_navigation(parent: VBoxContainer, compact_layout: bool):
 		button.add_theme_color_override("font_color", Color("#e5edf5"))
 		button.add_theme_color_override("font_hover_color", Color("#ffffff"))
 		# Keep the construction label compact enough to remain on one line.
-		var nav_font_size = (17 if compact_layout else 18) if str(entry.id) == "home" else ((15 if compact_layout else 16) if str(entry.id) == "development" else (34 if compact_layout else 36))
+		var nav_font_size = 18 if compact_layout else 19
 		_apply_font(button, nav_font_size)
 		button.flat = true
 		var target_page = str(entry.page)
