@@ -147,7 +147,9 @@ func _run_tests():
 	assert(main.menu_panel.find_child("MenuAction__close_game_menu", true, false) == null, "Redundant bottom close-menu action still exists")
 	var restart_action = main.menu_panel.find_child("MenuAction_confirm_restart_from_menu", true, false)
 	assert(restart_action is Button, "Restart city action is missing")
-	assert(main.menu_panel.get_child(main.restart_confirm_panel.get_index() - 1) == restart_action, "Restart confirmation is not directly below its action")
+	var restart_center = main.menu_overlay.find_child("RestartConfirmationCenter", true, false)
+	assert(restart_center is CenterContainer, "Restart confirmation must use its own centered modal layer")
+	assert(restart_confirm_panel_is_valid(main.restart_confirm_panel, restart_center), "Restart confirmation card must belong to its centered modal layer")
 	restart_action.emit_signal("pressed")
 	await process_frame
 	assert(main.menu_overlay.visible, "Restart confirmation unexpectedly closed the settings menu")
@@ -303,3 +305,6 @@ func _run_tests():
 	assert(offline_layout.get_child(7) is Label)
 	print("Mini ZekaCity UI smoke tests passed.")
 	quit()
+
+func restart_confirm_panel_is_valid(panel: Control, center: CenterContainer) -> bool:
+	return panel != null and is_instance_valid(panel) and panel.get_parent() == center
