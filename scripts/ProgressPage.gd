@@ -23,8 +23,12 @@ static func build(owner, s):
 		project_fill.set_corner_radius_all(7)
 		project_bar.add_theme_stylebox_override("fill", project_fill)
 		var project_background = StyleBoxFlat.new()
-		project_background.bg_color = Color("#334155")
-		project_background.set_corner_radius_all(7)
+		# Keep an unmistakable cool-toned track visible even when project progress is zero.
+		project_background.bg_color = Color("#405b78")
+		project_background.border_color = Color("#64748b")
+		project_background.set_border_width_all(1)
+		project_background.set_corner_radius_all(8)
+		project_bar.custom_minimum_size = Vector2(0, 16)
 		project_bar.add_theme_stylebox_override("background", project_background)
 		owner.content.add_child(project_bar)
 		if bool(project.claimed):
