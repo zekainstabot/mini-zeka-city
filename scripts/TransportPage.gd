@@ -33,10 +33,14 @@ static func build(owner, s):
 		var facility_button = owner._add_button("ساخت "+facility_name+" — %d سکه | زمین: %d قطعه | جمعیت لازم: %d نفر | سطح: %d" % [int(facility.get("cost",0)),game.get_land_size(facility_id),facility_population,facility_level],owner,"build_transport_facility",[facility_id])
 		facility_button.disabled = false
 	owner._add_label("🚚 پایانه و ناوگان کامیون",19)
-	owner._add_label("پایانه حمل‌ونقل: %d | کامیون فعال: %d | ظرفیت روزانه: %d واحد" % [game.get_building_count("transport_depot"),game.get_transport_truck_count(),game.get_transport_daily_capacity()],17)
-	owner._add_label("ظرفیت مصرف‌شده امروز: %d | ظرفیت باقی‌مانده: %d" % [int(s.get("transport_used_today",0)),game.get_transport_capacity_remaining()],16)
-	owner._add_label("هر پایانه با ۲ کارمند، یک کامیون را فعال می‌کند؛ هر پایانه حداکثر ۲ کامیون پشتیبانی می‌کند.",15)
-	owner._add_label("نگهداری روزانه ناوگان: %d سکه | نگهداری جاده: %d سکه" % [game.get_fleet_maintenance(),game.get_road_maintenance()],16)
+	var depot_count = game.get_building_count("transport_depot")
+	if depot_count <= 0:
+		owner._add_label("برای فعال‌سازی ناوگان، ابتدا یک پایانه حمل‌ونقل بسازید.",16)
+	else:
+		owner._add_label("پایانه حمل‌ونقل: %d | کامیون فعال: %d | ظرفیت روزانه: %d واحد" % [depot_count,game.get_transport_truck_count(),game.get_transport_daily_capacity()],17)
+		owner._add_label("ظرفیت مصرف‌شده امروز: %d | ظرفیت باقی‌مانده: %d" % [int(s.get("transport_used_today",0)),game.get_transport_capacity_remaining()],16)
+		owner._add_label("هر پایانه با ۲ کارمند، یک کامیون را فعال می‌کند؛ هر پایانه حداکثر ۲ کامیون پشتیبانی می‌کند.",15)
+		owner._add_label("نگهداری روزانه ناوگان: %d سکه | نگهداری جاده: %d سکه" % [game.get_fleet_maintenance(),game.get_road_maintenance()],16)
 	var depot = game.get_building_definitions().get("transport_depot",{})
 	if not depot.is_empty():
 		var depot_population = int(depot.get("unlock",0))
