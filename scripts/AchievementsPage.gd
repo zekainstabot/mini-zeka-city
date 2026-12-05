@@ -103,7 +103,7 @@ static func _add_achievement_card(owner, game, achievement, is_unlocked):
 	body.add_theme_constant_override("separation", 6)
 	card.add_child(body)
 	var title = Label.new()
-	title.text = owner.PersianText.reshaper(("🏅 " if is_unlocked else "🔒 ") + str(achievement.get("title", "دستاورد")))
+	title.text = owner.PersianText.reshaper(("🏅 " if is_unlocked else "🎯 ") + str(achievement.get("title", "دستاورد")))
 	title.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
 	title.text_direction = Control.TEXT_DIRECTION_RTL
 	title.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
