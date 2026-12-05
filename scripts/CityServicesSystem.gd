@@ -184,8 +184,11 @@ static func _update_city_services(engine, report):
 			district_status[district_id]["services"][need_id] = {"served":district_served,"capacity":residents,"coverage":district_coverage}
 		var current = int(needs.get(need_id, 60))
 		var base_decay = int(daily_decay.get(need_id, 2))
-		var decay = int(round(float(base_decay) * decay_multiplier))
-		var recovery = int(round(float(coverage) * recovery_multiplier))
+		# Keep the established safety/patrol balance unchanged; beginner protection eases the other service needs.
+		var need_decay_multiplier = decay_multiplier if need_id != "safety" else 1.0
+		var need_recovery_multiplier = recovery_multiplier if need_id != "safety" else 0.12
+		var decay = int(round(float(base_decay) * need_decay_multiplier))
+		var recovery = int(round(float(coverage) * need_recovery_multiplier))
 		needs[need_id] = int(clamp(current - decay + recovery, 0, 100))
 	# A staffed police station provides a modest night-patrol safety benefit.
 	var night_patrol_active = false
