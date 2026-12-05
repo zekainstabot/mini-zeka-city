@@ -14,9 +14,18 @@ static func build(owner, s):
 		var project_bar = ProgressBar.new()
 		project_bar.min_value = 0
 		project_bar.max_value = max(1,int(project.goal))
-		project_bar.value = int(project.progress)
+		project_bar.value = clamp(int(project.progress), 0, int(project.goal))
 		project_bar.show_percentage = false
-		project_bar.custom_minimum_size = Vector2(0,12)
+		project_bar.custom_minimum_size = Vector2(0,14)
+		project_bar.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		var project_fill = StyleBoxFlat.new()
+		project_fill.bg_color = Color("#22c55e") if project_done else Color("#38bdf8")
+		project_fill.set_corner_radius_all(7)
+		project_bar.add_theme_stylebox_override("fill", project_fill)
+		var project_background = StyleBoxFlat.new()
+		project_background.bg_color = Color("#334155")
+		project_background.set_corner_radius_all(7)
+		project_bar.add_theme_stylebox_override("background", project_background)
 		owner.content.add_child(project_bar)
 		if bool(project.claimed):
 			owner._add_label("✓ این جایزه را دریافت کرده‌ای",15)
