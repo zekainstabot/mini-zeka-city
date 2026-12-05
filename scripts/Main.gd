@@ -1345,21 +1345,22 @@ func _build_ui():
 	satisfaction_warning_control.name = "GlobalSatisfactionWarning"
 	# Keep the warning compact and centered instead of stretching across the HUD.
 	# In RTL layout the leading warning icon is displayed on the right side.
-	satisfaction_warning_control.text = _display_text("⚠️  شهروندان ناراضی هستند! به خدمات رسیدگی کنید")
-	satisfaction_warning_control.custom_minimum_size = Vector2(0, 36)
-	# Godot Control has no custom_maximum_size property; keep width constrained by its centered parent container.
+	# Keep the warning as a small status chip so it cannot push the city HUD/navigation out of place.
+	satisfaction_warning_control.text = _display_text("⚠️ رضایت پایین")
+	satisfaction_warning_control.tooltip_text = _display_text("شهروندان ناراضی هستند؛ برای دیدن علت‌ها لمس کنید.")
+	satisfaction_warning_control.custom_minimum_size = Vector2(156, 34)
 	satisfaction_warning_control.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
-	satisfaction_warning_control.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	satisfaction_warning_control.autowrap_mode = TextServer.AUTOWRAP_OFF
 	satisfaction_warning_control.alignment = HORIZONTAL_ALIGNMENT_CENTER
 	satisfaction_warning_control.text_direction = Control.TEXT_DIRECTION_RTL
 	satisfaction_warning_control.visible = false
 	_apply_font(satisfaction_warning_control, 13)
 	_style_button(satisfaction_warning_control, false)
 	var satisfaction_warning_style = _button_style(Color("#8B0000"), Color("#A94442"))
-	satisfaction_warning_style.content_margin_left = 12
-	satisfaction_warning_style.content_margin_right = 12
-	satisfaction_warning_style.content_margin_top = 5
-	satisfaction_warning_style.content_margin_bottom = 5
+	satisfaction_warning_style.content_margin_left = 8
+	satisfaction_warning_style.content_margin_right = 8
+	satisfaction_warning_style.content_margin_top = 3
+	satisfaction_warning_style.content_margin_bottom = 3
 	for warning_state in ["normal", "hover", "pressed", "focus", "disabled"]:
 		satisfaction_warning_control.add_theme_stylebox_override(warning_state, satisfaction_warning_style)
 	satisfaction_warning_control.add_theme_color_override("font_color", Color("#FFF1F1"))
