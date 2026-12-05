@@ -1,5 +1,29 @@
 extends RefCounted
 
+static func _style_project_claim_button(button):
+	var normal = StyleBoxFlat.new()
+	normal.bg_color = Color("#15803d")
+	normal.border_color = Color("#4ade80")
+	normal.set_border_width_all(1)
+	normal.set_corner_radius_all(10)
+	var hover = StyleBoxFlat.new()
+	hover.bg_color = Color("#16a34a")
+	hover.border_color = Color("#86efac")
+	hover.set_border_width_all(1)
+	hover.set_corner_radius_all(10)
+	var pressed = StyleBoxFlat.new()
+	pressed.bg_color = Color("#166534")
+	pressed.border_color = Color("#22c55e")
+	pressed.set_border_width_all(1)
+	pressed.set_corner_radius_all(10)
+	button.add_theme_stylebox_override("normal", normal)
+	button.add_theme_stylebox_override("hover", hover)
+	button.add_theme_stylebox_override("focus", hover)
+	button.add_theme_stylebox_override("pressed", pressed)
+	button.add_theme_color_override("font_color", Color("#ffffff"))
+	button.add_theme_color_override("font_color_hover", Color("#ffffff"))
+	button.add_theme_color_override("font_color_pressed", Color("#ffffff"))
+
 # Builds long-term city progress, achievements, and weekly challenges.
 static func build(owner, s):
 	var game = owner.game
@@ -34,9 +58,11 @@ static func build(owner, s):
 		if bool(project.claimed):
 			owner._add_label("✓ این جایزه را دریافت کرده‌ای",15)
 		elif project_done:
-			owner._add_button("🎁 دریافت جایزه پروژه",owner,"claim_long_term_project",[str(project.id)])
-		else:
-			owner._add_label("● هنوز در حال تکمیل این هدف هستی",15)
+			var completed_label = owner._add_label("✓ هدف تکمیل شد!",16)
+			if completed_label is Label:
+				completed_label.add_theme_color_override("font_color", Color("#86efac"))
+			var claim_button = owner._add_button("🎁 دریافت جایزه",owner,"claim_long_term_project",[str(project.id)])
+			_style_project_claim_button(claim_button)
 
 	owner._add_label("🏙️ رتبه‌بندی شهرها",23)
 	owner._add_label("ابتدا رده جغرافیایی، سپس XP و در نهایت امتیاز توسعه رتبه شهرها را تعیین می‌کند.",15)
