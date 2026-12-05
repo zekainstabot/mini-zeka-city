@@ -1593,7 +1593,6 @@ func _build_ui():
 	var settings_items = [
 		{"t":"🔊 صدا و موسیقی","action":"open_audio_settings"},
 		{"t":"🎮 تنظیمات بازی","action":"open_game_settings"},
-		{"t":"💾 ذخیره شهر","action":"save_from_menu"},
 		{"t":"❔ راهنمای بازی","action":"open_help"},
 		{"t":"🔄 شروع دوباره شهر","action":"confirm_restart_from_menu"}
 	]
@@ -2658,12 +2657,6 @@ func _confirm_exit_game():
 		game.save_game()
 	get_tree().quit()
 
-func save_from_menu():
-	var saved = game.save_game()
-	_show_message("شهر ذخیره شد." if saved else "ذخیره‌سازی ناموفق بود.")
-	if menu_panel != null:
-		_close_game_menu()
-
 func confirm_restart_from_menu() -> void:
 	if restart_confirm_panel == null or not is_instance_valid(restart_confirm_panel):
 		push_error("Restart confirmation panel is not initialized")
@@ -3255,7 +3248,7 @@ func show_page(page):
 			_add_help_section("افتخارات و رکوردهای شهر", "در صفحه پیشرفت شهر، دستاوردهای بازشده، رکوردهای شخصی، چالش هفتگی و پروژه‌های بلندمدت را دنبال کن. بعضی افتخارات فقط با رسیدن به سطح، جمعیت یا رکورد مشخص باز می‌شوند.", "progress")
 			_add_label("🌙 وقتی از بازی خارج می‌شوی", 21)
 			_add_help_section("درآمد و گزارش زمان غیبت", "وقتی برمی‌گردی، بازی حداکثر ۱۰ روز غیبت را محاسبه می‌کند. درآمد خالص مثبت جدا نگه داشته می‌شود و تا وقتی خودت دکمه دریافت را نزنی وارد خزانه نمی‌شود. اگر درآمدی باقی نمانده باشد، ممکن است هزینه‌ها درآمد را خنثی کرده باشند.", "home")
-			_add_help_section("ذخیره، توقف و شروع دوباره", "از منو می‌توانی بازی را متوقف کنی، ذخیره کنی یا به شهر من برگردی. شروع دوباره شهر، پیشرفت شهر فعلی را پاک می‌کند؛ قبل از تأیید این گزینه مطمئن شو واقعاً شهر تازه می‌خواهی.", "home")
+			_add_help_section("ذخیره خودکار و شروع دوباره", "پیشرفت شهر به‌صورت خودکار و دوره‌ای ذخیره می‌شود؛ لازم نیست دکمه ذخیره را بزنی. شروع دوباره شهر، پیشرفت شهر فعلی را پاک می‌کند؛ قبل از تأیید این گزینه مطمئن شو واقعاً شهر تازه می‌خواهی.", "home")
 			_add_label("💡 چند نکته برای پیشرفت بهتر", 21)
 			_add_label("• اول مأموریت‌های آموزشی را انجام بده تا مسیر بازی را یاد بگیری.", 16)
 			_add_label("• قبل از خرج بزرگ، درآمد روزانه، پول آزاد و ظرفیت خزانه را بررسی کن.", 16)
