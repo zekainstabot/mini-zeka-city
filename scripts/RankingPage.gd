@@ -33,7 +33,7 @@ static func _make_label(owner, parent, value, size, color, alignment=HORIZONTAL_
 static func _show_score_help(owner):
 	var dialog = AcceptDialog.new()
 	dialog.title = owner.PersianText.reshaper("راهنمای امتیاز توسعه")
-	dialog.dialog_text = owner.PersianText.reshaper("امتیاز توسعه همه شهرها، چه شهر تو و چه شهرهای رقیب، با یک فرمول یکسان محاسبه می‌شود:\n\n• سطح شهر: هر سطح ۱۰۰ امتیاز\n• جمعیت: هر نفر ۵ امتیاز\n• ساختمان‌ها: هر ساختمان ۱۲ امتیاز\n• رضایت شهروندان: هر واحد ۲ امتیاز\n• اعتبار شهر: هر واحد ۲ امتیاز\n\nجریمه رضایت پایین: اگر رضایت کمتر از ۳۰ باشد، امتیاز نهایی توسعه نصف می‌شود. مثلاً رضایت ۲ از ۱۰۰ باعث اعمال همین جریمه ۵۰ درصدی خواهد شد.\n\nبا رشد عوامل شهر، امتیاز آن به‌روزرسانی می‌شود. ترتیب رتبه‌بندی ابتدا بر اساس رتبه جغرافیایی، سپس تجربه (XP) و در صورت برابری بر اساس امتیاز توسعه است.")
+	dialog.dialog_text = owner.PersianText.reshaper("امتیاز توسعه همه شهرها، چه شهر تو و چه شهرهای رقیب، با یک فرمول یکسان محاسبه می‌شود:\n\n• سطح شهر: هر سطح ۱۰۰ امتیاز\n• جمعیت: هر نفر ۵ امتیاز\n• ساختمان‌ها: هر ساختمان ۱۲ امتیاز\n• رضایت شهروندان: هر واحد ۲ امتیاز\n• اعتبار شهر: هر واحد ۲ امتیاز\n\nجریمه رضایت پایین: اگر رضایت کمتر از ۳۰ باشد، امتیاز نهایی توسعه نصف می‌شود. مثلاً رضایت ۲ از ۱۰۰ باعث اعمال همین جریمه ۵۰ درصدی خواهد شد.\n\nبا رشد عوامل شهر، امتیاز آن به‌روزرسانی می‌شود. ترتیب رتبه‌بندی این است: ۱) رده جغرافیایی شهر، ۲) تجربه‌ای که در سطح فعلی جمع شده، ۳) امتیاز توسعه؛ معیار بعدی فقط هنگام برابری معیار قبلی بررسی می‌شود. XP نمایش‌داده‌شده، تجربه باقی‌مانده در سطح فعلی است و با ارتقای سطح دوباره از صفر شروع می‌شود.")
 	dialog.layout_direction = Control.LAYOUT_DIRECTION_RTL
 	owner.add_child(dialog)
 	dialog.popup_centered(Vector2i(560, 420))
@@ -59,7 +59,7 @@ static func build(owner, s):
 		summary.add_child(summary_box)
 		_make_label(owner, summary_box, "جایگاه فعلی شهر تو", 15, Color("#a7f3d0"), HORIZONTAL_ALIGNMENT_CENTER)
 		_make_label(owner, summary_box, "رتبه  %d  از  %d" % [player_rank, rows.size()], 25, Color("#ffffff"), HORIZONTAL_ALIGNMENT_CENTER)
-		_make_label(owner, summary_box, "%s  •  %s XP" % [str(player_row.get("name", "شهر من")), str(int(player_row.get("xp", 0)))], 15, Color("#d1fae5"), HORIZONTAL_ALIGNMENT_CENTER)
+		_make_label(owner, summary_box, "%s  •  %s تجربه در سطح فعلی" % [str(player_row.get("name", "شهر من")), str(int(player_row.get("xp", 0)))], 15, Color("#d1fae5"), HORIZONTAL_ALIGNMENT_CENTER)
 
 	if rows.size() > 0:
 		_make_label(owner, owner.content, "سه شهر برتر", 19, Color("#f8fafc"), HORIZONTAL_ALIGNMENT_RIGHT)
@@ -89,7 +89,7 @@ static func build(owner, s):
 			_make_label(owner, stack, medal, 25, Color("#ffe2a1"), HORIZONTAL_ALIGNMENT_CENTER)
 			_make_label(owner, stack, "رتبه %d" % rank, 14, Color("#f8fafc"), HORIZONTAL_ALIGNMENT_CENTER)
 			_make_label(owner, stack, str(row.get("name", "شهر")), 14, Color("#ffffff"), HORIZONTAL_ALIGNMENT_CENTER)
-			_make_label(owner, stack, "%d XP" % int(row.get("xp", 0)), 13, Color("#a7f3d0"), HORIZONTAL_ALIGNMENT_CENTER)
+			_make_label(owner, stack, "%d تجربه" % int(row.get("xp", 0)), 13, Color("#a7f3d0"), HORIZONTAL_ALIGNMENT_CENTER)
 
 	var ranking_title_row = HBoxContainer.new()
 	ranking_title_row.add_theme_constant_override("separation", 8)
@@ -115,7 +115,7 @@ static func build(owner, s):
 	owner.content.add_child(table_header)
 	_make_label(owner, table_header, "رتبه", 14, Color("#9fb4c8"), HORIZONTAL_ALIGNMENT_CENTER).custom_minimum_size.x = 48
 	_make_label(owner, table_header, "نام شهر", 14, Color("#9fb4c8"), HORIZONTAL_ALIGNMENT_RIGHT)
-	_make_label(owner, table_header, "تجربه", 14, Color("#9fb4c8"), HORIZONTAL_ALIGNMENT_CENTER).custom_minimum_size.x = 82
+	_make_label(owner, table_header, "تجربه این سطح", 14, Color("#9fb4c8"), HORIZONTAL_ALIGNMENT_CENTER).custom_minimum_size.x = 82
 
 	for row in rows:
 		var rank = int(row.get("rank", 0))
@@ -142,5 +142,5 @@ static func build(owner, s):
 	if rows.is_empty():
 		_make_label(owner, owner.content, "هنوز شهری برای رتبه‌بندی وجود ندارد. کمی در شهر پیشرفت کن و دوباره سر بزن.", 16, Color("#cbd5e1"), HORIZONTAL_ALIGNMENT_CENTER)
 
-	_make_label(owner, owner.content, "رتبه‌بندی فعلاً میان شهرهای رقیب همین ذخیره بازی محاسبه می‌شود و آنلاین یا جهانی نیست.", 13, Color("#94a3b8"), HORIZONTAL_ALIGNMENT_CENTER)
+	_make_label(owner, owner.content, "تجربه این سطح، مقدار XP از ابتدای سطح فعلی تا ارتقای بعدی است؛ تجربه کلِ تمام سطح‌های گذشته نیست. رتبه‌بندی فعلاً میان شهرهای رقیب همین ذخیره بازی محاسبه می‌شود و آنلاین یا جهانی نیست.", 13, Color("#94a3b8"), HORIZONTAL_ALIGNMENT_CENTER)
 	owner._add_button("🏙️ بازگشت به شهر", owner, "show_page", ["home"])
