@@ -110,6 +110,11 @@ func _run_tests():
 	var shared_bottom_font_size = main.bottom_navigation_buttons.home.get_theme_font_size("font_size")
 	for bottom_button in main.bottom_navigation_buttons.values():
 		assert(bottom_button.get_theme_font_size("font_size") == shared_bottom_font_size, "All five bottom navigation buttons must use the same font size")
+	var shared_icon_font_size = main.bottom_navigation_bar.find_child("BottomNavIcon_home", true, false).get_theme_font_size("font_size")
+	for bottom_id in ["development", "missions", "home", "commerce", "bank"]:
+		var bottom_icon = main.bottom_navigation_bar.find_child("BottomNavIcon_" + bottom_id, true, false)
+		assert(bottom_icon is Label, "Bottom navigation icon %s is missing" % bottom_id)
+		assert(bottom_icon.get_theme_font_size("font_size") == shared_icon_font_size, "All five bottom navigation icons must use the same font size")
 	assert(not main.bottom_navigation_buttons.home.text.contains("راست: نقشه"), "Swipe instructions must not be inside the My City button")
 	assert(main.bottom_navigation_bar.find_child("HomeGestureHint", true, false) is Label, "Swipe instructions must appear separately from the My City button")
 	main._open_daily_reward_calendar()
