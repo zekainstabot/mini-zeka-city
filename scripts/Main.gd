@@ -1239,9 +1239,10 @@ func _create_bottom_navigation(parent: VBoxContainer, compact_layout: bool):
 		icon_label.text = str(entry.icon)
 		icon_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 		icon_label.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
-		icon_label.custom_minimum_size = Vector2(0, 54)
+		icon_label.custom_minimum_size = Vector2(0, 64)
 		icon_label.mouse_filter = Control.MOUSE_FILTER_IGNORE
-		icon_label.add_theme_font_size_override("font_size", 28)
+		# Larger, consistent icons make the five bottom tabs easier to recognize on phones.
+		icon_label.add_theme_font_size_override("font_size", 36)
 		item_column.add_child(icon_label)
 
 		if str(entry.id) == "missions":
