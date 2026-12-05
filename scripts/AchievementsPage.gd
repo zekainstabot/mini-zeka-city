@@ -119,7 +119,9 @@ static func _add_achievement_card(owner, game, achievement, is_unlocked):
 	description.add_theme_color_override("font_color", Color("#e2e8f0"))
 	body.add_child(description)
 	var status = Label.new()
-	var status_text = "✓ نشان باز شده" if is_unlocked else "در انتظار تکمیل"
+	var status_text = ("✓ نشان باز شده" if is_unlocked else "در انتظار تکمیل")
+	if is_unlocked and reward_claimed:
+		status_text = "✔ پاداش دریافت شد  |  " + status_text
 	status_text += "   |   پاداش: %d Zeka Coin" % reward
 	status_text += "   |   " + ("به کیف پول اضافه شد" if reward_claimed else ("در حال ثبت پاداش" if is_unlocked else "پس از باز شدن خودکار پرداخت می‌شود"))
 	status.text = owner.PersianText.reshaper(status_text)
@@ -127,7 +129,7 @@ static func _add_achievement_card(owner, game, achievement, is_unlocked):
 	status.text_direction = Control.TEXT_DIRECTION_RTL
 	status.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	owner._apply_font(status, 14)
-	status.add_theme_color_override("font_color", Color("#fcd34d") if is_unlocked else Color("#bfdbfe"))
+	status.add_theme_color_override("font_color", Color("#4ade80") if is_unlocked and reward_claimed else (Color("#fcd34d") if is_unlocked else Color("#bfdbfe")))
 	body.add_child(status)
 	var progress_label = Label.new()
 	progress_label.text = owner.PersianText.reshaper("پیشرفت: %s از %s" % [str(progress.current), str(progress.goal)])
