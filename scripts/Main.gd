@@ -3113,6 +3113,8 @@ func show_page(page):
 		"development":
 			_add_label("🏗️ توسعه شهر", 25)
 			_add_label("تمام ابزارهای ساخت، گسترش و مدیریت زیرساخت‌های شهر در این بخش قرار دارند.", 16)
+			_add_button("🏗️ ساختمان‌ها و ساخت‌وساز", self, "show_page", ["buildings"])
+			_add_button("📦 مدیریت انبار و تولید", self, "show_page", ["storage"])
 			_add_button("🛣️ توسعه شهر و حمل‌ونقل", self, "show_page", ["transport"])
 		"home":
 			HomePage.build(self, s)
