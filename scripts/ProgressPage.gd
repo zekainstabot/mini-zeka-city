@@ -65,10 +65,10 @@ static func build(owner, s):
 			_style_project_claim_button(claim_button)
 
 	owner._add_label("🏙️ رتبه‌بندی شهرها",23)
-	owner._add_label("ابتدا رده جغرافیایی، سپس XP و در نهایت امتیاز توسعه رتبه شهرها را تعیین می‌کند.",15)
+	owner._add_label("ترتیب رتبه‌بندی: ابتدا رده جغرافیایی، سپس تجربه جمع‌شده در سطح فعلی و در صورت برابری، امتیاز توسعه. XP اینجا تجربه باقی‌مانده تا سطح بعدی است، نه مجموع تجربه همه سطح‌ها.",15)
 	for rival_row in game.get_rival_standings():
 		var rival_prefix = "👑 " if bool(rival_row.get("is_player",false)) else "🏘️ "
-		owner._add_label("%sرتبه %d ـ %s\nرده جغرافیایی: %s | XP: %d\nامتیاز توسعه: %d | جمعیت: %d نفر | سطح: %d" % [rival_prefix,int(rival_row.get("rank",0)),str(rival_row.get("name","")),str(rival_row.get("geographic_rank","آبادی کوچک")),int(rival_row.get("xp",0)),int(rival_row.get("score",0)),int(rival_row.get("population",0)),int(rival_row.get("level",1))],16)
+		owner._add_label("%sرتبه %d ـ %s\nرده جغرافیایی: %s | تجربه این سطح: %d\nامتیاز توسعه: %d | جمعیت: %d نفر | سطح: %d" % [rival_prefix,int(rival_row.get("rank",0)),str(rival_row.get("name","")),str(rival_row.get("geographic_rank","آبادی کوچک")),int(rival_row.get("xp",0)),int(rival_row.get("score",0)),int(rival_row.get("population",0)),int(rival_row.get("level",1))],16)
 	owner._add_label("🔎 رازها و کشفیات",23)
 	var mystery = game.get_mystery_status()
 	if bool(mystery.get("active",false)):
