@@ -284,6 +284,21 @@ static func build(owner, s):
 		owner._apply_font(description_label, 17)
 		description_label.add_theme_color_override("font_color", Color("#f8fafc"))
 		card_body.add_child(description_label)
+		if str(mission.get("id", "")) == "side_reserve":
+			var reserve_goal = max(0, int(definition.get("goal", 15000)))
+			var reserve_balance = max(0, int(game.state.get("money", 0)))
+			var reserve_remaining = max(0, reserve_goal - reserve_balance)
+			var reserve_hint = Label.new()
+			if reserve_remaining > 0:
+				reserve_hint.text = owner.PersianText.reshaper("(نیاز به %s سکه دیگر)" % [str(reserve_remaining)])
+			else:
+				reserve_hint.text = owner.PersianText.reshaper("✓ موجودی هدف تأمین شده است")
+			reserve_hint.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
+			reserve_hint.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+			reserve_hint.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+			owner._apply_font(reserve_hint, 14)
+			reserve_hint.add_theme_color_override("font_color", Color("#fbbf24") if reserve_remaining > 0 else Color("#86efac"))
+			card_body.add_child(reserve_hint)
 		var current_progress = int(mission.get("progress", 0))
 		var target_progress = max(1, int(definition.goal))
 		var progress_label = Label.new()
