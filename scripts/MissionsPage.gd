@@ -245,17 +245,18 @@ static func build(owner, s):
 		var mission_progress = ProgressBar.new()
 		mission_progress.min_value = 0
 		mission_progress.max_value = target_progress
-		mission_progress.value = min(current_progress, target_progress)
+		mission_progress.value = clamp(current_progress, 0, target_progress)
 		mission_progress.show_percentage = false
 		mission_progress.custom_minimum_size = Vector2(0, 12)
+		mission_progress.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		var mission_fill = StyleBoxFlat.new()
 		mission_fill.bg_color = Color("#22c55e") if is_completed else Color("#38bdf8")
 		mission_fill.set_corner_radius_all(6)
-		mission_progress.add_theme_stylebox_override("fg", mission_fill)
+		mission_progress.add_theme_stylebox_override("fill", mission_fill)
 		var mission_bg = StyleBoxFlat.new()
 		mission_bg.bg_color = Color("#334155")
 		mission_bg.set_corner_radius_all(6)
-		mission_progress.add_theme_stylebox_override("bg", mission_bg)
+		mission_progress.add_theme_stylebox_override("background", mission_bg)
 		card_body.add_child(mission_progress)
 		if not is_claimed:
 			var hint_label = Label.new()
