@@ -26,25 +26,39 @@ static func build(owner, s):
 		resources_body.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		owner.content.add_child(resources_body)
 		owner.active_section_container = resources_body
-		var master_target_label = owner._add_label("تنظیم هم‌زمان هدف همه کالاها", 17)
+		var target_sum = 0
+		var target_count = 0
+		var first_target = -1
+		var targets_match = true
+		for resource_id in game.get_resource_definitions().keys():
+			var current_rule = game.get_storage_rule(resource_id)
+			var current_target = int(current_rule.get("target", current_rule.get("maximum", 40)))
+			target_sum += current_target
+			target_count += 1
+			if first_target < 0:
+				first_target = current_target
+			elif current_target != first_target:
+				targets_match = false
+		var initial_master_value = int(round(float(target_sum) / max(1, target_count)))
+		var master_target_label = owner._add_label("", 17)
 		var master_slider = HSlider.new()
 		master_slider.min_value = 0
 		master_slider.max_value = max(1, game.get_storage_capacity())
 		master_slider.step = 1
-		master_slider.value = 0
+		master_slider.value = clampi(initial_master_value, 0, int(master_slider.max_value))
 		master_slider.custom_minimum_size = Vector2(0, 52)
 		master_slider.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		master_slider.focus_mode = Control.FOCUS_NONE
 		resources_body.add_child(master_slider)
-		master_target_label.text = owner.PersianText.reshaper("تنظیم هم‌زمان هدف همه کالاها | مقدار: %d" % int(master_slider.value))
+		master_target_label.text = owner.PersianText.reshaper(("همه کالاها روی %d تنظیم شده‌اند" % initial_master_value) if targets_match else ("هدف‌ها متفاوت‌اند | میانگین فعلی: %d" % initial_master_value))
 		master_slider.value_changed.connect(func(value):
-			master_target_label.text = owner.PersianText.reshaper("تنظیم هم‌زمان هدف همه کالاها | مقدار: %d" % int(round(value)))
+			master_target_label.text = owner.PersianText.reshaper("با رها کردن نوار، هدف همه کالاها روی %d یکسان می‌شود" % int(round(value)))
 		)
 		master_slider.drag_ended.connect(func(changed):
 			if changed:
 				owner.set_all_storage_targets_slider(int(round(master_slider.value)))
 		)
-		owner._add_label("با کشیدن این نوار، مقدار هدف تمام کالاها یکسان تنظیم می‌شود؛ برای تغییر جداگانه از نوار هر کالا استفاده کن.", 13)
+		owner._add_label("این نوار همه کالاها را یکسان می‌کند. اگر هدف کالاها جداگانه فرق داشته باشد، عدد بالایی میانگین آن‌هاست؛ با تغییر هر کالای پایین، میانگین به‌روز می‌شود.", 13)
 		for id in game.get_resource_definitions().keys():
 			var resource_name = str(game.get_resource_definitions()[id].name)
 			var rule = game.get_storage_rule(id)
@@ -52,7 +66,7 @@ static func build(owner, s):
 			var market_amount = int(s.market_stock.get(id, 0))
 			var target_value = int(rule.get("target", rule.get("maximum", 40)))
 			owner._add_label("%s | انبار: %d | بازار: %d" % [resource_name, current_amount, market_amount], 17)
-			var target_label = owner._add_label("موجودی هدف: %d" % target_value, 15)
+			var target_label = owner._add_label("حداقل موجودی هدف: %d" % target_value, 15)
 			var target_slider = HSlider.new()
 			target_slider.min_value = 0
 			target_slider.max_value = max(1, game.get_storage_capacity())
@@ -63,13 +77,13 @@ static func build(owner, s):
 			target_slider.focus_mode = Control.FOCUS_NONE
 			resources_body.add_child(target_slider)
 			target_slider.value_changed.connect(func(value):
-				target_label.text = owner.PersianText.reshaper("موجودی هدف: %d" % int(round(value)))
+				target_label.text = owner.PersianText.reshaper("حداقل موجودی هدف: %d" % int(round(value)))
 			)
 			target_slider.drag_ended.connect(func(changed):
 				if changed:
 					owner.set_storage_target_slider(str(id), int(round(target_slider.value)))
 			)
-			owner._add_label("تأمین هنگام کمبود: " + ("خرید از بازار" if str(rule.get("low_action", "factory")) == "market" else "تولید داخلی (بدون خرید)"), 14)
+			owner._add_label("روش جبران کمبود: " + ("خرید خودکار از بازار تا رسیدن به هدف" if str(rule.get("low_action", "factory")) == "market" else "خرید خودکار خاموش؛ فقط تولید عادی شهر"), 14)
 			owner._add_button("تغییر روش تأمین " + resource_name, owner, "toggle_storage_low_action", [id])
 			owner._add_label("مازاد بر مقدار هدف: فروش خودکار به بازار", 13)
 		owner.active_section_container = null
