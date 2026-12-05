@@ -3201,8 +3201,8 @@ func _add_home_services_panel(city_state):
 	return CityDashboardBuilder._add_home_services_panel(self, city_state)
 
 
-func _add_service_metric_card(parent, title_text, coverage, need, building_count, compact):
-	return CityDashboardBuilder._add_service_metric_card(self, parent, title_text, coverage, need, building_count, compact)
+func _add_service_metric_card(parent, title_text, coverage, need, building_count, compact, priority_tier = "later", priority_label = "توسعه • اولویت بعدی"):
+	return CityDashboardBuilder._add_service_metric_card(self, parent, title_text, coverage, need, building_count, compact, priority_tier, priority_label)
 
 
 func show_satisfaction_details():
