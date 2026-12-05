@@ -1,5 +1,33 @@
 extends RefCounted
 
+# Gives mission actions a distinct green treatment so they stand apart from blue navigation tabs.
+static func _style_mission_action_button(owner, button):
+	owner._style_button(button, false)
+	var normal = StyleBoxFlat.new()
+	normal.bg_color = Color("#15803d")
+	normal.border_color = Color("#4ade80")
+	normal.set_border_width_all(1)
+	normal.set_corner_radius_all(12)
+	var hover = StyleBoxFlat.new()
+	hover.bg_color = Color("#16a34a")
+	hover.border_color = Color("#86efac")
+	hover.set_border_width_all(1)
+	hover.set_corner_radius_all(12)
+	var pressed = StyleBoxFlat.new()
+	pressed.bg_color = Color("#166534")
+	pressed.border_color = Color("#22c55e")
+	pressed.set_border_width_all(1)
+	pressed.set_corner_radius_all(12)
+	button.add_theme_stylebox_override("normal", normal)
+	button.add_theme_stylebox_override("hover", hover)
+	button.add_theme_stylebox_override("focus", hover)
+	button.add_theme_stylebox_override("pressed", pressed)
+	button.add_theme_stylebox_override("disabled", normal)
+	button.add_theme_color_override("font_color", Color("#ffffff"))
+	button.add_theme_color_override("font_color_hover", Color("#ffffff"))
+	button.add_theme_color_override("font_color_pressed", Color("#ffffff"))
+	button.add_theme_color_override("font_color_disabled", Color("#ffffff"))
+
 # Builds daily, main, and side missions plus city service overview.
 static func build(owner, s):
 	var game = owner.game
@@ -66,7 +94,7 @@ static func build(owner, s):
 			daily_go_button.custom_minimum_size = Vector2(132 if owner.get_viewport_rect().size.x < 900 else 144, 42 if owner.get_viewport_rect().size.x < 900 else 38)
 			daily_go_button.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 			owner._apply_font(daily_go_button, 17)
-			owner._style_button(daily_go_button, false)
+			_style_mission_action_button(owner, daily_go_button)
 			daily_go_button.connect("pressed", Callable(owner, "go_to_mission_target").bind(str(daily_mission.id)))
 			daily_body.add_child(daily_go_button)
 			var daily_waiting = Label.new()
@@ -280,7 +308,7 @@ static func build(owner, s):
 			claim_button.alignment = HORIZONTAL_ALIGNMENT_CENTER
 			claim_button.text_direction = Control.TEXT_DIRECTION_RTL
 			owner._apply_font(claim_button, 16)
-			owner._style_button(claim_button, false)
+			_style_mission_action_button(owner, claim_button)
 			claim_button.connect("pressed", Callable(owner, "claim_mission").bind(mission_index))
 			card_body.add_child(claim_button)
 		else:
@@ -300,7 +328,7 @@ static func build(owner, s):
 			owner._apply_font(go_button, 17 if owner.get_viewport_rect().size.x < 900 else 16)
 			go_button.alignment = HORIZONTAL_ALIGNMENT_CENTER
 			go_button.text_direction = Control.TEXT_DIRECTION_RTL
-			owner._style_button(go_button, false)
+			_style_mission_action_button(owner, go_button)
 			go_button.connect("pressed", Callable(owner, "go_to_mission_target").bind(str(mission.get("id", ""))))
 			card_body.add_child(go_button)
 	if visible_missions == 0:
