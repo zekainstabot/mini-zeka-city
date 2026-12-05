@@ -1347,7 +1347,7 @@ func _build_ui():
 	# In RTL layout the leading warning icon is displayed on the right side.
 	satisfaction_warning_control.text = _display_text("⚠️  شهروندان ناراضی هستند! به خدمات رسیدگی کنید")
 	satisfaction_warning_control.custom_minimum_size = Vector2(0, 36)
-	satisfaction_warning_control.custom_maximum_size = Vector2(560, 40)
+	# Godot Control has no custom_maximum_size property; keep width constrained by its centered parent container.
 	satisfaction_warning_control.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
 	satisfaction_warning_control.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	satisfaction_warning_control.alignment = HORIZONTAL_ALIGNMENT_CENTER
