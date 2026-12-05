@@ -3111,14 +3111,23 @@ func show_page(page):
 	_update_bottom_navigation()
 	match page:
 		"development":
-			_add_label("🏗️ توسعه شهر", 25)
-			_add_label("بخش موردنظرت را انتخاب کن:", 16)
+			_add_label("🏗️ ساخت‌وساز و مدیریت شهر", 25)
+			_add_label("یک بخش را برای ساخت یا مدیریت انتخاب کن:", 16)
+			_add_button("🏙️ توسعه شهر", self, "show_page", ["city_development"])
 			_add_button("🛣️ حمل و نقل", self, "show_page", ["transport"])
 			_add_button("🏠 مسکونی", self, "select_building_group", ["مسکونی"])
 			_add_button("📦 انبارها", self, "select_building_group", ["انبارها"])
 			_add_button("🏭 اقتصادی و تولید", self, "select_building_group", ["اقتصادی"])
 			_add_button("🏛️ خدمات و امکانات عمومی", self, "select_building_group", ["عمومی"])
-			_add_button("🏙️ توسعه شهر", self, "_open_all_buildings")
+		"city_development":
+			_add_label("🏙️ توسعه شهر", 25)
+			_add_label("گسترش محدوده، محله‌ها، پروژه‌های عمرانی و امکانات شهری را از اینجا مدیریت کن.", 16)
+			_add_button("🏞️ خرید زمین و گسترش محدوده شهر", self, "buy_land")
+			_add_button("🗺️ محله‌ها و نقشه شهر", self, "show_page", ["map"])
+			_add_button("🏗️ پروژه‌های عمرانی و ساختمان‌ها", self, "_open_all_buildings")
+			_add_button("🏛️ خدمات شهری", self, "_open_building_category", ["خدمات شهری", "عمومی"])
+			_add_button("🌳 پارک‌ها و فضای سبز", self, "_open_building_category", ["تفریح و فرهنگ", "عمومی"])
+			_add_button("📈 سطح و پیشرفت شهر", self, "show_page", ["progress"])
 		"home":
 			HomePage.build(self, s)
 		"map":
@@ -3505,6 +3514,12 @@ func _add_building_category_items(category):
 	return CityDashboardBuilder._add_building_category_items(self, category)
 
 
+func _open_building_category(category, group_name):
+	selected_building_group = str(group_name)
+	selected_building_category = str(category)
+	show_page("buildings")
+
+
 func _open_all_buildings():
 	selected_building_group = ""
 	selected_building_category = ""
@@ -3620,7 +3635,7 @@ func withdraw_bank_savings(index):
 
 func buy_land():
 	var result = game.buy_land(1)
-	show_page("transport")
+	show_page("city_development")
 	_show_message(result.message)
 
 func build_building(id):
