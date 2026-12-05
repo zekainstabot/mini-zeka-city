@@ -29,8 +29,19 @@ static func geographic_rank_for_district_count(district_count):
 	var tier = min(int(floor(float(safe_count - 1) / 3.0)), ranks.size() - 1)
 	return {"name":str(ranks[tier]),"tier":tier,"district_count":safe_count,"next_at":(tier + 1) * 3 + 1 if tier < ranks.size() - 1 else 0}
 
+static func development_score(level, population, building_count, satisfaction, reputation):
+	return int(level) * 100 + int(population) * 5 + int(building_count) * 12 + int(satisfaction) * 2 + int(reputation) * 2
+
 static func city_league(city_state):
-	var score = int(city_state.get("level", 1)) * 100 + int(city_state.get("population", 0)) * 5 + city_state.get("buildings", []).size() * 12 + int(city_state.get("satisfaction", 0)) * 2 + int(city_state.get("reputation", 0)) * 2
+	var buildings_value = city_state.get("buildings", [])
+	var building_count = buildings_value.size() if typeof(buildings_value) == TYPE_ARRAY else int(buildings_value)
+	var score = development_score(
+		city_state.get("level", 1),
+		city_state.get("population", 0),
+		building_count,
+		city_state.get("satisfaction", 0),
+		city_state.get("reputation", 50)
+	)
 	var leagues = [
 		{"name":"توسعه نوپا","min":0,"next":300},
 		{"name":"توسعه در حال رشد","min":300,"next":650},
