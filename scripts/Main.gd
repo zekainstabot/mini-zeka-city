@@ -2694,10 +2694,18 @@ func _restart_city():
 	clock_cycle_seconds = 0.0
 	clock_save_accumulator = 0.0
 	construction_check_accumulator = 0.0
-	# Zeka Coin is a player-level balance: keep earned/purchased coins when resetting the city.
-	var preserved_zeka_coins = game.get_zeka_coins()
+	# Charge the shared Zeka Coin balance for achievement rewards earned in this city.
+	# The achievement and claim records are intentionally reset with the new city.
+	var achievement_coins_earned = 0
+	var claimed_achievement_rewards = game.state.get("achievement_zeka_coin_rewards_claimed", {})
+	if typeof(claimed_achievement_rewards) == TYPE_DICTIONARY:
+		for achievement in game.ACHIEVEMENT_DEFINITIONS:
+			var achievement_id = str(achievement.get("id", ""))
+			if bool(claimed_achievement_rewards.get(achievement_id, false)):
+				achievement_coins_earned += max(0, int(achievement.get("zeka_coin_reward", 0)))
+	var remaining_zeka_coins = max(0, game.get_zeka_coins() - achievement_coins_earned)
 	game.new_game()
-	game.state["zeka_coins"] = preserved_zeka_coins
+	game.state["zeka_coins"] = remaining_zeka_coins
 	game.state["clock_last_unix"] = Time.get_unix_time_from_system()
 	game.state["clock_cycle_seconds"] = 0
 	game.save_game()
