@@ -588,7 +588,7 @@ func _init():
 	assert(int(private_district.get("commercial_count", 0)) == 3)
 	assert(int(private_district.building_type_counts.get("grocery_store", 0)) == 3)
 	assert(not private_district.building_type_counts.has("101"))
-	assert(str(private_district.state if false else private_district_game.state.private_businesses[2].district_id) == "A1")
+	assert(str(private_district_game.state.private_businesses[2].district_id) == "A1")
 
 	# Industrial factories must stay outside residential districts, including legacy saves and pending projects.
 	var industrial_placement_game = EngineScript.new()
