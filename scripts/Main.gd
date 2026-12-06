@@ -1240,9 +1240,9 @@ func _create_bottom_navigation(parent: VBoxContainer, compact_layout: bool):
 		# typography, hit area, and pressed state always behave as a single control.
 		var button = Button.new()
 		button.name = "BottomNav_" + str(entry.id)
-		button.text = str(entry.icon) + "\n" + str(entry.label)
+		button.text = str(entry.label) + "  " + str(entry.icon)
 		button.text_direction = Control.TEXT_DIRECTION_RTL if LanguageManager.is_rtl(ui_language) else Control.TEXT_DIRECTION_LTR
-		button.custom_minimum_size = Vector2(0, 138)
+		button.custom_minimum_size = Vector2(0, 96)
 		button.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		button.size_flags_stretch_ratio = 1.0
 		button.alignment = HORIZONTAL_ALIGNMENT_CENTER
@@ -1251,7 +1251,7 @@ func _create_bottom_navigation(parent: VBoxContainer, compact_layout: bool):
 		button.add_theme_color_override("font_color", Color("#e5edf5"))
 		button.add_theme_color_override("font_hover_color", Color("#ffffff"))
 		_apply_font(button, 18)
-		button.add_theme_font_size_override("font_size", 18)
+		button.add_theme_font_size_override("font_size", 17)
 		button.flat = true
 		var target_page = str(entry.page)
 		button.pressed.connect(func():
