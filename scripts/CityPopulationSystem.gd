@@ -471,7 +471,7 @@ static func _assign_building_location(engine, building_id):
 	if chosen_index < 0:
 		var district_number = state.districts.size()
 		var district_id = engine._district_letter(int(district_number / 50)) + str((district_number % 50) + 1)
-		var used_names = []
+		var used_names = state.get("_reserved_district_names", []).duplicate()
 		for existing_district in state.districts:
 			used_names.append(str(existing_district.get("name", "")))
 		var district_name = _pick_unused_district_name(used_names)
@@ -507,6 +507,7 @@ static func _ensure_building_locations(engine):
 		if not old_id.is_empty() and not old_name.begins_with("محله "):
 			preserved_names[old_id] = old_name
 			used_names.append(old_name)
+	state["_reserved_district_names"] = used_names.duplicate()
 	state["districts"] = []
 	for collection_name in ["buildings", "constructions", "private_businesses"]:
 		var collection = state.get(collection_name, [])
@@ -529,6 +530,7 @@ static func _ensure_building_locations(engine):
 				item[key] = location[key]
 			collection[i] = item
 		state[collection_name] = collection
+	state.erase("_reserved_district_names")
 	# Preserve industrial land already occupied in older saves.
 	if not state.has("industrial_land_owned"):
 		var legacy_industrial_land = 0
