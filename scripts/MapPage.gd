@@ -241,13 +241,19 @@ static func _make_district_block(owner, district, index):
 	heading.add_child(title_button)
 
 	var buildings = _collect_district_buildings(owner, district_id)
-	var district_number = max(0, index)\n\tvar land_owned = int(owner.game.state.get("land_owned", 10))\n\tvar purchased_parcels = clampi(land_owned - district_number * 50, 0, 50)\n\tvar packing = _pack_district_buildings(owner, buildings, purchased_parcels)\n\tvar occupied_cells = packing.cells
+	var district_number = max(0, index)
+\tvar land_owned = int(owner.game.state.get("land_owned", 10))
+\tvar purchased_parcels = clampi(land_owned - district_number * 50, 0, 50)
+\tvar packing = _pack_district_buildings(owner, buildings, purchased_parcels)
+\tvar occupied_cells = packing.cells
 	var used_cells = 0
 	for cell_data in occupied_cells:
 		if not cell_data.is_empty():
 			used_cells += 1
 	var stats = Label.new()
-	stats.text = owner.PersianText.reshaper("%d اشغال · %d خریداری‌شده · %d قفل از ۵۰ قطعه" % [used_cells, purchased_parcels, 50 - purchased_parcels])\n\tif int(packing.overflow) > 0:\n\t\tstats.text += owner.PersianText.reshaper("  •  %d ساختمان خارج از ظرفیت قطعات خریداری‌شده" % int(packing.overflow))
+	stats.text = owner.PersianText.reshaper("%d اشغال · %d خریداری‌شده · %d قفل از ۵۰ قطعه" % [used_cells, purchased_parcels, 50 - purchased_parcels])
+\tif int(packing.overflow) > 0:
+\t\tstats.text += owner.PersianText.reshaper("  •  %d ساختمان خارج از ظرفیت قطعات خریداری‌شده" % int(packing.overflow))
 	stats.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	owner._apply_font(stats, 10)
 	stats.add_theme_color_override("font_color", Color("#d1fae5"))
@@ -286,7 +292,7 @@ static func _make_district_block(owner, district, index):
 			tile.add_theme_color_override("font_color", Color("#cbd5e1"))
 			if is_next_purchase:
 				tile.name = "BuyNextParcel_" + district_id
-				tile.pressed.connect(Callable(MapPage, "_purchase_district_parcel").bind(owner))
+				tile.pressed.connect(func(): _purchase_district_parcel(owner))
 		elif cell.is_empty():
 			tile.name = "VacantParcel_%s_%02d" % [district_id, cell_index]
 			tile.text = "＋"
@@ -677,7 +683,11 @@ static func _add_empty_city(owner, parent):
 	empty.add_theme_stylebox_override("panel", style)
 	parent.add_child(empty)
 	var label = Label.new()
-	label.text = owner.PersianText.reshaper("🌱\n\nزمین شهر آماده توسعه است\n\nبا ساخت اولین ساختمان، نقطه‌های رنگی روی نقشه ظاهر می‌شوند.")
+	label.text = owner.PersianText.reshaper("🌱
+
+زمین شهر آماده توسعه است
+
+با ساخت اولین ساختمان، نقطه‌های رنگی روی نقشه ظاهر می‌شوند.")
 	label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	label.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
 	label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
