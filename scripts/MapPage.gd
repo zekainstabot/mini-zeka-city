@@ -3,9 +3,10 @@ extends RefCounted
 class RoadTrafficLane extends Control:
 	var vertical := false
 	var phase := 0.0
+	var vehicle_count := 0
 	func _ready():
 		mouse_filter = Control.MOUSE_FILTER_IGNORE
-		set_process(true)
+		set_process(vehicle_count > 0)
 	func _process(delta):
 		phase = fposmod(phase + delta * 0.22, 1.0)
 		queue_redraw()
@@ -25,8 +26,9 @@ class RoadTrafficLane extends Control:
 				draw_rect(Rect2(along, center - 1.0, 7.0, 2.0), Color("#e6c96f"))
 				draw_rect(Rect2(along + 1.0, center - 6.0, 5.0, 1.0), Color("#e2e8f0"))
 				draw_rect(Rect2(along + 1.0, center + 5.0, 5.0, 1.0), Color("#e2e8f0"))
-		for i in range(2):
-			_draw_vehicle(fposmod(phase * extent + i * extent * 0.5, extent), i == 1)
+		for i in range(vehicle_count):
+			var spacing = extent / float(max(1, vehicle_count))
+			_draw_vehicle(fposmod(phase * extent + i * spacing, extent), i % 3 == 2)
 	func _draw_vehicle(along, truck):
 		var center = (size.x if vertical else size.y) * 0.5
 		var body_color = Color("#fbbf24") if truck else Color("#dbeafe")
@@ -41,12 +43,32 @@ class RoadTrafficLane extends Control:
 			draw_rect(body, body_color)
 			draw_rect(Rect2(body.position.x + 2.0, body.position.y + 1.5, 3.0, 5.0), Color("#334155"))
 
+class PixelPedestrianStrip extends Control:
+	var person_count := 0
+	func _ready():
+		mouse_filter = Control.MOUSE_FILTER_IGNORE
+	func _draw():
+		var palette = [Color("#f4c7a1"), Color("#e8b36b"), Color("#b8d5e8"), Color("#d7c4f2")]
+		for i in range(person_count):
+			var x = 4.0 + i * 12.0
+			var shirt = palette[i % palette.size()]
+			draw_rect(Rect2(x + 2, 1, 4, 4), Color("#e8b995"))
+			draw_rect(Rect2(x + 1, 5, 6, 5), shirt)
+			draw_rect(Rect2(x, 6, 1, 4), shirt)
+			draw_rect(Rect2(x + 7, 6, 1, 4), shirt)
+			draw_rect(Rect2(x + 2, 10, 2, 5), Color("#25384a"))
+			draw_rect(Rect2(x + 5, 10, 2, 5), Color("#25384a"))
+
 # Lightweight city map: districts remain data-driven, while each building is
 # represented by a tappable, category-coloured point.
 static func build(owner, city_state):
 	var overview = owner.game.get_districts_overview()
 	var districts = overview.get("districts", [])
 	var industrial = _collect_industrial_buildings(owner)
+	var residential_count = _count_residential_buildings(owner)
+	var total_cars = int(residential_count / 3)
+	var road_lane_count = int(ceil(float(districts.size()) / 2.0)) * 2 - 1 if not districts.is_empty() else 0
+	var road_lane_index = 0
 
 	owner._add_label("🗺️ نقشه شهر", 24)
 	owner._add_label("محله‌ها، ساختمان‌ها و مسیرهای شهر", 12)
@@ -86,7 +108,8 @@ static func build(owner, city_state):
 
 			street_row.add_child(_make_district_block(owner, districts[index], index))
 			index += 1
-			street_row.add_child(_make_vertical_road(owner))
+			street_row.add_child(_make_vertical_road(owner, _distributed_vehicle_count(total_cars, road_lane_index, road_lane_count)))
+			road_lane_index += 1
 
 			if index < districts.size():
 				street_row.add_child(_make_district_block(owner, districts[index], index))
@@ -95,7 +118,8 @@ static func build(owner, city_state):
 				street_row.add_child(_make_expansion_plot(owner))
 
 			if index < districts.size():
-				map_body.add_child(_make_horizontal_road(owner))
+				map_body.add_child(_make_horizontal_road(owner, _distributed_vehicle_count(total_cars, road_lane_index, road_lane_count)))
+				road_lane_index += 1
 
 		_add_map_legend(owner, map_body)
 
@@ -241,6 +265,7 @@ static func _make_district_block(owner, district, index):
 	heading.add_child(title_button)
 
 	var buildings = _collect_district_buildings(owner, district_id)
+	var district_house_count = _count_district_houses(owner, district_id)
 	var district_number = max(0, index)
 	var land_owned = int(owner.game.state.get("land_owned", 10))
 	var industrial_land_owned = int(owner.game.state.get("industrial_land_owned", 0))
@@ -325,6 +350,16 @@ static func _make_district_block(owner, district, index):
 		tile.add_theme_stylebox_override("hover", hover_style)
 		tile.add_theme_stylebox_override("disabled", tile_style)
 		point_grid.add_child(tile)
+
+	# One fixed pixel pedestrian for every two completed homes in this district.
+	var pedestrians = int(district_house_count / 2)
+	if pedestrians > 0:
+		var people = PixelPedestrianStrip.new()
+		people.name = "PixelPedestrians_" + district_id
+		people.person_count = pedestrians
+		people.custom_minimum_size = Vector2(0, 17)
+		people.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		stack.add_child(people)
 
 	return panel
 
@@ -782,7 +817,37 @@ static func _add_empty_city(owner, parent):
 	empty.add_child(label)
 
 
-static func _make_vertical_road(owner):
+static func _count_residential_buildings(owner):
+	var total = 0
+	var definitions = owner.game.get_building_definitions()
+	for building in owner.game.state.get("buildings", []):
+		var definition = definitions.get(str(building.get("id", "")), {})
+		if str(definition.get("category", "")) == "خانه‌ها":
+			total += 1
+	return total
+
+
+static func _count_district_houses(owner, district_id):
+	var total = 0
+	var definitions = owner.game.get_building_definitions()
+	for building in owner.game.state.get("buildings", []):
+		if str(building.get("district_id", "")) != district_id:
+			continue
+		var definition = definitions.get(str(building.get("id", "")), {})
+		if str(definition.get("category", "")) == "خانه‌ها":
+			total += 1
+	return total
+
+
+static func _distributed_vehicle_count(total, lane_index, lane_count):
+	if lane_count <= 0 or lane_index < 0:
+		return 0
+	var base_count = int(total / lane_count)
+	var remainder = total % lane_count
+	return base_count + (1 if lane_index < remainder else 0)
+
+
+static func _make_vertical_road(owner, vehicle_count = 0):
 	var road = PanelContainer.new()
 	road.name = "CityRoadVertical"
 	road.custom_minimum_size = Vector2(40 + int(owner.game.state.get("road_level", 1)) * 5, 90)
@@ -796,6 +861,7 @@ static func _make_vertical_road(owner):
 	var lane = RoadTrafficLane.new()
 	lane.name = "RoadTrafficLaneVertical"
 	lane.vertical = true
+	lane.vehicle_count = max(0, int(vehicle_count))
 	lane.custom_minimum_size.x = 16
 	lane.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	lane.size_flags_vertical = Control.SIZE_EXPAND_FILL
@@ -806,7 +872,7 @@ static func _make_vertical_road(owner):
 	return road
 
 
-static func _make_horizontal_road(owner):
+static func _make_horizontal_road(owner, vehicle_count = 0):
 	var road = PanelContainer.new()
 	road.name = "CityRoadHorizontal"
 	road.size_flags_horizontal = Control.SIZE_EXPAND_FILL
@@ -819,6 +885,7 @@ static func _make_horizontal_road(owner):
 	cross_section.add_child(_make_street_furniture_strip(false))
 	var lane = RoadTrafficLane.new()
 	lane.name = "RoadTrafficLaneHorizontal"
+	lane.vehicle_count = max(0, int(vehicle_count))
 	lane.custom_minimum_size.y = 16
 	lane.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	lane.size_flags_vertical = Control.SIZE_EXPAND_FILL
