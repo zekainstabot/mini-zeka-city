@@ -1,5 +1,42 @@
 extends RefCounted
 
+class RoadTrafficLane extends Control:
+	var vertical := false
+	var phase := 0.0
+	func _ready():
+		mouse_filter = Control.MOUSE_FILTER_IGNORE
+		set_process(true)
+	func _process(delta):
+		phase = fposmod(phase + delta * 0.22, 1.0)
+		queue_redraw()
+	func _draw():
+		var extent = size.y if vertical else size.x
+		var cross_extent = size.x if vertical else size.y
+		if extent <= 2.0 or cross_extent <= 2.0:
+			return
+		var center = cross_extent * 0.5
+		for i in range(max(3, int(extent / 18.0))):
+			var along = fposmod(float(i) * 18.0 - phase * 18.0, extent)
+			if vertical:
+				draw_rect(Rect2(center - 1.0, along, 2.0, 7.0), Color("#e6c96f"))
+			else:
+				draw_rect(Rect2(along, center - 1.0, 7.0, 2.0), Color("#e6c96f"))
+		for i in range(2):
+			_draw_vehicle(fposmod(phase * extent + i * extent * 0.5, extent), i == 1)
+	func _draw_vehicle(along, truck):
+		var center = (size.x if vertical else size.y) * 0.5
+		var body_color = Color("#fbbf24") if truck else Color("#dbeafe")
+		if vertical:
+			var y = fposmod(along, size.y)
+			var body = Rect2(center - 4.0, y - (7.0 if truck else 5.0), 8.0, 14.0 if truck else 10.0)
+			draw_rect(body, body_color)
+			draw_rect(Rect2(body.position.x + 1.5, body.position.y + 2.0, 5.0, 3.0), Color("#334155"))
+		else:
+			var x = fposmod(along, size.x)
+			var body = Rect2(x - (7.0 if truck else 5.0), center - 4.0, 14.0 if truck else 10.0, 8.0)
+			draw_rect(body, body_color)
+			draw_rect(Rect2(body.position.x + 2.0, body.position.y + 1.5, 3.0, 5.0), Color("#334155"))
+
 # Lightweight city map: districts remain data-driven, while each building is
 # represented by a tappable, category-coloured point.
 static func build(owner, city_state):
@@ -148,7 +185,7 @@ static func _add_map_compass(owner, parent):
 	row.custom_minimum_size.y = 22
 	parent.add_child(row)
 	var label = Label.new()
-	label.text = owner.PersianText.reshaper("▲ شمال شهر     ·     نقشه محله‌ای")
+	label.text = owner.PersianText.reshaper("شمال شهر     ·     نقشه محله‌ای")
 	label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	label.add_theme_color_override("font_color", Color("#9fb7bd"))
 	owner._apply_font(label, 10)
@@ -273,14 +310,14 @@ static func _make_small_road_vertical(owner):
 static func _make_building_dot(owner, building):
 	var dot = Button.new()
 	dot.name = "BuildingDot_" + str(building.get("map_key", "unknown"))
-	dot.text = "⌂"
+	dot.text = "🏗️" if str(building.get("status", "")) == "در حال ساخت" else "⌂"
 	dot.tooltip_text = str(building.get("name", "ساختمان"))
 	dot.custom_minimum_size = Vector2(42, 34)
 	dot.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
 	dot.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 	dot.flat = false
 	dot.focus_mode = Control.FOCUS_NONE
-	dot.add_theme_font_size_override("font_size", 19)
+	dot.add_theme_font_size_override("font_size", 17 if str(building.get("status", "")) == "در حال ساخت" else 19)
 	var tint = _building_color(str(building.get("building_id", "")), str(building.get("category", "")))
 	dot.add_theme_color_override("font_color", tint)
 	dot.add_theme_color_override("font_hover_color", tint.lightened(0.25))
@@ -541,7 +578,7 @@ static func _add_empty_city(owner, parent):
 static func _make_vertical_road(owner):
 	var road = PanelContainer.new()
 	road.name = "CityRoadVertical"
-	road.custom_minimum_size = Vector2(34 + int(owner.game.state.get("road_level", 1)) * 5, 90)
+	road.custom_minimum_size = Vector2(40 + int(owner.game.state.get("road_level", 1)) * 5, 90)
 	road.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	road.add_theme_stylebox_override("panel", _road_style("#34434c", "#81909a", 2))
 	var cross_section = HBoxContainer.new()
@@ -549,18 +586,13 @@ static func _make_vertical_road(owner):
 	road.add_child(cross_section)
 	cross_section.add_child(_make_green_verge(true))
 	cross_section.add_child(_make_street_furniture_strip(true))
-	var lane = VBoxContainer.new()
-	lane.name = "RoadLaneVertical"
+	var lane = RoadTrafficLane.new()
+	lane.name = "RoadTrafficLaneVertical"
+	lane.vertical = true
+	lane.custom_minimum_size.x = 16
 	lane.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	lane.add_theme_constant_override("separation", 5)
-	lane.alignment = BoxContainer.ALIGNMENT_CENTER
+	lane.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	cross_section.add_child(lane)
-	for i in range(5):
-		var dash = ColorRect.new()
-		dash.color = Color("#e6c96f")
-		dash.custom_minimum_size = Vector2(2, 9)
-		dash.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
-		lane.add_child(dash)
 	cross_section.add_child(_make_sidewalk(true))
 	# Keep a hidden compatibility node for the UI smoke test; no crosswalk stripes are rendered.
 	cross_section.add_child(_make_crosswalk(true))
@@ -571,25 +603,19 @@ static func _make_horizontal_road(owner):
 	var road = PanelContainer.new()
 	road.name = "CityRoadHorizontal"
 	road.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	road.custom_minimum_size.y = 34 + int(owner.game.state.get("road_level", 1)) * 5
+	road.custom_minimum_size.y = 40 + int(owner.game.state.get("road_level", 1)) * 5
 	road.add_theme_stylebox_override("panel", _road_style("#34434c", "#81909a", 2))
 	var cross_section = VBoxContainer.new()
 	cross_section.add_theme_constant_override("separation", 0)
 	road.add_child(cross_section)
 	cross_section.add_child(_make_green_verge(false))
 	cross_section.add_child(_make_street_furniture_strip(false))
-	var lane = HBoxContainer.new()
-	lane.name = "RoadLaneHorizontal"
+	var lane = RoadTrafficLane.new()
+	lane.name = "RoadTrafficLaneHorizontal"
+	lane.custom_minimum_size.y = 16
+	lane.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	lane.size_flags_vertical = Control.SIZE_EXPAND_FILL
-	lane.add_theme_constant_override("separation", 8)
-	lane.alignment = BoxContainer.ALIGNMENT_CENTER
 	cross_section.add_child(lane)
-	for i in range(9):
-		var dash = ColorRect.new()
-		dash.color = Color("#e6c96f")
-		dash.custom_minimum_size = Vector2(10, 2)
-		dash.size_flags_vertical = Control.SIZE_SHRINK_CENTER
-		lane.add_child(dash)
 	cross_section.add_child(_make_sidewalk(false))
 	# Keep a hidden compatibility node for the UI smoke test; no crosswalk stripes are rendered.
 	cross_section.add_child(_make_crosswalk(false))
