@@ -241,13 +241,13 @@ static func _make_district_block(owner, district, index):
 	heading.add_child(title_button)
 
 	var buildings = _collect_district_buildings(owner, district_id)
-	var occupied_cells = _pack_district_buildings(buildings)
+	var packing = _pack_district_buildings(owner, buildings)\n\tvar occupied_cells = packing.cells
 	var used_cells = 0
 	for cell_data in occupied_cells:
 		if not cell_data.is_empty():
 			used_cells += 1
 	var stats = Label.new()
-	stats.text = owner.PersianText.reshaper("%d از ۵۰ قطعه اشغال‌شده" % used_cells)
+	stats.text = owner.PersianText.reshaper("%d از ۵۰ قطعه اشغال‌شده" % used_cells)\n\tif int(packing.overflow) > 0:\n\t\tstats.text += owner.PersianText.reshaper("  •  %d ساختمان خارج از ظرفیت نمایشی" % int(packing.overflow))
 	stats.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	owner._apply_font(stats, 10)
 	stats.add_theme_color_override("font_color", Color("#d1fae5"))
@@ -312,25 +312,25 @@ static func _make_district_block(owner, district, index):
 
 # Stable, deterministic packing for the visual 5x10 neighborhood parcel map.
 # Footprints are rectangular and always stay inside the district grid.
-static func _building_footprint(building):
-	var id = str(building.get("building_id", ""))
-	match id:
-		"small_house", "clinic", "grocery_store", "bakery", "restaurant":
-			return Vector2i(1, 1)
-		"normal_house", "low_apartment", "shopping_mall", "hospital", "police_station", "fire_station", "school":
-			return Vector2i(2, 2) if id in ["shopping_mall", "hospital", "school"] else Vector2i(2, 1)
-		"high_apartment", "residential_tower":
-			return Vector2i(2, 2) if id == "high_apartment" else Vector2i(3, 2)
-		_:
-			return Vector2i(1, 1)
+static func _building_footprint(owner, building):
+	var building_id = str(building.get("id", building.get("building_id", "")))
+	var area = int(owner.game.get_land_size(building_id))
+	match area:
+		1: return Vector2i(1, 1)
+		2: return Vector2i(2, 1)
+		3: return Vector2i(3, 1)
+		4: return Vector2i(2, 2)
+		5: return Vector2i(3, 2)
+		_: return Vector2i(min(5, area), int(ceil(float(area) / 5.0)))
 
 
-static func _pack_district_buildings(buildings):
+static func _pack_district_buildings(owner, buildings):
 	var cells = []
 	for i in range(50):
 		cells.append({})
+	var overflow = 0
 	for building in buildings:
-		var footprint = _building_footprint(building)
+		var footprint = _building_footprint(owner, building)
 		var placed = false
 		for y in range(10 - footprint.y + 1):
 			if placed:
@@ -343,18 +343,20 @@ static func _pack_district_buildings(buildings):
 							fits = false
 				if not fits:
 					continue
+				var building_id = str(building.get("id", building.get("building_id", "")))
+				var required_area = int(owner.game.get_land_size(building_id))
+				var occupied_count = 0
 				for dy in range(footprint.y):
 					for dx in range(footprint.x):
-						cells[(y + dy) * 5 + x + dx] = {"building":building, "anchor":dx == 0 and dy == 0}
+						if occupied_count >= required_area:
+							continue
+						cells[(y + dy) * 5 + x + dx] = {"building":building, "anchor":occupied_count == 0}
+						occupied_count += 1
 				placed = true
 				break
 		if not placed:
-			# Preserve visibility if legacy saves contain more footprints than fit.
-			for fallback_index in range(50):
-				if cells[fallback_index].is_empty():
-					cells[fallback_index] = {"building":building, "anchor":true}
-					break
-	return cells
+			overflow += 1
+	return {"cells":cells,"overflow":overflow}
 
 
 static func _building_icon(building_id, category):
