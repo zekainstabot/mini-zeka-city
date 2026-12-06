@@ -550,10 +550,34 @@ func _init():
 	assert(district_report_game.state.active_service_report_keys.size() == 1)
 	assert(str(district_report_game.state.active_service_report_keys[0]) != first_service_report_key)
 
-	# The existing per-district type limit remains intact.
-	# Private businesses must be rebuilt using their building type, not numeric business id.
+	# Each neighborhood has independent residential, service and commercial quotas.
+	var district_quota_game = EngineScript.new()
+	district_quota_game.new_game()
+	district_quota_game.state.buildings = []
+	district_quota_game.state.constructions = []
+	district_quota_game.state.private_businesses = []
+	district_quota_game._ensure_building_locations()
+	for house_index in range(20):
+		district_quota_game._assign_building_location("small_house")
+	for service_index in range(15):
+		district_quota_game._assign_building_location("small_park")
+	for commercial_index in range(15):
+		district_quota_game._assign_building_location("grocery_store")
+	assert(district_quota_game.state.districts.size() == 1)
+	var full_quota_district = district_quota_game.state.districts[0]
+	assert(int(full_quota_district.get("building_count", 0)) == 50)
+	assert(int(full_quota_district.get("residential_count", 0)) == 20)
+	assert(int(full_quota_district.get("service_count", 0)) == 15)
+	assert(int(full_quota_district.get("commercial_count", 0)) == 15)
+	assert(not district_quota_game._district_can_accept(full_quota_district, "small_house"))
+	assert(not district_quota_game._district_can_accept(full_quota_district, "small_park"))
+	assert(not district_quota_game._district_can_accept(full_quota_district, "grocery_store"))
+	assert(district_quota_game._assign_building_location("small_park").district_id == "A2")
+
+	# The same building type may be built more than twice; private businesses count by building type.
 	var private_district_game = EngineScript.new()
 	private_district_game.new_game()
+	private_district_game.state.buildings = []
 	private_district_game.state["private_businesses"] = [
 		{"id":101,"building_id":"grocery_store","name":"فروشگاه خصوصی"},
 		{"id":102,"building_id":"grocery_store","name":"فروشگاه دوم"},
@@ -561,20 +585,10 @@ func _init():
 	]
 	private_district_game._ensure_building_locations()
 	var private_district = private_district_game.state.districts[0]
-	assert(int(private_district.building_type_counts.get("grocery_store", 0)) == 2)
+	assert(int(private_district.get("commercial_count", 0)) == 3)
+	assert(int(private_district.building_type_counts.get("grocery_store", 0)) == 3)
 	assert(not private_district.building_type_counts.has("101"))
-	assert(not private_district.building_type_counts.has("102"))
-	assert(not private_district_game._district_can_accept(private_district, "grocery_store"))
-	assert(private_district_game.state.districts.size() == 2)
-	assert(str(private_district_game.state.private_businesses[2].district_id) == "A2")
-
-	var district_type_limit_game = EngineScript.new()
-	district_type_limit_game.new_game()
-	district_type_limit_game._ensure_building_locations()
-	var first_district = district_type_limit_game.state.districts[0].duplicate(true)
-	first_district["building_type_counts"]["small_park"] = 2
-	assert(not district_type_limit_game._district_can_accept(first_district, "small_park"))
-	assert(district_type_limit_game._district_can_accept(first_district, "playground"))
+	assert(str(private_district.state if false else private_district_game.state.private_businesses[2].district_id) == "A1")
 
 	# Industrial factories must stay outside residential districts, including legacy saves and pending projects.
 	var industrial_placement_game = EngineScript.new()
