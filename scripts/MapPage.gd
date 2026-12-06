@@ -215,16 +215,35 @@ static func _make_district_block(owner, district, index):
 	point_grid.add_theme_constant_override("v_separation", 5)
 	stack.add_child(point_grid)
 
-	if buildings.is_empty():
-		var empty = Label.new()
-		empty.text = owner.PersianText.reshaper("زمین آماده ساخت")
-		empty.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-		owner._apply_font(empty, 10)
-		empty.add_theme_color_override("font_color", Color("#a7f3d0"))
-		point_grid.add_child(empty)
-	else:
-		for building in buildings:
-			point_grid.add_child(_make_building_dot(owner, building))
+	for building in buildings:
+		point_grid.add_child(_make_building_dot(owner, building))
+
+	# A clearly actionable vacant-lot tile is always visible in every district.
+	# It opens the construction catalogue instead of looking like a warning marker.
+	var build_plot = Button.new()
+	build_plot.name = "BuildOnVacantPlot_" + district_id
+	build_plot.text = owner.PersianText.reshaper("＋\nساخت ساختمان")
+	build_plot.tooltip_text = "برای انتخاب و ساخت ساختمان لمس کنید"
+	build_plot.custom_minimum_size = Vector2(76, 58)
+	build_plot.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	build_plot.focus_mode = Control.FOCUS_NONE
+	build_plot.add_theme_font_size_override("font_size", 13)
+	build_plot.add_theme_color_override("font_color", Color("#dcfce7"))
+	build_plot.add_theme_color_override("font_hover_color", Color("#ffffff"))
+	var plot_style = StyleBoxFlat.new()
+	plot_style.bg_color = Color("#245b45")
+	plot_style.border_color = Color("#4ade80")
+	plot_style.set_border_width_all(2)
+	plot_style.set_corner_radius_all(8)
+	build_plot.add_theme_stylebox_override("normal", plot_style)
+	var plot_hover = plot_style.duplicate()
+	plot_hover.bg_color = Color("#34795a")
+	build_plot.add_theme_stylebox_override("hover", plot_hover)
+	var plot_pressed = plot_style.duplicate()
+	plot_pressed.bg_color = Color("#1b4636")
+	build_plot.add_theme_stylebox_override("pressed", plot_pressed)
+	build_plot.pressed.connect(Callable(owner, "show_page").bind("buildings"))
+	point_grid.add_child(build_plot)
 
 	return panel
 
