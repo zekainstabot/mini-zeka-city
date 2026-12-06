@@ -6,7 +6,7 @@ class RoadTrafficLane extends Control:
 	var vehicle_count := 0
 	func _ready():
 		mouse_filter = Control.MOUSE_FILTER_IGNORE
-		set_process(vehicle_count > 0)
+		set_process(true)
 	func _process(delta):
 		phase = fposmod(phase + delta * 0.22, 1.0)
 		queue_redraw()
