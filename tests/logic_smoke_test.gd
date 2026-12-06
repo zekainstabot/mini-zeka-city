@@ -5,6 +5,7 @@ const CitizenSocietyScript = preload("res://scripts/CitizenSociety.gd")
 const PersianTextScript = preload("res://scripts/PersianText.gd")
 const TradeSystemScript = preload("res://scripts/TradeSystem.gd")
 const CityEconomySystemScript = preload("res://scripts/CityEconomySystem.gd")
+const CityRoadNetworkScript = preload("res://scripts/CityRoadNetwork.gd")
 
 func _init():
 	var game = EngineScript.new()
@@ -762,6 +763,30 @@ func _init():
 	province_game._restock_provincial_trade_supply()
 	assert(int(province_game.state.city_export_stock.mehrabad.wood) >= province_restocked)
 	assert(int(province_game.state.city_export_stock.mehrabad.wood) <= province_base_supply)
+
+
+	# District roads occupy real plots; connectivity follows only continuous road segments.
+	var road_cells = [
+		{"x":1,"y":1},{"x":2,"y":1},{"x":3,"y":1},{"x":7,"y":4}
+	]
+	var main_road_cells = [{"x":1,"y":1}]
+	var connected_roads = CityRoadNetworkScript.get_connected_road_keys(road_cells, main_road_cells)
+	assert(connected_roads.has("1:1"))
+	assert(connected_roads.has("2:1"))
+	assert(connected_roads.has("3:1"))
+	assert(not connected_roads.has("7:4"))
+	assert(CityRoadNetworkScript.is_building_connected([{"x":3,"y":2}], connected_roads))
+	assert(not CityRoadNetworkScript.is_building_connected([{"x":7,"y":3}], connected_roads))
+	var footprints = [[{"x":0,"y":0},{"x":1,"y":0}], [{"x":4,"y":4}]]
+	assert(CityRoadNetworkScript.get_used_plot_count(footprints, road_cells) == 7)
+	assert(not CityRoadNetworkScript.can_place_road({"x":0,"y":0}, footprints, road_cells))
+	assert(not CityRoadNetworkScript.can_place_road({"x":1,"y":1}, footprints, road_cells))
+	assert(CityRoadNetworkScript.can_place_road({"x":9,"y":4}, footprints, road_cells))
+	assert(not CityRoadNetworkScript.can_place_road({"x":10,"y":4}, footprints, road_cells))
+	var full_district_roads = []
+	for plot_index in range(50):
+		full_district_roads.append({"x":plot_index % 10,"y":int(plot_index / 10)})
+	assert(not CityRoadNetworkScript.can_place_road({"x":9,"y":4}, [], full_district_roads))
 
 	print("Mini ZekaCity logic smoke tests passed.")
 	quit()
