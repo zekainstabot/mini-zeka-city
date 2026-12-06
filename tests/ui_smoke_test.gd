@@ -217,7 +217,9 @@ func _run_tests():
 		assert(parcel_grid is GridContainer and parcel_grid.columns == 5 and parcel_grid.get_child_count() == 50, "Each neighborhood must render exactly 50 parcels in a 5x10 grid")
 		var locked_parcels = 0
 		for parcel in parcel_grid.get_children():
-			if parcel.name.begins_with("LockedParcel_"):
+			# The next purchasable parcel is still locked until payment, but its
+			# distinct name exposes the purchase action to the UI smoke test.
+			if parcel.name.begins_with("LockedParcel_") or parcel.name.begins_with("BuyNextParcel_"):
 				locked_parcels += 1
 		assert(locked_parcels == 40, "Only the 10 initially owned land parcels should be unlocked")
 		assert(map_canvas.find_child("BuyNextParcel_" + first_district_id, true, false) is Button, "The next locked parcel must offer a land purchase action")
