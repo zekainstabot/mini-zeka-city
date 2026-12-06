@@ -242,19 +242,19 @@ static func _make_district_block(owner, district, index):
 
 	var buildings = _collect_district_buildings(owner, district_id)
 	var district_number = max(0, index)
-\tvar land_owned = int(owner.game.state.get("land_owned", 10))
-\tvar industrial_land_owned = int(owner.game.state.get("industrial_land_owned", 0))
-\tvar purchased_parcels = clampi(land_owned - industrial_land_owned - district_number * 50, 0, 50)
-\tvar packing = _pack_district_buildings(owner, buildings, purchased_parcels)
-\tvar occupied_cells = packing.cells
+	var land_owned = int(owner.game.state.get("land_owned", 10))
+	var industrial_land_owned = int(owner.game.state.get("industrial_land_owned", 0))
+	var purchased_parcels = clampi(land_owned - industrial_land_owned - district_number * 50, 0, 50)
+	var packing = _pack_district_buildings(owner, buildings, purchased_parcels)
+	var occupied_cells = packing.cells
 	var used_cells = 0
 	for cell_data in occupied_cells:
 		if not cell_data.is_empty():
 			used_cells += 1
 	var stats = Label.new()
 	stats.text = owner.PersianText.reshaper("%d اشغال · %d خریداری‌شده · %d قفل از ۵۰ قطعه" % [used_cells, purchased_parcels, 50 - purchased_parcels])
-\tif int(packing.overflow) > 0:
-\t\tstats.text += owner.PersianText.reshaper("  •  %d ساختمان خارج از ظرفیت قطعات خریداری‌شده" % int(packing.overflow))
+	if int(packing.overflow) > 0:
+		stats.text += owner.PersianText.reshaper("  •  %d ساختمان خارج از ظرفیت قطعات خریداری‌شده" % int(packing.overflow))
 	stats.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	owner._apply_font(stats, 10)
 	stats.add_theme_color_override("font_color", Color("#d1fae5"))
