@@ -576,6 +576,19 @@ func _init():
 	assert(not district_type_limit_game._district_can_accept(first_district, "small_park"))
 	assert(district_type_limit_game._district_can_accept(first_district, "playground"))
 
+	# Industrial factories must stay outside residential districts, including legacy saves and pending projects.
+	var industrial_placement_game = EngineScript.new()
+	industrial_placement_game.new_game()
+	industrial_placement_game.state.buildings.append({"id":"factory","workers":0,"balance":0,"zone":"district","district_id":"A1","district_name":"محله A1"})
+	industrial_placement_game.state.constructions.append({"id":"factory","finish_at":9999999999,"zone":"district","district_id":"A1","district_name":"محله A1"})
+	industrial_placement_game.state.buildings.append({"id":"small_house","workers":0,"balance":0})
+	industrial_placement_game._ensure_building_locations()
+	assert(str(industrial_placement_game.state.buildings[0].get("zone","")) == "industrial")
+	assert(str(industrial_placement_game.state.buildings[0].get("district_id","")) == "")
+	assert(str(industrial_placement_game.state.constructions[0].get("zone","")) == "industrial")
+	assert(str(industrial_placement_game.state.constructions[0].get("district_id","")) == "")
+	assert(str(industrial_placement_game.state.buildings[1].get("zone","")) == "district")
+
 	# Citizens independently select roles that fit their personal career interests.
 	var independent_jobs_game = EngineScript.new()
 	independent_jobs_game.new_game()
