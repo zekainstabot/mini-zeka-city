@@ -215,6 +215,12 @@ func _run_tests():
 		assert(map_canvas.find_child("DistrictTile_" + first_district_id, true, false) is PanelContainer, "Generated district tile is missing from the city map")
 		var parcel_grid = map_canvas.find_child("BuildingPointGrid_" + first_district_id, true, false)
 		assert(parcel_grid is GridContainer and parcel_grid.columns == 5 and parcel_grid.get_child_count() == 50, "Each neighborhood must render exactly 50 parcels in a 5x10 grid")
+		var locked_parcels = 0
+		for parcel in parcel_grid.get_children():
+			if parcel.name.begins_with("LockedParcel_"):
+				locked_parcels += 1
+		assert(locked_parcels == 40, "Only the 10 initially owned land parcels should be unlocked")
+		assert(map_canvas.find_child("BuyNextParcel_" + first_district_id, true, false) is Button, "The next locked parcel must offer a land purchase action")
 		assert(map_canvas.find_child("BuildOnVacantPlot_" + first_district_id, true, false) is Button, "Vacant parcel must open construction")
 		main.select_map_district(first_district_id)
 		assert(main.content.find_child("SelectedDistrictDetails", true, false) is PanelContainer, "Selecting a map district must show its details")
