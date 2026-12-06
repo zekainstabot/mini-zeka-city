@@ -648,7 +648,7 @@ static func _add_industrial_zone(owner, parent, industrial):
 	body.add_theme_constant_override("separation", 5)
 	zone.add_child(body)
 	var heading = Label.new()
-	heading.text = owner.PersianText.reshaper("🏭 منطقه صنعتی")
+	heading.text = owner.PersianText.reshaper("🏭 " + str(owner.game.state.get("industrial_zone_name", "شهر صنعتی")))
 	heading.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
 	owner._apply_font(heading, 12)
 	heading.add_theme_color_override("font_color", Color("#93c5fd"))
