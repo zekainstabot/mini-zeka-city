@@ -241,13 +241,13 @@ static func _make_district_block(owner, district, index):
 	heading.add_child(title_button)
 
 	var buildings = _collect_district_buildings(owner, district_id)
-	var packing = _pack_district_buildings(owner, buildings)\n\tvar occupied_cells = packing.cells
+	var district_number = max(0, index)\n\tvar land_owned = int(owner.game.state.get("land_owned", 10))\n\tvar purchased_parcels = clampi(land_owned - district_number * 50, 0, 50)\n\tvar packing = _pack_district_buildings(owner, buildings, purchased_parcels)\n\tvar occupied_cells = packing.cells
 	var used_cells = 0
 	for cell_data in occupied_cells:
 		if not cell_data.is_empty():
 			used_cells += 1
 	var stats = Label.new()
-	stats.text = owner.PersianText.reshaper("%d از ۵۰ قطعه اشغال‌شده" % used_cells)\n\tif int(packing.overflow) > 0:\n\t\tstats.text += owner.PersianText.reshaper("  •  %d ساختمان خارج از ظرفیت نمایشی" % int(packing.overflow))
+	stats.text = owner.PersianText.reshaper("%d اشغال · %d خریداری‌شده · %d قفل از ۵۰ قطعه" % [used_cells, purchased_parcels, 50 - purchased_parcels])\n\tif int(packing.overflow) > 0:\n\t\tstats.text += owner.PersianText.reshaper("  •  %d ساختمان خارج از ظرفیت قطعات خریداری‌شده" % int(packing.overflow))
 	stats.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	owner._apply_font(stats, 10)
 	stats.add_theme_color_override("font_color", Color("#d1fae5"))
@@ -274,10 +274,23 @@ static func _make_district_block(owner, district, index):
 		var tile_style = StyleBoxFlat.new()
 		tile_style.set_corner_radius_all(4)
 		tile_style.set_border_width_all(1)
-		if cell.is_empty():
+		if cell_index >= purchased_parcels:
+			tile.name = "LockedParcel_%s_%02d" % [district_id, cell_index]
+			var is_next_purchase = cell_index == purchased_parcels
+			var price = int(owner.game.get_land_unit_price())
+			tile.text = "🔓" if is_next_purchase else "🔒"
+			tile.tooltip_text = ("خرید این قطعه: %d سکه" % price) if is_next_purchase else "ابتدا قطعه قبلی را خریداری کن"
+			tile.disabled = not is_next_purchase
+			tile_style.bg_color = Color("#263746")
+			tile_style.border_color = Color("#64748b")
+			tile.add_theme_color_override("font_color", Color("#cbd5e1"))
+			if is_next_purchase:
+				tile.name = "BuyNextParcel_" + district_id
+				tile.pressed.connect(Callable(MapPage, "_purchase_district_parcel").bind(owner))
+		elif cell.is_empty():
 			tile.name = "VacantParcel_%s_%02d" % [district_id, cell_index]
 			tile.text = "＋"
-			tile.tooltip_text = "قطعه خالی؛ برای ساخت انتخاب کن"
+			tile.tooltip_text = "قطعه خریداری‌شده و خالی؛ برای ساخت انتخاب کن"
 			tile_style.bg_color = Color("#47734f")
 			tile_style.border_color = Color("#83b88a")
 			tile.add_theme_color_override("font_color", Color("#d9f99d"))
@@ -324,7 +337,7 @@ static func _building_footprint(owner, building):
 		_: return Vector2i(min(5, area), int(ceil(float(area) / 5.0)))
 
 
-static func _pack_district_buildings(owner, buildings):
+static func _pack_district_buildings(owner, buildings, purchased_parcels = 50):
 	var cells = []
 	for i in range(50):
 		cells.append({})
@@ -339,7 +352,8 @@ static func _pack_district_buildings(owner, buildings):
 				var fits = true
 				for dy in range(footprint.y):
 					for dx in range(footprint.x):
-						if not cells[(y + dy) * 5 + x + dx].is_empty():
+						var parcel_index = (y + dy) * 5 + x + dx
+						if parcel_index >= purchased_parcels or not cells[parcel_index].is_empty():
 							fits = false
 				if not fits:
 					continue
@@ -357,6 +371,12 @@ static func _pack_district_buildings(owner, buildings):
 		if not placed:
 			overflow += 1
 	return {"cells":cells,"overflow":overflow}
+
+
+static func _purchase_district_parcel(owner):
+	var result = owner.game.buy_land(1)
+	owner.show_page("map")
+	owner._show_message(str(result.get("message", "خرید زمین انجام نشد.")))
 
 
 static func _building_icon(building_id, category):
