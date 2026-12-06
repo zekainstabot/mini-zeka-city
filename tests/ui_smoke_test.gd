@@ -213,6 +213,9 @@ func _run_tests():
 	if not map_districts.is_empty():
 		var first_district_id = str(map_districts[0].get("id", ""))
 		assert(map_canvas.find_child("DistrictTile_" + first_district_id, true, false) is PanelContainer, "Generated district tile is missing from the city map")
+		var parcel_grid = map_canvas.find_child("BuildingPointGrid_" + first_district_id, true, false)
+		assert(parcel_grid is GridContainer and parcel_grid.columns == 5 and parcel_grid.get_child_count() == 50, "Each neighborhood must render exactly 50 parcels in a 5x10 grid")
+		assert(map_canvas.find_child("BuildOnVacantPlot_" + first_district_id, true, false) is Button, "Vacant parcel must open construction")
 		main.select_map_district(first_district_id)
 		assert(main.content.find_child("SelectedDistrictDetails", true, false) is PanelContainer, "Selecting a map district must show its details")
 		map_canvas = main.find_child("CityMapCanvas", true, false)
