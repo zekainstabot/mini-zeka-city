@@ -1236,75 +1236,27 @@ func _create_bottom_navigation(parent: VBoxContainer, compact_layout: bool):
 			divider.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 			divider.mouse_filter = Control.MOUSE_FILTER_IGNORE
 			dock_row.add_child(divider)
-		var item_column = VBoxContainer.new()
-		item_column.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-		item_column.size_flags_stretch_ratio = 1.0
-		item_column.add_theme_constant_override("separation", 1)
-		dock_row.add_child(item_column)
-		# Icons are separate labels so every tab uses one identical icon size,
-		# independent of the Persian text length or font metrics.
-		var icon_label = Label.new()
-		icon_label.name = "BottomNavIcon_" + str(entry.id)
-		icon_label.text = str(entry.icon)
-		icon_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-		icon_label.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
-		icon_label.custom_minimum_size = Vector2(0, 76)
-		icon_label.mouse_filter = Control.MOUSE_FILTER_IGNORE
-		# Larger, consistent icons make the five bottom tabs easier to recognize on phones.
-		icon_label.add_theme_font_size_override("font_size", 44)
-		item_column.add_child(icon_label)
-
-		if str(entry.id) == "missions":
-			mission_badge_panel = PanelContainer.new()
-			mission_badge_panel.name = "MissionRewardNotificationBadge"
-			mission_badge_panel.mouse_filter = Control.MOUSE_FILTER_IGNORE
-			mission_badge_panel.custom_minimum_size = Vector2(22, 22)
-			mission_badge_panel.set_anchors_preset(Control.PRESET_TOP_RIGHT)
-			# Float the reward counter just outside the icon's top-right corner.
-			mission_badge_panel.offset_left = -12
-			mission_badge_panel.offset_top = -6
-			mission_badge_panel.offset_right = 10
-			mission_badge_panel.offset_bottom = 16
-			mission_badge_panel.z_index = 10
-			var badge_style = StyleBoxFlat.new()
-			badge_style.bg_color = Color("#ef4444")
-			badge_style.set_corner_radius_all(11)
-			badge_style.content_margin_left = 2
-			badge_style.content_margin_right = 2
-			badge_style.content_margin_top = 0
-			badge_style.content_margin_bottom = 0
-			mission_badge_panel.add_theme_stylebox_override("panel", badge_style)
-			var badge_text = Label.new()
-			badge_text.name = "MissionRewardNotificationCount"
-			badge_text.text = "0"
-			badge_text.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-			badge_text.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
-			badge_text.add_theme_color_override("font_color", Color("#ffffff"))
-			badge_text.add_theme_font_size_override("font_size", 12)
-			mission_badge_panel.add_child(badge_text)
-			icon_label.add_child(mission_badge_panel)
-			mission_badge_panel.visible = false
-
+		# One native button owns both the icon and caption so their alignment,
+		# typography, hit area, and pressed state always behave as a single control.
 		var button = Button.new()
 		button.name = "BottomNav_" + str(entry.id)
-		button.text = str(entry.label)
+		button.text = str(entry.icon) + "\n" + str(entry.label)
 		button.text_direction = Control.TEXT_DIRECTION_RTL if LanguageManager.is_rtl(ui_language) else Control.TEXT_DIRECTION_LTR
-		# All five navigation tabs share the same height and label typography.
-		button.custom_minimum_size = Vector2(0, 80)
+		button.custom_minimum_size = Vector2(0, 138)
 		button.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		button.size_flags_stretch_ratio = 1.0
 		button.alignment = HORIZONTAL_ALIGNMENT_CENTER
+		button.vertical_icon_alignment = VERTICAL_ALIGNMENT_CENTER
 		button.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 		button.add_theme_color_override("font_color", Color("#e5edf5"))
 		button.add_theme_color_override("font_hover_color", Color("#ffffff"))
-		var nav_font_size = 18
-		_apply_font(button, nav_font_size)
+		_apply_font(button, 18)
+		button.add_theme_font_size_override("font_size", 18)
 		button.flat = true
 		var target_page = str(entry.page)
 		button.pressed.connect(func():
 			show_page(target_page)
 		)
-		item_column.add_child(button)
 		bottom_navigation_buttons[str(entry.id)] = button
 	_update_bottom_navigation()
 
