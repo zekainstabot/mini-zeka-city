@@ -153,9 +153,9 @@ func _run_tests():
 	restart_action.emit_signal("pressed")
 	await process_frame
 	assert(main.menu_overlay.visible, "Restart confirmation unexpectedly closed the settings menu")
-	assert(main.restart_confirm_panel.visible, "Restart confirmation did not appear")
+	assert(restart_center.visible and main.restart_confirm_panel.visible, "Restart confirmation did not appear")
 	main._cancel_restart()
-	assert(not main.restart_confirm_panel.visible, "Cancel did not hide restart confirmation")
+	assert(not restart_center.visible, "Cancel did not hide restart confirmation modal")
 	var help_action = main.menu_panel.find_child("MenuAction_open_help", true, false)
 	assert(help_action is Button, "Help action is missing from settings menu")
 	help_action.emit_signal("pressed")
