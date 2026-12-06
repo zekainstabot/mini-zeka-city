@@ -6,6 +6,9 @@ static func build(owner, s):
 	owner._add_label("وضعیت کلی شهر", 22)
 	owner._show_welcome_mission_hint()
 	_add_city_overview_panel(owner, s)
+	var swipe_guide = owner._add_label("برای دیدن نقشه به راست بکشید و برای برگشت به منوی اصلی به چپ بکشید", 20)
+	swipe_guide.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	swipe_guide.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	var weekly_city_event = game.get_weekly_city_event()
 	owner._add_label("🌟 رویداد این هفته: %s" % str(weekly_city_event.get("title","")),17)
 	owner._add_label("%s | اثر: %s" % [str(weekly_city_event.get("description","")),str(weekly_city_event.get("effect",""))],14)
