@@ -34,11 +34,16 @@ static func build(owner, s):
 	owner._add_progress_missions_tabs("missions")
 	owner._add_label("📅 مأموریت‌های روزانه", 23)
 	owner._add_label("هر روز سه هدف تازه برای توسعه شهر؛ پیشرفت و جایزه‌ها جدا از مأموریت‌های اصلی ذخیره می‌شوند.", 16)
-	var shown_daily_missions = 0
+	var shown_active_daily_missions = 0
 	for daily_mission in game.get_daily_missions():
-		if bool(daily_mission.get("claimed", false)) or shown_daily_missions >= 1:
+		if bool(daily_mission.get("claimed", false)):
 			continue
-		shown_daily_missions += 1
+		var daily_ready_to_claim = int(daily_mission.get("progress", 0)) >= int(daily_mission.get("goal", 1))
+		# Always show every ready reward; limit only unfinished daily missions.
+		if shown_active_daily_missions >= 1 and not daily_ready_to_claim:
+			continue
+		if not daily_ready_to_claim:
+			shown_active_daily_missions += 1
 		var daily_card = PanelContainer.new()
 		daily_card.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		var daily_style = StyleBoxFlat.new()
@@ -207,15 +212,16 @@ static func build(owner, s):
 		elif mission_is_claimed or not mission_is_unlocked:
 			continue
 		var mission_type = "legacy" if is_legacy_mission else str(definition.get("type","main"))
-		# Show only the next available mission in each track, using the
-		# same focused card presentation for main and side missions.
-		if mission_type == "main" and visible_missions >= 1:
+		var mission_ready_to_claim = bool(mission.get("completed", false)) and not bool(mission.get("claimed", false))
+		# Never hide a completed, unclaimed reward. Only unfinished missions
+		# are limited to one visible card per main/side track.
+		if mission_type == "main" and visible_missions >= 1 and not mission_ready_to_claim:
 			continue
-		if mission_type == "side" and visible_side_missions >= 1:
+		if mission_type == "side" and visible_side_missions >= 1 and not mission_ready_to_claim:
 			continue
-		if mission_type == "main":
+		if mission_type == "main" and not mission_ready_to_claim:
 			visible_missions += 1
-		elif mission_type == "side":
+		elif mission_type == "side" and not mission_ready_to_claim:
 			visible_side_missions += 1
 		if mission_type != last_mission_type:
 			last_mission_type = mission_type
