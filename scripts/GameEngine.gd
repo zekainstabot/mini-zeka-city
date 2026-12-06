@@ -163,7 +163,7 @@ func new_game():
 		"daily_trade_city_day": 0,
 		"daily_trade_city_level": 0,
 		"money": 10000,
-		"population": 4,
+		"population": 0,
 		"citizen_recruitment_mode": "auto",
 		"citizen_recruitment_timer": 0.0,
 		"citizen_requests": [],
@@ -217,11 +217,7 @@ func new_game():
 		"bank_transactions": [],
 		"forest_trees": 100,
 		"mines": [],
-		"buildings": [
-			{"id":"small_house","workers":0,"balance":0},
-			{"id":"small_house","workers":0,"balance":0},
-			{"id":"small_warehouse","workers":0,"balance":0}
-		],
+		"buildings": [],
 		"resources": {"stone":0,"iron_ore":0,"wood":0,"lumber":0,"furniture":0,"food":0,"fish":0,"processed_fish":0},
 		"market_stock": {"stone":0,"iron_ore":0,"wood":0,"lumber":0,"furniture":0,"food":0,"fish":0,"processed_fish":0},
 		"trade_remaining": {"mehrabad":25,"navid":18,"golestan":30},
