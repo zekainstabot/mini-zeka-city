@@ -1215,7 +1215,7 @@ func _create_bottom_navigation(parent: VBoxContainer, compact_layout: bool):
 	bottom_navigation_bar.add_child(gesture_hint)
 
 	var dock_row = HBoxContainer.new()
-	dock_row.add_theme_constant_override("separation", 3)
+	dock_row.add_theme_constant_override("separation", 0)
 	dock_row.alignment = BoxContainer.ALIGNMENT_CENTER
 	bottom_navigation_bar.add_child(dock_row)
 	bottom_navigation_buttons.clear()
@@ -1227,6 +1227,15 @@ func _create_bottom_navigation(parent: VBoxContainer, compact_layout: bool):
 		{"id":"bank","icon":"🏦","label":_tr("بانک"),"page":"bank"}
 	]
 	for entry in entries:
+		# A slim vertical divider separates each of the five navigation targets.
+		if dock_row.get_child_count() > 0:
+			var divider = ColorRect.new()
+			divider.name = "BottomNavDivider"
+			divider.color = Color("#8297a8")
+			divider.custom_minimum_size = Vector2(1, 92)
+			divider.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+			divider.mouse_filter = Control.MOUSE_FILTER_IGNORE
+			dock_row.add_child(divider)
 		var item_column = VBoxContainer.new()
 		item_column.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		item_column.size_flags_stretch_ratio = 1.0
@@ -1242,7 +1251,7 @@ func _create_bottom_navigation(parent: VBoxContainer, compact_layout: bool):
 		icon_label.custom_minimum_size = Vector2(0, 76)
 		icon_label.mouse_filter = Control.MOUSE_FILTER_IGNORE
 		# Larger, consistent icons make the five bottom tabs easier to recognize on phones.
-		icon_label.add_theme_font_size_override("font_size", 48)
+		icon_label.add_theme_font_size_override("font_size", 44)
 		item_column.add_child(icon_label)
 
 		if str(entry.id) == "missions":
@@ -1288,7 +1297,7 @@ func _create_bottom_navigation(parent: VBoxContainer, compact_layout: bool):
 		button.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 		button.add_theme_color_override("font_color", Color("#e5edf5"))
 		button.add_theme_color_override("font_hover_color", Color("#ffffff"))
-		var nav_font_size = 18 if compact_layout else 19
+		var nav_font_size = 18
 		_apply_font(button, nav_font_size)
 		button.flat = true
 		var target_page = str(entry.page)
