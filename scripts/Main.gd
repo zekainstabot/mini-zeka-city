@@ -2425,7 +2425,7 @@ func _update_mission_reward_badge():
 		return
 	var ready_count = 0
 
-	# Count only the first unclaimed daily mission, matching the mission page.
+	# The badge mirrors the page: only the first unclaimed daily mission is visible.
 	for daily_mission in game.get_daily_missions():
 		if bool(daily_mission.get("claimed", false)):
 			continue
@@ -2433,9 +2433,15 @@ func _update_mission_reward_badge():
 			ready_count += 1
 		break
 
-	# Count every completed, unclaimed mission that is currently eligible for a reward.
-	# Side missions are independent, so several of them can be claimable at once.
+	# Count only the first currently visible mission in each track.
+	# Locked future missions never contribute to the badge, even if progress
+	# data exists for them in an older or migrated save.
+	var seen_main = false
+	var seen_side = false
+	var seen_legacy = false
 	for mission in game.get_missions():
+		if bool(mission.get("claimed", false)):
+			continue
 		var definition = {}
 		for item in game.MISSION_DEFINITIONS:
 			if str(item.id) == str(mission.get("id", "")):
@@ -2443,15 +2449,27 @@ func _update_mission_reward_badge():
 				break
 		if definition.is_empty():
 			continue
-		var is_legacy = bool(definition.get("legacy", false))
-		var is_claimed = bool(mission.get("claimed", false))
-		var is_unlocked = bool(mission.get("unlocked", false))
 		var is_completed = bool(mission.get("completed", false))
-		if is_claimed or not is_completed:
+		var is_legacy = bool(definition.get("legacy", false))
+		if is_legacy:
+			if seen_legacy or not is_completed:
+				continue
+			seen_legacy = true
+			ready_count += 1
 			continue
-		if not is_legacy and not is_unlocked:
+		if not bool(mission.get("unlocked", false)):
 			continue
-		ready_count += 1
+		var mission_type = str(definition.get("type", "main"))
+		if mission_type == "side":
+			if seen_side:
+				continue
+			seen_side = true
+		elif not seen_main:
+			seen_main = true
+		else:
+			continue
+		if is_completed:
+			ready_count += 1
 
 	if mission_navigation_button != null and is_instance_valid(mission_navigation_button):
 		mission_navigation_button.text = PersianText.reshaper(mission_navigation_title)
