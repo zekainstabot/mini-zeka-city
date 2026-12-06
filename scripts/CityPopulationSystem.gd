@@ -459,7 +459,7 @@ static func _assign_building_location(engine, building_id):
 	var id = str(building_id)
 	if id in engine.OUTSIDE_CITY_BUILDINGS:
 		if not state.has("industrial_zone_name") or str(state.get("industrial_zone_name", "")).is_empty():
-			state["industrial_zone_name"] = "شهر صنعتی " + _pick_unused_district_name([])
+			state["industrial_zone_name"] = "شهرک صنعتی " + _pick_unused_district_name([])
 		return {"zone":"industrial","district_id":"","district_name":str(state.get("industrial_zone_name", "شهر صنعتی"))}
 	if typeof(state.get("districts", null)) != TYPE_ARRAY:
 		state["districts"] = []
