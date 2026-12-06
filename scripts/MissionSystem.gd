@@ -108,7 +108,7 @@ static func _get_mission_progress(engine, mission_id):
 		"buy_land_tutorial":
 			return max(0, int(state.get("land_owned", 10)) - 10)
 		"build_house_tutorial":
-			return max(0, engine.get_building_count("small_house") - 2)
+			return engine.get_building_count("small_house")
 		"build_farm_tutorial":
 			return engine.get_building_count("farm")
 		"hire_worker_tutorial":
