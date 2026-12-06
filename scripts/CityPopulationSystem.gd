@@ -210,22 +210,25 @@ static func _is_house_building(engine, building_id):
 	var state = engine.state
 	return int(engine.BUILDINGS.get(str(building_id), {}).get("capacity", 0)) > 0
 
-static func _district_can_accept(engine, district, building_id):
-	var state = engine.state
+static func _district_building_group(engine, building_id):
 	var id = str(building_id)
-	var is_house = engine._is_house_building(id)
-	var house_count = int(district.get("house_count", 0))
-	var other_count = int(district.get("other_count", 0))
-	var emergency_count = int(district.get("emergency_count", 0))
-	var type_counts = district.get("building_type_counts", {})
-	if is_house:
-		return house_count < engine.DISTRICT_HOUSE_LIMIT
-	var type_count = int(type_counts.get(id, 0))
-	if type_count >= engine.DISTRICT_BUILDING_TYPE_LIMIT:
-		return false
-	if id in engine.DISTRICT_EMERGENCY_BUILDINGS:
-		return emergency_count < engine.DISTRICT_EMERGENCY_LIMIT
-	return other_count < engine.DISTRICT_OTHER_LIMIT
+	if engine._is_house_building(id):
+		return "residential"
+	var category = str(engine.BUILDINGS.get(id, {}).get("category", ""))
+	if category in ["خدمات شهری", "تفریح و فرهنگ", "حمل‌ونقل"]:
+		return "service"
+	return "commercial"
+
+static func _district_can_accept(engine, district, building_id):
+	var group = engine._district_building_group(building_id)
+	match group:
+		"residential":
+			return int(district.get("residential_count", district.get("house_count", 0))) < engine.DISTRICT_RESIDENTIAL_LIMIT
+		"service":
+			return int(district.get("service_count", 0)) < engine.DISTRICT_SERVICE_LIMIT
+		"commercial":
+			return int(district.get("commercial_count", district.get("other_count", 0))) < engine.DISTRICT_COMMERCIAL_LIMIT
+	return false
 
 static func _assign_building_location(engine, building_id):
 	var state = engine.state
@@ -242,27 +245,31 @@ static func _assign_building_location(engine, building_id):
 	if chosen_index < 0:
 		var district_number = state.districts.size()
 		var district_id = engine._district_letter(int(district_number / 50)) + str((district_number % 50) + 1)
-		state.districts.append({"id":district_id,"name":"محله "+district_id,"building_count":0,"house_count":0,"other_count":0,"emergency_count":0,"building_type_counts":{}})
+		state.districts.append({"id":district_id,"name":"محله "+district_id,"building_count":0,"residential_count":0,"service_count":0,"commercial_count":0,"house_count":0,"other_count":0,"emergency_count":0,"building_type_counts":{}})
 		chosen_index = state.districts.size() - 1
 	var district = state.districts[chosen_index]
-	if engine._is_house_building(id):
-		district["house_count"] = int(district.get("house_count", 0)) + 1
-	elif id in engine.DISTRICT_EMERGENCY_BUILDINGS:
-		district["emergency_count"] = int(district.get("emergency_count", 0)) + 1
+	var group = engine._district_building_group(id)
+	if group == "residential":
+		district["residential_count"] = int(district.get("residential_count", 0)) + 1
+		district["house_count"] = int(district.get("residential_count", 0))
+	elif group == "service":
+		district["service_count"] = int(district.get("service_count", 0)) + 1
 	else:
-		district["other_count"] = int(district.get("other_count", 0)) + 1
-	if not engine._is_house_building(id):
+		district["commercial_count"] = int(district.get("commercial_count", 0)) + 1
+		district["other_count"] = int(district.get("commercial_count", 0))
+	if group != "residential":
 		var type_counts = district.get("building_type_counts", {})
 		type_counts[id] = int(type_counts.get(id, 0)) + 1
 		district["building_type_counts"] = type_counts
-	district["building_count"] = int(district.get("house_count", 0)) + int(district.get("other_count", 0)) + int(district.get("emergency_count", 0))
+	district["emergency_count"] = 0
+	district["building_count"] = int(district.get("residential_count", 0)) + int(district.get("service_count", 0)) + int(district.get("commercial_count", 0))
 	state.districts[chosen_index] = district
 	return {"zone":"district","district_id":str(district.id),"district_name":str(district.name)}
 
 static func _ensure_building_locations(engine):
 	var state = engine.state
-	# Rebuild neighborhood assignments from actual saved buildings so older
-	# saves also adopt the new 20-house / 20-other-building rules.
+	# Rebuild neighborhood assignments from saved buildings so older saves
+	# adopt the 20 residential / 15 service / 15 commercial rules.
 	state["districts"] = []
 	for collection_name in ["buildings", "constructions", "private_businesses"]:
 		var collection = state.get(collection_name, [])
@@ -319,9 +326,13 @@ static func get_district_capacity_summary(engine, district_id):
 	for district in state.get("districts", []):
 		if str(district.get("id", "")) == str(district_id):
 			return {
-				"house_count": int(district.get("house_count", 0)),
-				"other_count": int(district.get("other_count", 0)),
-				"emergency_count": int(district.get("emergency_count", 0)),
+				"residential_count": int(district.get("residential_count", district.get("house_count", 0))),
+				"service_count": int(district.get("service_count", 0)),
+				"commercial_count": int(district.get("commercial_count", district.get("other_count", 0))),
+				"building_count": int(district.get("building_count", 0)),
+				"house_count": int(district.get("residential_count", district.get("house_count", 0))),
+				"other_count": int(district.get("commercial_count", district.get("other_count", 0))),
+				"emergency_count": 0,
 				"building_type_counts": district.get("building_type_counts", {}).duplicate(true)
 			}
-	return {"house_count":0,"other_count":0,"emergency_count":0,"building_type_counts":{}}
+	return {"residential_count":0,"service_count":0,"commercial_count":0,"building_count":0,"house_count":0,"other_count":0,"emergency_count":0,"building_type_counts":{}}
