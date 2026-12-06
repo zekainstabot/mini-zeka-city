@@ -18,11 +18,9 @@ const SAVE_PATH = "user://mini_zeka_city_save.json"
 const MAX_REPORT_EVENTS = 60
 const STORAGE_RESERVE = 50
 const MAX_CONCURRENT_CONSTRUCTIONS = 2
-const DISTRICT_HOUSE_LIMIT = 20
-const DISTRICT_OTHER_LIMIT = 20
-const DISTRICT_EMERGENCY_LIMIT = 10
-const DISTRICT_BUILDING_TYPE_LIMIT = 2
-const DISTRICT_EMERGENCY_BUILDINGS = ["clinic","hospital","police_station","fire_station"]
+const DISTRICT_RESIDENTIAL_LIMIT = 20
+const DISTRICT_SERVICE_LIMIT = 15
+const DISTRICT_COMMERCIAL_LIMIT = 15
 const OUTSIDE_CITY_BUILDINGS = ["woodcutter","sawmill","carpenter","stone_mine","iron_mine","fishing_dock","factory","fish_processing_plant","power_station","sewage_plant","waste_facility"]
 const FORESTRY_RESERVES = {"wood": 20, "lumber": 10, "furniture": 0}
 
