@@ -187,9 +187,9 @@ func _input(event):
 			if touch_scroll_active and touch_scroll_dragging and touch_scroll_axis == "horizontal":
 				var swipe_delta = event.position.x - touch_scroll_start.x
 							# Open the map when the finger moves right; return home when it moves left.
-				if swipe_delta < -90.0 and current_page != "map":
+				if swipe_delta > 90.0 and current_page != "map":
 					show_page("map")
-				elif swipe_delta > 90.0 and current_page == "map":
+				elif swipe_delta < -90.0 and current_page == "map":
 					show_page("home")
 			touch_scroll_active = false
 			touch_scroll_dragging = false
