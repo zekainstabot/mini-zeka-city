@@ -4097,7 +4097,8 @@ func go_to_mission_target(mission_id):
 		"daily_day":
 			target_page = "home"
 		"buy_land_tutorial":
-			target_page = "transport"
+			# Land expansion belongs to City Development, not Transport/Roads.
+			target_page = "city_development"
 		"build_house_tutorial":
 			target_page = "buildings"
 			selected_building_category = "خانه‌ها"
