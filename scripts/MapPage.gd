@@ -241,52 +241,137 @@ static func _make_district_block(owner, district, index):
 	heading.add_child(title_button)
 
 	var buildings = _collect_district_buildings(owner, district_id)
+	var occupied_cells = _pack_district_buildings(buildings)
+	var used_cells = 0
+	for cell_data in occupied_cells:
+		if not cell_data.is_empty():
+			used_cells += 1
 	var stats = Label.new()
-	stats.text = owner.PersianText.reshaper("%d نقطه ساختمانی" % buildings.size())
+	stats.text = owner.PersianText.reshaper("%d از ۵۰ قطعه اشغال‌شده" % used_cells)
 	stats.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	owner._apply_font(stats, 10)
 	stats.add_theme_color_override("font_color", Color("#d1fae5"))
 	stack.add_child(stats)
 
+	# Every neighborhood is shown as a fixed 5x10 top-down parcel grid.
+	# Multi-cell buildings occupy adjacent parcels; no perspective or overlap.
 	var point_grid = GridContainer.new()
-	point_grid.columns = 3
+	point_grid.columns = 5
 	point_grid.name = "BuildingPointGrid_" + district_id
 	point_grid.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	point_grid.add_theme_constant_override("h_separation", 5)
-	point_grid.add_theme_constant_override("v_separation", 5)
+	point_grid.add_theme_constant_override("h_separation", 2)
+	point_grid.add_theme_constant_override("v_separation", 2)
 	stack.add_child(point_grid)
 
-	for building in buildings:
-		point_grid.add_child(_make_building_dot(owner, building))
-
-	# A clearly actionable vacant-lot tile is always visible in every district.
-	# It opens the construction catalogue instead of looking like a warning marker.
-	var build_plot = Button.new()
-	build_plot.name = "BuildOnVacantPlot_" + district_id
-	build_plot.text = owner.PersianText.reshaper("＋\nساخت ساختمان")
-	build_plot.tooltip_text = "برای انتخاب و ساخت ساختمان لمس کنید"
-	build_plot.custom_minimum_size = Vector2(76, 58)
-	build_plot.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	build_plot.focus_mode = Control.FOCUS_NONE
-	build_plot.add_theme_font_size_override("font_size", 13)
-	build_plot.add_theme_color_override("font_color", Color("#dcfce7"))
-	build_plot.add_theme_color_override("font_hover_color", Color("#ffffff"))
-	var plot_style = StyleBoxFlat.new()
-	plot_style.bg_color = Color("#245b45")
-	plot_style.border_color = Color("#4ade80")
-	plot_style.set_border_width_all(2)
-	plot_style.set_corner_radius_all(8)
-	build_plot.add_theme_stylebox_override("normal", plot_style)
-	var plot_hover = plot_style.duplicate()
-	plot_hover.bg_color = Color("#34795a")
-	build_plot.add_theme_stylebox_override("hover", plot_hover)
-	var plot_pressed = plot_style.duplicate()
-	plot_pressed.bg_color = Color("#1b4636")
-	build_plot.add_theme_stylebox_override("pressed", plot_pressed)
-	build_plot.pressed.connect(Callable(owner, "show_page").bind("buildings"))
-	point_grid.add_child(build_plot)
+	var first_empty_named := false
+	for cell_index in range(50):
+		var cell = occupied_cells[cell_index]
+		var tile = Button.new()
+		tile.custom_minimum_size = Vector2(0, 43)
+		tile.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		tile.focus_mode = Control.FOCUS_NONE
+		tile.add_theme_font_size_override("font_size", 18)
+		var tile_style = StyleBoxFlat.new()
+		tile_style.set_corner_radius_all(4)
+		tile_style.set_border_width_all(1)
+		if cell.is_empty():
+			tile.name = "VacantParcel_%s_%02d" % [district_id, cell_index]
+			tile.text = "＋"
+			tile.tooltip_text = "قطعه خالی؛ برای ساخت انتخاب کن"
+			tile_style.bg_color = Color("#47734f")
+			tile_style.border_color = Color("#83b88a")
+			tile.add_theme_color_override("font_color", Color("#d9f99d"))
+			tile.pressed.connect(Callable(owner, "show_page").bind("buildings"))
+			if not first_empty_named:
+				tile.name = "BuildOnVacantPlot_" + district_id
+				first_empty_named = true
+		else:
+			var building = cell.get("building", {})
+			var is_anchor = bool(cell.get("anchor", false))
+			var building_id = str(building.get("building_id", ""))
+			var tint = _building_color(building_id, str(building.get("category", "")))
+			tile.name = "BuildingDot_" + str(building.get("map_key", "unknown")) if is_anchor else "OccupiedParcel_%s_%02d" % [district_id, cell_index]
+			tile.text = _building_icon(building_id, str(building.get("category", ""))) if is_anchor else ""
+			tile.tooltip_text = str(building.get("name", "ساختمان")) + (" — قطعه اصلی" if is_anchor else " — بخشی از زمین ساختمان")
+			tile.disabled = not is_anchor
+			tile_style.bg_color = tint.darkened(0.62)
+			tile_style.border_color = tint.lightened(0.08)
+			tile.add_theme_color_override("font_color", Color("#ffffff"))
+			if is_anchor:
+				tile.pressed.connect(Callable(owner, "select_map_building").bind(building))
+		tile.add_theme_stylebox_override("normal", tile_style)
+		var hover_style = tile_style.duplicate()
+		hover_style.bg_color = tile_style.bg_color.lightened(0.12)
+		tile.add_theme_stylebox_override("hover", hover_style)
+		tile.add_theme_stylebox_override("disabled", tile_style)
+		point_grid.add_child(tile)
 
 	return panel
+
+
+
+# Stable, deterministic packing for the visual 5x10 neighborhood parcel map.
+# Footprints are rectangular and always stay inside the district grid.
+static func _building_footprint(building):
+	var id = str(building.get("building_id", ""))
+	match id:
+		"small_house", "clinic", "grocery_store", "bakery", "restaurant":
+			return Vector2i(1, 1)
+		"normal_house", "low_apartment", "shopping_mall", "hospital", "police_station", "fire_station", "school":
+			return Vector2i(2, 2) if id in ["shopping_mall", "hospital", "school"] else Vector2i(2, 1)
+		"high_apartment", "residential_tower":
+			return Vector2i(2, 2) if id == "high_apartment" else Vector2i(3, 2)
+		_:
+			return Vector2i(1, 1)
+
+
+static func _pack_district_buildings(buildings):
+	var cells = []
+	for i in range(50):
+		cells.append({})
+	for building in buildings:
+		var footprint = _building_footprint(building)
+		var placed = false
+		for y in range(10 - footprint.y + 1):
+			if placed:
+				break
+			for x in range(5 - footprint.x + 1):
+				var fits = true
+				for dy in range(footprint.y):
+					for dx in range(footprint.x):
+						if not cells[(y + dy) * 5 + x + dx].is_empty():
+							fits = false
+				if not fits:
+					continue
+				for dy in range(footprint.y):
+					for dx in range(footprint.x):
+						cells[(y + dy) * 5 + x + dx] = {"building":building, "anchor":dx == 0 and dy == 0}
+				placed = true
+				break
+		if not placed:
+			# Preserve visibility if legacy saves contain more footprints than fit.
+			for fallback_index in range(50):
+				if cells[fallback_index].is_empty():
+					cells[fallback_index] = {"building":building, "anchor":true}
+					break
+	return cells
+
+
+static func _building_icon(building_id, category):
+	match building_id:
+		"small_house", "normal_house": return "⌂"
+		"low_apartment", "high_apartment", "residential_tower": return "▥"
+		"grocery_store", "bakery", "restaurant", "shopping_mall": return "▣"
+		"clinic", "hospital": return "+"
+		"police_station": return "★"
+		"fire_station": return "♨"
+		"school": return "▦"
+		"park", "small_park", "large_park": return "♣"
+		"warehouse", "storage": return "▤"
+		_:
+			if category == "خدمات شهری": return "✚"
+			if category == "کسب‌وکارها": return "▣"
+			return "⌂"
 
 
 static func _make_small_road(owner):
