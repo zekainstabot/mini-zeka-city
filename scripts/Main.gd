@@ -1232,8 +1232,8 @@ func _create_bottom_navigation(parent: VBoxContainer, compact_layout: bool):
 			var divider = ColorRect.new()
 			divider.name = "BottomNavDivider"
 			divider.color = Color("#8297a8")
-			divider.custom_minimum_size = Vector2(1, 92)
-			divider.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+			divider.custom_minimum_size = Vector2(1, 100)
+			divider.size_flags_vertical = Control.SIZE_EXPAND_FILL
 			divider.mouse_filter = Control.MOUSE_FILTER_IGNORE
 			dock_row.add_child(divider)
 		# Keep the icon visually dominant above a single-line caption.
