@@ -202,6 +202,11 @@ func _run_tests():
 		assert(map_canvas.find_child("CityRoadHorizontal", true, false) is PanelContainer, "Horizontal city road is missing")
 		assert(map_canvas.find_child("RoadCrosswalkHorizontal", true, false) is VBoxContainer, "Horizontal road crosswalk is missing")
 	assert(map_canvas.find_child("RoadCrosswalkVertical", true, false) is HBoxContainer, "Vertical road crosswalk is missing")
+	assert(map_canvas.find_child("RoadTrafficLaneVertical", true, false) is Control, "Vertical animated traffic lane is missing")
+	assert(map_canvas.find_child("RoadTrafficLaneVertical", true, false).is_processing(), "Vertical traffic lane is not animating")
+	if map_districts.size() > 2:
+		assert(map_canvas.find_child("RoadTrafficLaneHorizontal", true, false) is Control, "Horizontal animated traffic lane is missing")
+		assert(map_canvas.find_child("RoadTrafficLaneHorizontal", true, false).is_processing(), "Horizontal traffic lane is not animating")
 	assert(map_canvas.find_child("CityStreetFurniture", true, false) is PanelContainer, "Street furniture and green elements are missing")
 	var map_overview = main.game.get_districts_overview()
 	var map_districts = map_overview.get("districts", [])
