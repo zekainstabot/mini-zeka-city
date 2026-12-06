@@ -104,7 +104,7 @@ static func build(owner, s):
 				var capacity_info = game.get_district_capacity_summary(district_id)
 				owner._add_label("ظرفیت محله: %d/۵۰ ساختمان" % int(capacity_info.get("building_count", 0)), 16)
 				owner._add_label("مسکونی: %d/۲۰  •  خدماتی: %d/۱۵  •  تجاری: %d/۱۵" % [int(capacity_info.get("residential_count", 0)), int(capacity_info.get("service_count", 0)), int(capacity_info.get("commercial_count", 0))], 14)
-				owner._add_label("خدماتی شامل خدمات شهری، حمل‌ونقل و تفریح و فرهنگ است؛ سایر ساختمان‌های داخل محله تجاری حساب می‌شوند.", 13)
+				owner._add_label("خدماتی: خدمات شهری، حمل‌ونقل، تفریح و انبارها | تجاری: فروشگاه‌ها، بازارها، کشاورزی و کسب‌وکارهای محلی.", 13)
 			var district_building_counts = {}
 			for building in s.buildings:
 				if not _building_matches_group(owner, game, building):
