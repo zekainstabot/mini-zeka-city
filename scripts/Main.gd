@@ -1257,6 +1257,36 @@ func _create_bottom_navigation(parent: VBoxContainer, compact_layout: bool):
 		button.pressed.connect(func():
 			show_page(target_page)
 		)
+		if str(entry.id) == "missions":
+			mission_badge_panel = PanelContainer.new()
+			mission_badge_panel.name = "MissionRewardNotificationBadge"
+			mission_badge_panel.mouse_filter = Control.MOUSE_FILTER_IGNORE
+			mission_badge_panel.custom_minimum_size = Vector2(22, 22)
+			mission_badge_panel.set_anchors_preset(Control.PRESET_TOP_RIGHT)
+			mission_badge_panel.offset_left = -12
+			mission_badge_panel.offset_top = 2
+			mission_badge_panel.offset_right = 10
+			mission_badge_panel.offset_bottom = 24
+			mission_badge_panel.z_index = 10
+			var badge_style = StyleBoxFlat.new()
+			badge_style.bg_color = Color("#ef4444")
+			badge_style.set_corner_radius_all(11)
+			badge_style.content_margin_left = 2
+			badge_style.content_margin_right = 2
+			badge_style.content_margin_top = 0
+			badge_style.content_margin_bottom = 0
+			mission_badge_panel.add_theme_stylebox_override("panel", badge_style)
+			var badge_text = Label.new()
+			badge_text.name = "MissionRewardNotificationCount"
+			badge_text.text = "0"
+			badge_text.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+			badge_text.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+			badge_text.add_theme_color_override("font_color", Color("#ffffff"))
+			badge_text.add_theme_font_size_override("font_size", 12)
+			mission_badge_panel.add_child(badge_text)
+			button.add_child(mission_badge_panel)
+			mission_badge_panel.visible = false
+		dock_row.add_child(button)
 		bottom_navigation_buttons[str(entry.id)] = button
 	_update_bottom_navigation()
 
