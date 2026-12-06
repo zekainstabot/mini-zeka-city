@@ -4086,7 +4086,8 @@ func go_to_mission_target(mission_id):
 		"daily_build":
 			target_page = "buildings"
 		"daily_land":
-			target_page = "transport"
+			# Land purchases are managed in City Development.
+			target_page = "city_development"
 		"daily_hire", "daily_population", "daily_satisfaction":
 			target_page = "citizens"
 		"daily_export":
