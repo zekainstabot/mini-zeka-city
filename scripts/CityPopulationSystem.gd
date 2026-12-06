@@ -288,6 +288,17 @@ static func _ensure_building_locations(engine):
 				item[key] = location[key]
 			collection[i] = item
 		state[collection_name] = collection
+	# Preserve industrial land already occupied in older saves.
+	if not state.has("industrial_land_owned"):
+		var legacy_industrial_land = 0
+		for industrial_collection_name in ["buildings", "constructions", "private_businesses"]:
+			for industrial_item in state.get(industrial_collection_name, []):
+				if bool(industrial_item.get("rented_municipal", false)):
+					continue
+				if str(industrial_item.get("zone", "")) == "industrial":
+					var industrial_id = str(industrial_item.get("building_id", industrial_item.get("id", "")))
+					legacy_industrial_land += engine.get_land_size(industrial_id)
+		state["industrial_land_owned"] = mini(50, legacy_industrial_land)
 
 static func get_districts_overview(engine):
 	var state = engine.state
