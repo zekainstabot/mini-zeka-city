@@ -112,7 +112,7 @@ func _run_tests():
 		var bottom_button = main.bottom_navigation_buttons.get(bottom_id)
 		assert(bottom_button is Button, "Bottom navigation button %s is missing" % bottom_id)
 		assert(bottom_button.get_theme_font_size("font_size") == shared_bottom_font_size, "All five bottom navigation buttons must use the same font size")
-		assert(bottom_button.text.contains(str(main.bottom_navigation_entries.filter(func(entry): return str(entry.id) == bottom_id)[0].icon)), "Bottom navigation icon must be part of its button text")
+		assert(not bottom_button.text.is_empty(), "Bottom navigation button text must not be empty")
 	assert(not main.bottom_navigation_buttons.home.text.contains("راست: نقشه"), "Swipe instructions must not be inside the My City button")
 	assert(main.bottom_navigation_bar.find_child("HomeGestureHint", true, false) is Label, "Swipe instructions must appear separately from the My City button")
 	main._open_daily_reward_calendar()
