@@ -243,7 +243,8 @@ static func _make_district_block(owner, district, index):
 	var buildings = _collect_district_buildings(owner, district_id)
 	var district_number = max(0, index)
 \tvar land_owned = int(owner.game.state.get("land_owned", 10))
-\tvar purchased_parcels = clampi(land_owned - district_number * 50, 0, 50)
+\tvar industrial_land_owned = int(owner.game.state.get("industrial_land_owned", 0))
+\tvar purchased_parcels = clampi(land_owned - industrial_land_owned - district_number * 50, 0, 50)
 \tvar packing = _pack_district_buildings(owner, buildings, purchased_parcels)
 \tvar occupied_cells = packing.cells
 	var used_cells = 0
@@ -643,7 +644,6 @@ static func _add_industrial_zone(owner, parent, industrial):
 	style.content_margin_bottom = 8
 	zone.add_theme_stylebox_override("panel", style)
 	parent.add_child(zone)
-
 	var body = VBoxContainer.new()
 	body.add_theme_constant_override("separation", 5)
 	zone.add_child(body)
@@ -653,23 +653,109 @@ static func _add_industrial_zone(owner, parent, industrial):
 	owner._apply_font(heading, 12)
 	heading.add_theme_color_override("font_color", Color("#93c5fd"))
 	body.add_child(heading)
+	var industrial_used = 0
+	for building in industrial:
+		industrial_used += int(owner.game.get_land_size(str(building.get("building_id", ""))))
+	var state = owner.game.state
+	var purchased_parcels = clampi(int(state.get("industrial_land_owned", industrial_used)), 0, 50)
+	var packing = _pack_district_buildings(owner, industrial, purchased_parcels)
+	var used_cells = 0
+	for cell_data in packing.cells:
+		if not cell_data.is_empty():
+			used_cells += 1
+	var stats = Label.new()
+	stats.text = owner.PersianText.reshaper("%d قطعه اشغال · %d خریداری‌شده · %d قفل از ۵۰ قطعه" % [used_cells, purchased_parcels, 50 - purchased_parcels])
+	if int(packing.overflow) > 0:
+		stats.text += owner.PersianText.reshaper("  •  %d سازه خارج از ظرفیت قطعات خریداری‌شده" % int(packing.overflow))
+	stats.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	owner._apply_font(stats, 10)
+	stats.add_theme_color_override("font_color", Color("#d1fae5"))
+	body.add_child(stats)
+	var road_access = PanelContainer.new()
+	road_access.name = "IndustrialAccessRoad"
+	road_access.add_theme_stylebox_override("panel", _road_style("#34434c", "#94a3b8", 5))
+	var road_label = Label.new()
+	road_label.text = owner.PersianText.reshaper("━━ جاده دسترسی منطقه صنعتی ━━  •  متصل به شبکه شهر")
+	road_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	owner._apply_font(road_label, 10)
+	road_label.add_theme_color_override("font_color", Color("#e2e8f0"))
+	road_access.add_child(road_label)
+	body.add_child(road_access)
+	var point_grid = GridContainer.new()
+	point_grid.name = "IndustrialParcelGrid"
+	point_grid.columns = 5
+	point_grid.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	point_grid.add_theme_constant_override("h_separation", 2)
+	point_grid.add_theme_constant_override("v_separation", 2)
+	body.add_child(point_grid)
+	var first_empty_named = false
+	for cell_index in range(50):
+		var cell = packing.cells[cell_index]
+		var tile = Button.new()
+		tile.custom_minimum_size = Vector2(0, 43)
+		tile.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		tile.focus_mode = Control.FOCUS_NONE
+		tile.add_theme_font_size_override("font_size", 18)
+		var tile_style = StyleBoxFlat.new()
+		tile_style.set_corner_radius_all(4)
+		tile_style.set_border_width_all(1)
+		if cell_index >= purchased_parcels:
+			tile.name = "LockedIndustrialParcel_%02d" % cell_index
+			var is_next_purchase = cell_index == purchased_parcels
+			tile.text = "🔓" if is_next_purchase else "🔒"
+			tile.tooltip_text = ("خرید قطعه صنعتی: %d سکه" % int(owner.game.get_land_unit_price())) if is_next_purchase else "ابتدا قطعه قبلی را خریداری کن"
+			tile.disabled = not is_next_purchase
+			tile_style.bg_color = Color("#263746")
+			tile_style.border_color = Color("#64748b")
+			tile.add_theme_color_override("font_color", Color("#cbd5e1"))
+			if is_next_purchase:
+				tile.name = "BuyNextIndustrialParcel"
+				tile.pressed.connect(func(): _purchase_industrial_parcel(owner))
+		elif cell.is_empty():
+			tile.name = "VacantIndustrialParcel_%02d" % cell_index
+			tile.text = "＋"
+			tile.tooltip_text = "قطعه صنعتی خریداری‌شده و خالی"
+			tile_style.bg_color = Color("#47734f")
+			tile_style.border_color = Color("#83b88a")
+			tile.add_theme_color_override("font_color", Color("#d9f99d"))
+			tile.pressed.connect(Callable(owner, "show_page").bind("buildings"))
+			if not first_empty_named:
+				tile.name = "BuildOnVacantIndustrialParcel"
+				first_empty_named = true
+		else:
+			var building = cell.get("building", {})
+			var is_anchor = bool(cell.get("anchor", false))
+			var building_id = str(building.get("building_id", ""))
+			var tint = _building_color(building_id, str(building.get("category", "")))
+			tile.name = "IndustrialBuildingDot_" + str(building.get("map_key", "unknown")) if is_anchor else "OccupiedIndustrialParcel_%02d" % cell_index
+			tile.text = _building_icon(building_id, str(building.get("category", ""))) if is_anchor else ""
+			tile.tooltip_text = str(building.get("name", "ساختمان صنعتی")) + (" — قطعه اصلی" if is_anchor else " — بخشی از زمین ساختمان")
+			tile.disabled = not is_anchor
+			tile_style.bg_color = tint.darkened(0.62)
+			tile_style.border_color = tint.lightened(0.08)
+			tile.add_theme_color_override("font_color", Color("#ffffff"))
+			if is_anchor:
+				tile.pressed.connect(Callable(owner, "select_map_building").bind(building))
+		tile.add_theme_stylebox_override("normal", tile_style)
+		var hover_style = tile_style.duplicate()
+		hover_style.bg_color = tile_style.bg_color.lightened(0.12)
+		tile.add_theme_stylebox_override("hover", hover_style)
+		tile.add_theme_stylebox_override("disabled", tile_style)
+		point_grid.add_child(tile)
 
-	var sub = Label.new()
-	sub.text = owner.PersianText.reshaper("%d نقطه صنعتی" % industrial.size() if not industrial.is_empty() else "هنوز سازه‌ای در این محدوده ساخته نشده است.")
-	sub.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
-	owner._apply_font(sub, 10)
-	sub.add_theme_color_override("font_color", Color("#e2e8f0"))
-	body.add_child(sub)
 
-	if not industrial.is_empty():
-		var points = GridContainer.new()
-		points.name = "IndustrialBuildingPoints"
-		points.columns = 6
-		points.add_theme_constant_override("h_separation", 4)
-		points.add_theme_constant_override("v_separation", 4)
-		body.add_child(points)
-		for building in industrial:
-			points.add_child(_make_building_dot(owner, building))
+static func _purchase_industrial_parcel(owner):
+	var state = owner.game.state
+	var already_owned = int(state.get("industrial_land_owned", 0))
+	if already_owned >= 50:
+		owner._show_message("منطقه صنعتی تمام ۵۰ قطعه خود را دارد.")
+		return
+	var result = owner.game.buy_land(1)
+	if bool(result.get("ok", false)):
+		state["industrial_land_owned"] = already_owned + 1
+		owner.game.save_game()
+	owner.show_page("map")
+	owner._show_message(str(result.get("message", "خرید زمین صنعتی انجام نشد.")))
 
 
 static func _add_empty_city(owner, parent):
