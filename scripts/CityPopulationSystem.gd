@@ -2,6 +2,226 @@ extends RefCounted
 
 # Citizen recruitment, housing, district placement, and neighborhood capacity.
 
+const DISTRICT_NAME_POOL = [
+	"نیاوران",
+	"زعفرانیه",
+	"فرمانیه",
+	"کامرانیه",
+	"الهیه",
+	"قیطریه",
+	"جمشیدیه",
+	"فرحزاد",
+	"دربند",
+	"اوین",
+	"جهانشهر",
+	"عظیمیه",
+	"مهرشهر",
+	"گوهردشت",
+	"مهرویلا",
+	"حصارک",
+	"مصباح",
+	"ائل‌گلی",
+	"رشدیه",
+	"باغمیشه",
+	"ششگلان",
+	"مقصودیه",
+	"امیرخیز",
+	"یاغچیان",
+	"منظریه",
+	"مرزداران",
+	"شیخ‌تپه",
+	"بازارباش",
+	"هفت‌آسیاب",
+	"نوقچری",
+	"نایسر",
+	"گول‌اوستو",
+	"آغ‌داش",
+	"یوردشاهی",
+	"دره‌چایی",
+	"ملاباشی",
+	"گلمغان",
+	"کارشناسان",
+	"سبلان",
+	"رضوان",
+	"نیایش",
+	"عالی‌قاپو",
+	"اوچ‌دکان",
+	"پیرعبدالملک",
+	"انصاریه",
+	"وحیدیه",
+	"پونک",
+	"اعتمادیه",
+	"صفا",
+	"امجدیه",
+	"پنبه‌ریسه",
+	"دیماج",
+	"راه‌ری",
+	"قملاق",
+	"مغلاواک",
+	"بلاغی",
+	"دباغان",
+	"زرگرها",
+	"ساغری‌سازان",
+	"چمارسرا",
+	"استادسرا",
+	"پیرسرا",
+	"چله‌خانه",
+	"رودبارتان",
+	"صیقلان",
+	"زرجوب",
+	"نعلبندان",
+	"دربنو",
+	"میخچه‌گران",
+	"پاسرو",
+	"میرکریم",
+	"چناربن",
+	"راهبند",
+	"ترک‌محله",
+	"نایبند",
+	"خواجه‌عطا",
+	"نخل ناخدا",
+	"درخت سبز",
+	"باغ منیر",
+	"سیدکامل",
+	"بریم",
+	"بوارده شمالی",
+	"بوارده جنوبی",
+	"امیری",
+	"سیکلین",
+	"جمشیدآباد",
+	"امیرآباد",
+	"دهدشتی",
+	"شنبدی",
+	"کوتی",
+	"بهبهانی",
+	"صلح‌آباد",
+	"جفره",
+	"سنگی",
+	"شکری",
+	"باغ زهرا",
+	"جبری",
+	"مرداویج",
+	"لنبان",
+	"جویباره",
+	"دردشت",
+	"شهشهان",
+	"سیچان",
+	"بیدآباد",
+	"فهادان",
+	"چهارمنار",
+	"شش‌بادگیری",
+	"یعقوبی",
+	"خرمشاه",
+	"سردوراه",
+	"خلف‌خانعلی",
+	"شاه ابوالقاسم",
+	"سلطان امیراحمد",
+	"کوشک صفی",
+	"محتشم",
+	"طاهر و منصور",
+	"گذر نو",
+	"چهل اختران",
+	"دروازه ری",
+	"چهارمردان",
+	"سیدان",
+	"سلطان محمد شریف",
+	"باغ پنبه",
+	"بازار نو",
+	"نوغان",
+	"سناباد",
+	"عیدگاه",
+	"بالا خیابان",
+	"پایین خیابان",
+	"ارگ",
+	"سمزقند",
+	"تلگرد",
+	"سجاد",
+	"هاشمیه",
+	"ملک‌آباد",
+	"جنت",
+	"چهنو",
+	"طرق",
+	"عطار",
+	"سیدی",
+	"خواجه‌ربیع",
+	"طلاب",
+	"پنجتن",
+	"امانیه",
+	"کمپلو",
+	"کوی علوی",
+	"کیانپارس",
+	"کیان‌آباد",
+	"آریاشهر",
+	"زیتون کارمندی",
+	"شاه عادل",
+	"خواجه خضر",
+	"گلبازخان",
+	"قبه سبز",
+	"علویان",
+	"دولتخانه",
+	"ته باغ لله",
+	"چهارسوق کهنه",
+	"آغه‌زمان",
+	"قطارچیان",
+	"قلعه چهارلان",
+	"گریاشان",
+	"کانی‌کوزله",
+	"پیرمحمد",
+	"شالمان",
+	"جورآباد",
+	"تازآباد",
+	"آبشوران",
+	"برزه‌دماغ",
+	"ناوقلا",
+	"نشمیلان",
+	"بردبران",
+	"قوخ",
+	"سراو",
+	"الماسیه",
+	"چال‌تپه",
+	"کرناسیون",
+	"سیاه‌پوشان",
+	"صحرابدر",
+	"عبداله‌بانو",
+	"گرگر",
+	"مقام صاحب‌الزمان",
+	"باغ‌شیخ",
+	"آذربایجان",
+	"خراسان",
+	"مازندران",
+	"گیلان",
+	"کردستان",
+	"لرستان",
+	"خوزستان",
+	"سیستان",
+	"بلوچستان",
+	"هرمزگان",
+	"فارس",
+	"پارس",
+	"البرز",
+	"زاگرس",
+	"تالش",
+	"مکران",
+	"قشقایی",
+	"بختیاری",
+	"دشتستان",
+	"لارستان",
+	"گرگان",
+	"استرآباد",
+	"هگمتانه",
+	"اکباتان",
+	"اسپادانا"
+]
+
+static func _pick_unused_district_name(used_names):
+	var available = []
+	for candidate in DISTRICT_NAME_POOL:
+		if not used_names.has(candidate):
+			available.append(candidate)
+	if available.is_empty():
+		return DISTRICT_NAME_POOL[randi() % DISTRICT_NAME_POOL.size()]
+	return available[randi() % available.size()]
+
 static func _sync_population(engine):
 	var state = engine.state
 	var capacity = 0
@@ -238,7 +458,9 @@ static func _assign_building_location(engine, building_id):
 	var state = engine.state
 	var id = str(building_id)
 	if id in engine.OUTSIDE_CITY_BUILDINGS:
-		return {"zone":"industrial","district_id":"","district_name":"منطقه صنعتی خارج شهر"}
+		if not state.has("industrial_zone_name") or str(state.get("industrial_zone_name", "")).is_empty():
+			state["industrial_zone_name"] = "شهر صنعتی " + _pick_unused_district_name([])
+		return {"zone":"industrial","district_id":"","district_name":str(state.get("industrial_zone_name", "شهر صنعتی"))}
 	if typeof(state.get("districts", null)) != TYPE_ARRAY:
 		state["districts"] = []
 	var chosen_index = -1
@@ -249,7 +471,11 @@ static func _assign_building_location(engine, building_id):
 	if chosen_index < 0:
 		var district_number = state.districts.size()
 		var district_id = engine._district_letter(int(district_number / 50)) + str((district_number % 50) + 1)
-		state.districts.append({"id":district_id,"name":"محله "+district_id,"building_count":0,"residential_count":0,"service_count":0,"commercial_count":0,"house_count":0,"other_count":0,"emergency_count":0,"building_type_counts":{}})
+		var used_names = []
+		for existing_district in state.districts:
+			used_names.append(str(existing_district.get("name", "")))
+		var district_name = _pick_unused_district_name(used_names)
+		state.districts.append({"id":district_id,"name":district_name,"building_count":0,"residential_count":0,"service_count":0,"commercial_count":0,"house_count":0,"other_count":0,"emergency_count":0,"building_type_counts":{}})
 		chosen_index = state.districts.size() - 1
 	var district = state.districts[chosen_index]
 	var group = engine._district_building_group(id)
@@ -272,8 +498,15 @@ static func _assign_building_location(engine, building_id):
 
 static func _ensure_building_locations(engine):
 	var state = engine.state
-	# Rebuild neighborhood assignments from saved buildings so older saves
-	# adopt the 20 residential / 15 service / 15 commercial rules.
+	# Preserve generated names while rebuilding assignments; only legacy default labels are replaced.
+	var preserved_names = {}
+	var used_names = []
+	for old_district in state.get("districts", []):
+		var old_id = str(old_district.get("id", ""))
+		var old_name = str(old_district.get("name", ""))
+		if not old_id.is_empty() and not old_name.begins_with("محله "):
+			preserved_names[old_id] = old_name
+			used_names.append(old_name)
 	state["districts"] = []
 	for collection_name in ["buildings", "constructions", "private_businesses"]:
 		var collection = state.get(collection_name, [])
@@ -284,6 +517,14 @@ static func _ensure_building_locations(engine):
 			# Private business records use a numeric business id in `id`; their building type lives in `building_id`.
 			var building_id = str(item.get("building_id", item.get("id", "")))
 			var location = engine._assign_building_location(building_id)
+			if str(location.get("zone", "")) == "district":
+				var existing_name = str(preserved_names.get(str(location.get("district_id", "")), ""))
+				if not existing_name.is_empty():
+					for rebuilt_district in state.districts:
+						if str(rebuilt_district.get("id", "")) == str(location.get("district_id", "")):
+							location["district_name"] = existing_name
+							rebuilt_district["name"] = existing_name
+							break
 			for key in location.keys():
 				item[key] = location[key]
 			collection[i] = item
