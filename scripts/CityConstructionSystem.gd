@@ -70,7 +70,23 @@ static func build(engine, id):
 		return {"ok":false,"message":"برای راه‌اندازی بازار یا کارخانه فرآوری ماهی، ابتدا اسکله صیادی بساز."}
 	# A new neighborhood may only be opened when the road network has
 	# reached the matching development level. The first neighborhood is free.
-	if not id in engine.OUTSIDE_CITY_BUILDINGS:
+	var required_land = engine.get_land_size(id)
+	if id in engine.OUTSIDE_CITY_BUILDINGS:
+		if int(state.get("road_level", 0)) < 1:
+			return {"ok":false,"message":"🔒 برای ساخت در منطقه صنعتی ابتدا باید جاده دسترسی آن به شبکه جاده‌ای شهر وصل باشد."}
+		var industrial_land_used = 0
+		for industrial_collection_name in ["buildings", "constructions", "private_businesses"]:
+			for industrial_item in state.get(industrial_collection_name, []):
+				if bool(industrial_item.get("rented_municipal", false)):
+					continue
+				if str(industrial_item.get("zone", "")) == "industrial":
+					var industrial_id = str(industrial_item.get("building_id", industrial_item.get("id", "")))
+					industrial_land_used += engine.get_land_size(industrial_id)
+		if industrial_land_used + required_land > 50:
+			return {"ok":false,"message":"ظرفیت زمین منطقه صنعتی تکمیل است؛ این منطقه حداکثر ۵۰ قطعه دارد."}
+		if int(state.get("industrial_land_owned", 0)) < industrial_land_used + required_land:
+			return {"ok":false,"message":"برای ساخت در منطقه صنعتی باید ابتدا قطعه زمین صنعتی بخری. زمین خریداری‌شده: %d از ۵۰ قطعه." % int(state.get("industrial_land_owned", 0))}
+	else:
 		var districts = state.get("districts", [])
 		var needs_new_district = districts.is_empty()
 		if not districts.is_empty():
@@ -85,7 +101,6 @@ static func build(engine, id):
 			if current_road_level < required_road_level:
 				var next_district_number = districts.size() + 1
 				return {"ok":false,"message":"🔒 برای ایجاد محله %d، ابتدا شبکه جاده‌ای را به سطح %d از ۳ ارتقا بده. سطح فعلی جاده: %d از ۳. از بخش «توسعه شهر» جاده‌ها را ارتقا بده." % [next_district_number, required_road_level, current_road_level]}
-	var required_land = engine.get_land_size(id)
 	if engine.get_land_free() < required_land:
 		return {"ok":false,"message":"زمین کافی نداری؛ این ساختمان %d قطعه زمین می‌خواهد و فقط %d قطعه آزاد داری. ابتدا زمین بخر." % [required_land,engine.get_land_free()]}
 	if not engine._spend_money(int(data.cost)):
