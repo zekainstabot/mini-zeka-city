@@ -962,6 +962,10 @@ func _is_house_building(building_id):
 	return CityPopulationSystem._is_house_building(self, building_id)
 
 
+func _district_building_group(building_id):
+	return CityPopulationSystem._district_building_group(self, building_id)
+
+
 func _district_can_accept(district, building_id):
 	return CityPopulationSystem._district_can_accept(self, district, building_id)
 
