@@ -103,7 +103,9 @@ static func build(owner, s):
 			owner._apply_font(daily_waiting, 15)
 			daily_waiting.add_theme_color_override("font_color", Color("#cbd5e1"))
 			daily_body.add_child(daily_waiting)
-	owner._add_label("━━━━━━━━━━━━━━━━━━━━", 14)
+	var mission_section_divider = HSeparator.new()
+	mission_section_divider.add_theme_constant_override("separation", 8)
+	owner.content.add_child(mission_section_divider)
 	var mission_list = game.get_missions()
 	var main_total = 0
 	var main_claimed = 0
@@ -144,6 +146,10 @@ static func build(owner, s):
 	summary_panel.add_theme_stylebox_override("panel", summary_style)
 	summary_panel.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	owner.content.add_child(summary_panel)
+	var summary_body = VBoxContainer.new()
+	summary_body.add_theme_constant_override("separation", 8)
+	summary_body.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	summary_panel.add_child(summary_body)
 	var total_claimed = main_claimed + side_claimed
 	var total_missions = main_total + side_total
 	var summary_label = Label.new()
@@ -153,7 +159,7 @@ static func build(owner, s):
 	summary_label.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	owner._apply_font(summary_label, 19)
 	summary_label.add_theme_color_override("font_color", Color("#ffffff"))
-	summary_panel.add_child(summary_label)
+	summary_body.add_child(summary_label)
 	var summary_detail = Label.new()
 	summary_detail.text = owner.PersianText.reshaper("از مجموع %d مأموریت بازی، شامل مراحل آینده" % total_missions)
 	summary_detail.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
@@ -161,7 +167,7 @@ static func build(owner, s):
 	summary_detail.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	owner._apply_font(summary_detail, 14)
 	summary_detail.add_theme_color_override("font_color", Color("#bfdbfe"))
-	summary_panel.add_child(summary_detail)
+	summary_body.add_child(summary_detail)
 	var overall_progress = ProgressBar.new()
 	overall_progress.min_value = 0
 	overall_progress.max_value = max(1, total_missions)
@@ -177,7 +183,7 @@ static func build(owner, s):
 	overall_bg.bg_color = Color("#405b78")
 	overall_bg.set_corner_radius_all(8)
 	overall_progress.add_theme_stylebox_override("background", overall_bg)
-	summary_panel.add_child(overall_progress)
+	summary_body.add_child(overall_progress)
 	var visible_missions = 0
 	var visible_side_missions = 0
 	var last_mission_type = ""
