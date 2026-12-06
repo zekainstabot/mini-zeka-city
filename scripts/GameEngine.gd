@@ -13,6 +13,7 @@ const CityPopulationSystem = preload("res://scripts/CityPopulationSystem.gd")
 const CityConstructionSystem = preload("res://scripts/CityConstructionSystem.gd")
 const CityEconomySystem = preload("res://scripts/CityEconomySystem.gd")
 const CityProgressSystem = preload("res://scripts/CityProgressSystem.gd")
+const CityRoadNetwork = preload("res://scripts/CityRoadNetwork.gd")
 
 const SAVE_PATH = "user://mini_zeka_city_save.json"
 const MAX_REPORT_EVENTS = 60
@@ -1440,3 +1441,17 @@ func buy_resource(id, amount, persist=true):
 func sell_resource(id, amount, persist=true):
 	return TradeSystem.sell_resource(self, id, amount, persist)
 
+
+
+# Road-network primitives used by district construction and activity checks.
+func get_connected_district_roads(road_cells: Array, main_road_cells: Array) -> Dictionary:
+	return CityRoadNetwork.get_connected_road_keys(road_cells, main_road_cells)
+
+func is_district_building_road_connected(building_cells: Array, connected_road_keys: Dictionary) -> bool:
+	return CityRoadNetwork.is_building_connected(building_cells, connected_road_keys)
+
+func get_district_occupied_plot_count(building_footprints: Array, road_cells: Array) -> int:
+	return CityRoadNetwork.get_used_plot_count(building_footprints, road_cells)
+
+func can_place_district_road(cell: Dictionary, building_footprints: Array, road_cells: Array) -> bool:
+	return CityRoadNetwork.can_place_road(cell, building_footprints, road_cells)
