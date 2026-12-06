@@ -215,7 +215,11 @@ static func _district_building_group(engine, building_id):
 	if engine._is_house_building(id):
 		return "residential"
 	var category = str(engine.BUILDINGS.get(id, {}).get("category", ""))
-	if category in ["خدمات شهری", "تفریح و فرهنگ", "حمل‌ونقل"]:
+	# Public services, transport, recreation, and storage/logistics support
+	# are neighborhood services. Shops, markets, farms, and other local
+	# businesses are commercial. Industrial-zone buildings are excluded
+	# before this function is called.
+	if category in ["خدمات شهری", "تفریح و فرهنگ", "حمل‌ونقل", "انبارها"]:
 		return "service"
 	return "commercial"
 
