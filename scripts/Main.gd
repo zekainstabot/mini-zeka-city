@@ -1236,23 +1236,48 @@ func _create_bottom_navigation(parent: VBoxContainer, compact_layout: bool):
 			divider.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 			divider.mouse_filter = Control.MOUSE_FILTER_IGNORE
 			dock_row.add_child(divider)
-		# One native button owns both the icon and caption so their alignment,
-		# typography, hit area, and pressed state always behave as a single control.
+		# Keep the icon visually dominant above a single-line caption.
+		# The whole stack is inside one Button, so the complete tile remains tappable.
 		var button = Button.new()
 		button.name = "BottomNav_" + str(entry.id)
-		button.text = str(entry.label) + "  " + str(entry.icon)
-		button.text_direction = Control.TEXT_DIRECTION_RTL if LanguageManager.is_rtl(ui_language) else Control.TEXT_DIRECTION_LTR
+		button.text = ""
 		button.custom_minimum_size = Vector2(0, 96)
 		button.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		button.size_flags_stretch_ratio = 1.0
 		button.alignment = HORIZONTAL_ALIGNMENT_CENTER
-		button.vertical_icon_alignment = VERTICAL_ALIGNMENT_CENTER
-		button.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-		button.add_theme_color_override("font_color", Color("#e5edf5"))
-		button.add_theme_color_override("font_hover_color", Color("#ffffff"))
-		_apply_font(button, 18)
-		button.add_theme_font_size_override("font_size", 17)
 		button.flat = true
+		var nav_stack = VBoxContainer.new()
+		nav_stack.name = "BottomNavContent"
+		nav_stack.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+		nav_stack.add_theme_constant_override("separation", 2)
+		nav_stack.alignment = BoxContainer.ALIGNMENT_CENTER
+		nav_stack.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		nav_stack.add_theme_constant_override("margin_left", 1)
+		nav_stack.add_theme_constant_override("margin_right", 1)
+		button.add_child(nav_stack)
+		var icon_label = Label.new()
+		icon_label.name = "BottomNavIcon"
+		icon_label.text = str(entry.icon)
+		icon_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+		icon_label.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+		icon_label.custom_minimum_size = Vector2(0, 38)
+		icon_label.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		icon_label.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		icon_label.add_theme_font_size_override("font_size", 34)
+		nav_stack.add_child(icon_label)
+		var caption_label = Label.new()
+		caption_label.name = "BottomNavCaption"
+		caption_label.text = str(entry.label)
+		caption_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+		caption_label.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+		caption_label.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		caption_label.clip_text = true
+		caption_label.autowrap_mode = TextServer.AUTOWRAP_OFF
+		caption_label.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
+		caption_label.add_theme_color_override("font_color", Color("#e5edf5"))
+		caption_label.add_theme_font_size_override("font_size", 11)
+		_apply_font(caption_label, 11)
+		nav_stack.add_child(caption_label)
 		var target_page = str(entry.page)
 		button.pressed.connect(func():
 			show_page(target_page)
