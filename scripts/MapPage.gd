@@ -19,8 +19,12 @@ class RoadTrafficLane extends Control:
 			var along = fposmod(float(i) * 18.0 - phase * 18.0, extent)
 			if vertical:
 				draw_rect(Rect2(center - 1.0, along, 2.0, 7.0), Color("#e6c96f"))
+				draw_rect(Rect2(center - 6.0, along + 1.0, 1.0, 5.0), Color("#e2e8f0"))
+				draw_rect(Rect2(center + 5.0, along + 1.0, 1.0, 5.0), Color("#e2e8f0"))
 			else:
 				draw_rect(Rect2(along, center - 1.0, 7.0, 2.0), Color("#e6c96f"))
+				draw_rect(Rect2(along + 1.0, center - 6.0, 5.0, 1.0), Color("#e2e8f0"))
+				draw_rect(Rect2(along + 1.0, center + 5.0, 5.0, 1.0), Color("#e2e8f0"))
 		for i in range(2):
 			_draw_vehicle(fposmod(phase * extent + i * extent * 0.5, extent), i == 1)
 	func _draw_vehicle(along, truck):
