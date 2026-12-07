@@ -220,7 +220,7 @@ func new_game():
 		"mines": [],
 		"buildings": [],
 		"resources": {"stone":0,"iron_ore":0,"wood":0,"lumber":0,"furniture":0,"food":0,"fish":0,"processed_fish":0},
-		"market_stock": {"stone":0,"iron_ore":0,"wood":0,"lumber":0,"furniture":0,"food":0,"fish":0,"processed_fish":0},
+		"market_stock": {"stone":10,"iron_ore":10,"wood":10,"lumber":10,"furniture":10,"food":10,"fish":10,"processed_fish":10},
 		"trade_remaining": {"mehrabad":25,"navid":18,"golestan":30},
 		"trade_demand_remaining": {"mehrabad":{"stone":20,"iron_ore":10,"wood":25,"lumber":15,"furniture":8},"navid":{"stone":8,"iron_ore":25,"wood":10,"lumber":20,"furniture":18},"golestan":{"stone":15,"iron_ore":8,"wood":18,"lumber":12,"furniture":25}},
 		"last_trade_report": "هنوز معامله بین‌شهری انجام نشده است.",
@@ -901,7 +901,7 @@ func _normalize_state():
 		if not state.resources.has(id):
 			state.resources[id] = 0
 		if not state.market_stock.has(id):
-			state.market_stock[id] = 0
+			state.market_stock[id] = 10
 
 func _sync_population():
 	return CityPopulationSystem._sync_population(self)
