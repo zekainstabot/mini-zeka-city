@@ -1,9 +1,9 @@
 extends RefCounted
 
-# Builds storage controls, production totals, and automatic stock rules.
+# Builds storage controls and production totals.
 static func build(owner, s):
 	var game = owner.game
-	owner._add_label("مدیریت و تنظیم خودکار انبار", 22)
+	owner._add_label("مدیریت انبار", 22)
 	var production_toggle = owner._add_button(("▼ " if owner.storage_production_expanded else "▶ ") + "تولید روزانه شهر", owner, "toggle_storage_production")
 	owner._style_button(production_toggle, false)
 	if owner.storage_production_expanded:
@@ -15,8 +15,8 @@ static func build(owner, s):
 			for resource_id in production_totals.keys():
 				owner._add_label("%s : %d در روز" % [str(game.get_resource_definitions()[resource_id].name), int(production_totals[resource_id])], 18)
 	owner._add_label("ظرفیت: %d | مصرف‌شده: %d | فضای خالی: %d" % [game.get_storage_capacity(),game.get_storage_used(),game.get_free_storage()])
-	owner._add_label("برای هر کالا موجودی هدف تعیین کن؛ انبار هر ۶۰ ثانیه به‌صورت خودکار بررسی می‌شود.",15)
-	owner._add_label("کمتر از هدف: تأمین از منبع انتخابی. بیشتر از هدف: فروش مازاد به بازار، با رعایت ظرفیت بازار و خزانه.",15)
+	owner._add_label("خرید و فروش منابع فقط با اقدام مستقیم تو انجام می‌شود؛ موجودی انبار خودکار معامله نمی‌شود.",15)
+	owner._add_label("موجودی هدف صرفاً برای مدیریت و پایش انبار است و باعث خرید یا فروش خودکار نمی‌شود.",15)
 	var resources_expanded = bool(owner.storage_section_expanded.get("all", false))
 	var resources_button = owner._add_button(("▼ " if resources_expanded else "▶ ") + "تنظیم موجودی همه کالاها", owner, "toggle_storage_section", ["all"])
 	owner._style_button(resources_button, false)
@@ -83,8 +83,6 @@ static func build(owner, s):
 				if changed:
 					owner.set_storage_target_slider(str(id), int(round(target_slider.value)))
 			)
-			owner._add_label("روش جبران کمبود: " + ("خرید خودکار از بازار تا رسیدن به هدف" if str(rule.get("low_action", "factory")) == "market" else "خرید خودکار خاموش؛ فقط تولید عادی شهر"), 14)
-			owner._add_button("↔ تغییر منبع تأمین " + resource_name, owner, "choose_storage_low_action", [id])
-			owner._add_label("مازاد بر مقدار هدف: فروش خودکار به بازار", 13)
+			owner._add_label("خرید و فروش این کالا فقط از طریق بازار و به‌صورت دستی انجام می‌شود.", 14)
 		owner.active_section_container = null
 	owner._add_label("ذخیره درختان جنگل: %d / ۱۰۰" % game.get_forest_tree_count())
