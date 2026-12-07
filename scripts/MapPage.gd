@@ -43,6 +43,53 @@ class RoadTrafficLane extends Control:
 			draw_rect(body, body_color)
 			draw_rect(Rect2(body.position.x + 2.0, body.position.y + 1.5, 3.0, 5.0), Color("#334155"))
 
+class DistrictTransitLane extends Control:
+	var vehicle_types: Array = []
+	var route_station_count := 0
+	var phase := 0.0
+
+	func _ready():
+		mouse_filter = Control.MOUSE_FILTER_IGNORE
+		set_process(true)
+
+	func _process(delta):
+		if vehicle_types.is_empty():
+			return
+		phase = fposmod(phase + delta * 0.16, 2.0)
+		queue_redraw()
+
+	func _draw():
+		if vehicle_types.is_empty() or size.x < 30.0:
+			return
+		draw_rect(Rect2(0, 3, size.x, 20), Color("#45545c"))
+		for dash_index in range(max(2, int(size.x / 34.0))):
+			var dash_x = fposmod(float(dash_index) * 34.0 - phase * 34.0, size.x)
+			draw_rect(Rect2(dash_x, 13, 14, 1.5), Color("#e6c96f"))
+		var shuttle_mode = route_station_count >= 2
+		for vehicle_index in range(vehicle_types.size()):
+			var progress = fposmod(phase + float(vehicle_index) / float(max(1, vehicle_types.size())), 1.0)
+			if shuttle_mode:
+				progress = 1.0 - absf(progress * 2.0 - 1.0)
+			var x = lerpf(15.0, max(15.0, size.x - 15.0), progress)
+			_draw_vehicle(Vector2(x, 13), str(vehicle_types[vehicle_index]))
+
+	func _draw_vehicle(center: Vector2, vehicle_type: String):
+		var is_bus = vehicle_type == "bus"
+		var body_color = Color("#38bdf8") if is_bus else Color("#facc15")
+		var body_size = Vector2(22, 12) if is_bus else Vector2(17, 9)
+		var body = Rect2(center - body_size * 0.5, body_size)
+		draw_rect(body, body_color)
+		if is_bus:
+			draw_rect(Rect2(body.position + Vector2(3, 2), Vector2(5, 4)), Color("#dbeafe"))
+			draw_rect(Rect2(body.position + Vector2(10, 2), Vector2(5, 4)), Color("#dbeafe"))
+			draw_rect(Rect2(body.position + Vector2(17, 2), Vector2(2, 4)), Color("#dbeafe"))
+		else:
+			draw_rect(Rect2(body.position + Vector2(5, -3), Vector2(7, 3)), Color("#fef3c7"))
+			draw_rect(Rect2(body.position + Vector2(4, 2), Vector2(4, 3)), Color("#334155"))
+			draw_rect(Rect2(body.position + Vector2(10, 2), Vector2(4, 3)), Color("#334155"))
+		draw_circle(center + Vector2(-body_size.x * 0.28, body_size.y * 0.5), 2.0, Color("#111827"))
+		draw_circle(center + Vector2(body_size.x * 0.28, body_size.y * 0.5), 2.0, Color("#111827"))
+
 class PixelPedestrianStrip extends Control:
 	var person_count := 0
 	func _ready():
@@ -374,6 +421,30 @@ static func _make_district_block(owner, district, index):
 		tile.add_theme_stylebox_override("hover", hover_style)
 		tile.add_theme_stylebox_override("disabled", tile_style)
 		point_grid.add_child(tile)
+
+	# One visible moving vehicle is spawned for each completed transit station.
+	var local_transit_types: Array = []
+	for transit_building in buildings:
+		var transit_id = str(transit_building.get("building_id", transit_building.get("id", "")))
+		if transit_id == "bus_station":
+			local_transit_types.append("bus")
+		elif transit_id == "taxi_station":
+			local_transit_types.append("taxi")
+	if not local_transit_types.is_empty():
+		var total_transit_stations = owner.game.get_building_count("bus_station") + owner.game.get_building_count("taxi_station")
+		var transit_lane = DistrictTransitLane.new()
+		transit_lane.name = "DistrictTransitLane_" + district_id
+		transit_lane.vehicle_types = local_transit_types
+		transit_lane.route_station_count = total_transit_stations
+		transit_lane.custom_minimum_size = Vector2(0, 26)
+		transit_lane.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		stack.add_child(transit_lane)
+		var transit_caption = Label.new()
+		transit_caption.text = owner.PersianText.reshaper("رفت‌وآمد بین ایستگاه‌ها" if total_transit_stations >= 2 else "گشت آزاد در شهر")
+		transit_caption.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+		owner._apply_font(transit_caption, 9)
+		transit_caption.add_theme_color_override("font_color", Color("#dbeafe"))
+		stack.add_child(transit_caption)
 
 	# One fixed pixel pedestrian for every two completed homes in this district.
 	var pedestrians = int(district_house_count / 2)
