@@ -130,7 +130,9 @@ static func ensure_trade_proposals(engine):
 		for resource_id in resource_ids:
 			var demand = int(city.demand.get(resource_id, 0))
 			var stock = int(state.city_export_stock.get(city_id, city.supply).get(resource_id, 0))
-			if demand > 0 and int(state.resources.get(resource_id, 0)) > 0:
+			# Export offers represent provincial demand, not only resources already
+			# in the warehouse; the player may accept later after producing or buying stock.
+			if demand > 0:
 				candidates.append({"kind":"export","city_id":city_id,"resource_id":resource_id})
 			if stock > 0:
 				candidates.append({"kind":"import","city_id":city_id,"resource_id":resource_id})
@@ -149,7 +151,7 @@ static func ensure_trade_proposals(engine):
 			var amount = 0
 			var unit_price = 0
 			if kind == "export":
-				amount = min(5, min(int(state.resources.get(resource_id, 0)), int(city.demand.get(resource_id, 0))))
+				amount = min(5, int(city.demand.get(resource_id, 0)))
 				unit_price = engine.get_trade_export_price(item.city_id, resource_id)
 			else:
 				amount = min(5, int(state.city_export_stock.get(item.city_id, city.supply).get(resource_id, 0)))
