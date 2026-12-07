@@ -58,10 +58,34 @@ static func build(owner, s):
 		name_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 		details.add_child(name_label)
 		var amount_label = Label.new()
-		amount_label.text = "موجودی: %d" % amount
+		amount_label.text = "موجودی: %d واحد" % amount
 		amount_label.add_theme_font_size_override("font_size", 18)
 		amount_label.add_theme_color_override("font_color", Color("#0f766e"))
 		details.add_child(amount_label)
+		var producer_counts = {}
+		for building in s.get("buildings", []):
+			var building_id = str(building.get("id", ""))
+			var building_definition = game.get_building_definitions().get(building_id, {})
+			if str(building_definition.get("output", "")) != str(resource_id):
+				continue
+			var producer_name = str(building_definition.get("name", "واحد تولیدی"))
+			producer_counts[producer_name] = int(producer_counts.get(producer_name, 0)) + 1
+		var producer_label = Label.new()
+		if producer_counts.is_empty():
+			producer_label.text = "تولیدکننده: ندارد"
+		else:
+			var producer_parts = []
+			for producer_name in producer_counts.keys():
+				producer_parts.append("%s × %d" % [str(producer_name), int(producer_counts[producer_name])])
+			producer_label.text = "تولیدکننده: " + "، ".join(producer_parts)
+		producer_label.add_theme_font_size_override("font_size", 12)
+		producer_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+		details.add_child(producer_label)
+		var daily_production_label = Label.new()
+		daily_production_label.text = "تولید روزانه: %d واحد" % int(owner._get_daily_production_totals().get(resource_id, 0))
+		daily_production_label.add_theme_font_size_override("font_size", 13)
+		daily_production_label.add_theme_color_override("font_color", Color("#475569"))
+		details.add_child(daily_production_label)
 		card_content.add_child(details)
 		card.add_child(card_content)
 		inventory_grid.add_child(card)
