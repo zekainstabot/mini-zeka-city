@@ -10,9 +10,19 @@ const CityRoadNetworkScript = preload("res://scripts/CityRoadNetwork.gd")
 func _init():
 	var game = EngineScript.new()
 	game.new_game()
-	assert(int(game.state.version) == 19)
+	assert(int(game.state.version) == 20)
 	assert(game.state.resources.has("food"))
 	assert(game.get_resource_definitions().has("food"))
+	# Transport roads are saved on purchased district plots and consume one land cell.
+	var road_build_game = EngineScript.new()
+	road_build_game.new_game()
+	road_build_game.state.districts = [{"id":"A1","name":"آزمایش","residential_count":0,"service_count":0,"commercial_count":0}]
+	var road_build_result = road_build_game.build_district_road("A1", 3)
+	assert(bool(road_build_result.get("ok", false)))
+	assert(road_build_game.state.district_road_cells["A1"].has(3))
+	assert(road_build_game.get_land_free() == 9)
+	assert(not bool(road_build_game.build_district_road("A1", 3).get("ok", false)))
+	assert(not bool(road_build_game.build_district_road("A1", 10).get("ok", false)))
 	assert(PersianTextScript.reshaper("بازی Godot").find("Godot") >= 0)
 	assert(PersianTextScript.reshaper("دانلود YouTube").find("YouTube") >= 0)
 
