@@ -518,6 +518,14 @@ func _init():
 	var civic_gate_game = EngineScript.new()
 	civic_gate_game.new_game()
 	assert(not civic_gate_game.has_municipal_hall())
+	# The civic-gate scenario needs enough residents to meet the hall's
+	# population requirement and staff both the hall and the private shop.
+	civic_gate_game.state.buildings.append({"id":"normal_house","workers":0,"balance":0})
+	civic_gate_game.state.buildings.append({"id":"normal_house","workers":0,"balance":0})
+	civic_gate_game.state.population = 6
+	civic_gate_game._sync_population()
+	civic_gate_game.CitizenSociety.new().ensure_state(civic_gate_game)
+	civic_gate_game.assign_jobs()
 	var gated_business = {"id":1,"owner_citizen_id":1,"building_id":"grocery_store","balance":200,"jobs":2,"wage":20,"revenue_per_worker":100,"tax_paid_total":0,"tax_credit":0}
 	civic_gate_game.state.private_businesses.append(gated_business)
 	var gated_report = []
