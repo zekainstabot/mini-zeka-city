@@ -57,7 +57,6 @@ var selected_demolish_quantity = 1
 var demolish_panel_expanded = false
 var home_buildings_expanded = false
 var home_city_details_expanded = false
-var home_economy_expanded = false
 var clock_cycle_seconds = 0.0
 var ambient_background = null
 var ambient_background_color = Color("#172536")
@@ -3887,7 +3886,6 @@ func toggle_home_city_details():
 	home_city_details_expanded = not was_expanded
 	if not was_expanded:
 		home_buildings_expanded = false
-		home_economy_expanded = false
 		demolish_panel_expanded = false
 	show_page("home")
 	call_deferred("_scroll_to_home_expanded_section")
@@ -3897,17 +3895,6 @@ func toggle_home_buildings():
 	home_buildings_expanded = not was_expanded
 	if not was_expanded:
 		home_city_details_expanded = false
-		home_economy_expanded = false
-		demolish_panel_expanded = false
-	show_page("home")
-	call_deferred("_scroll_to_home_expanded_section")
-
-func toggle_home_economy():
-	var was_expanded = home_economy_expanded
-	home_economy_expanded = not was_expanded
-	if not was_expanded:
-		home_city_details_expanded = false
-		home_buildings_expanded = false
 		demolish_panel_expanded = false
 	show_page("home")
 	call_deferred("_scroll_to_home_expanded_section")
@@ -3918,7 +3905,6 @@ func toggle_demolish_panel():
 	if not was_expanded:
 		home_city_details_expanded = false
 		home_buildings_expanded = false
-		home_economy_expanded = false
 	show_page("home")
 	call_deferred("_scroll_to_home_expanded_section")
 
@@ -3933,8 +3919,6 @@ func _scroll_to_home_expanded_section():
 		target_name = "HomeBuildingsSectionStart"
 	elif demolish_panel_expanded:
 		target_name = "HomeDemolishSectionStart"
-	elif home_economy_expanded:
-		target_name = "HomeEconomySectionStart"
 	if target_name == "":
 		return
 	# This method is already called deferred, after show_page has rebuilt the
@@ -3960,7 +3944,6 @@ func select_home_building(id):
 	demolish_panel_expanded = true
 	home_city_details_expanded = false
 	home_buildings_expanded = false
-	home_economy_expanded = false
 	selected_demolish_quantity = 1
 	show_page("home")
 
