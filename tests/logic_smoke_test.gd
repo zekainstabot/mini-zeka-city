@@ -455,7 +455,12 @@ func _init():
 	var farm_game = EngineScript.new()
 	farm_game.new_game()
 	farm_game.state["storage_rules"] = {"food":{"minimum":0,"maximum":40,"low_action":"market","high_action":"market"}}
+	# Farming requires two staffed positions; provide matching housing and residents.
+	farm_game.state.buildings.append({"id":"small_house","workers":0,"balance":0})
 	farm_game.state.buildings.append({"id":"farm","workers":0,"balance":0})
+	farm_game.state.population = 2
+	farm_game._sync_population()
+	farm_game.CitizenSociety.new().ensure_state(farm_game)
 	farm_game.assign_jobs()
 	var farm_report = farm_game.end_day()
 	assert(int(farm_game.state.resources.food) == 8)
