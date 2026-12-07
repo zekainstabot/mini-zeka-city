@@ -21,6 +21,18 @@ static func _building_matches_group(owner, game, building):
 
 static func build(owner, s):
 	var game = owner.game
+	# Residential and warehouse shortcuts should open their actual item lists,
+	# not the legacy group-selection menu.
+	if owner.selected_building_group == "مسکونی":
+		owner._add_label("ساختمان‌های مسکونی", 22)
+		owner._add_button("← بازگشت به توسعه شهر", owner, "show_page", ["development"])
+		owner._add_building_category_items("خانه‌ها")
+		return
+	if owner.selected_building_group == "انبارها":
+		owner._add_label("ساختمان‌های انبار", 22)
+		owner._add_button("← بازگشت به توسعه شهر", owner, "show_page", ["development"])
+		owner._add_building_category_items("انبارها")
+		return
 	owner._add_label("ساخت‌وساز شهر", 22)
 	var building_groups = {
 		"مسکونی":["خانه‌ها"],
