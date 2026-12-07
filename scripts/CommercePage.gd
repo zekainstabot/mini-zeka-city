@@ -23,49 +23,40 @@ static func build(owner, s):
 			var target_slider = _add_inventory_target_slider(owner, str(d.name), stock, target_min, target_max)
 			var trade_button = owner._add_button("اعمال مقدار انتخاب‌شده", owner, "apply_resource_target_from_slider", [id,target_slider])
 			trade_button.disabled = target_min == target_max
-	owner._add_button(("▼ " if owner.commerce_section_expanded.export else "▶ ") + "صادرات به استان‌ها", owner, "_toggle_commerce_section", ["export"])
+	owner._add_button(("▼ " if owner.commerce_section_expanded.export else "▶ ") + "پیشنهادهای صادراتی استان‌ها", owner, "_toggle_commerce_section", ["export"])
 	if owner.commerce_section_expanded.export:
-		var trade_ids = game.get_daily_trade_city_ids()
-		owner._add_label("استان‌های فعال امروز: %d | ظرفیت حمل آزاد: %d واحد" % [trade_ids.size(),game.get_transport_capacity_remaining()],16)
-		owner._add_label("هر استان فقط کالاهای موردنیاز خودش را می‌خرد؛ کالاهای دیگر برای صادرات به آن استان پذیرفته نمی‌شوند. فهرست فردا تغییر می‌کند.",14)
-		for city_id in trade_ids:
-			var city = game.get_trade_cities()[city_id]
-			owner._add_label("%s | ظرفیت باقی‌مانده: %d از %d واحد" % [city.name,int(s.trade_remaining.get(city_id,city.daily_capacity)),int(city.daily_capacity)],18)
-			for resource_id in game.get_resource_definitions().keys():
-				var export_price = game.get_trade_export_price(city_id,resource_id)
-				if export_price <= 0:
-					continue
-				var city_demand_left = int(s.trade_demand_remaining.get(city_id,city.demand).get(resource_id,0))
-				owner._add_label("%s | تقاضا: %d | قیمت صادرات: %d سکه" % [game.get_resource_definitions()[resource_id].name,city_demand_left,export_price],15)
-				var treasury_room = max(0, game.get_treasury_capacity() - int(s.money))
-				var export_max = min(int(s.resources.get(resource_id,0)), min(city_demand_left, min(int(s.trade_remaining.get(city_id,city.daily_capacity)), min(game.get_transport_capacity_remaining(), int(floor(float(treasury_room) / max(1,export_price)))))))
-				var export_slider = _add_quantity_slider(owner, "مقدار صادرات "+game.get_resource_definitions()[resource_id].name+" به "+city.name, export_max)
-				var export_button = owner._add_button("صادرات به "+city.name,owner,"export_from_slider",[city_id,resource_id,export_slider])
-				export_button.disabled = export_max <= 0
-		owner._add_label("آخرین معامله: "+str(s.get("last_trade_report","هنوز معامله‌ای انجام نشده است.")),16)
-	owner._add_button(("▼ " if owner.commerce_section_expanded.import else "▶ ") + "واردات از استان‌ها", owner, "_toggle_commerce_section", ["import"])
+		game.ensure_trade_proposals()
+		var pending_export_count = 0
+		for proposal in s.get("trade_proposals", []):
+			if str(proposal.get("kind","")) != "export" or str(proposal.get("status","pending")) != "pending":
+				continue
+			pending_export_count += 1
+			var city = game.get_trade_cities().get(str(proposal.get("city_id","")), {"name":"استان"})
+			var resource = game.get_resource_definitions().get(str(proposal.get("resource_id","")), {"name":"کالا"})
+			var total = int(proposal.get("amount",0)) * int(proposal.get("unit_price",0))
+			owner._add_label("%s درخواست خرید %d واحد %s را با قیمت واحد %d سکه دارد. درآمد کل: %d سکه." % [city.name,int(proposal.get("amount",0)),resource.name,int(proposal.get("unit_price",0)),total],16)
+			var accept = owner._add_button("قبول پیشنهاد",owner,"respond_to_trade_proposal",[int(proposal.id),true])
+			var reject = owner._add_button("رد پیشنهاد",owner,"respond_to_trade_proposal",[int(proposal.id),false])
+		if pending_export_count == 0:
+			owner._add_label("فعلاً پیشنهاد صادراتی تازه‌ای نداری.",15)
+		owner._add_label("آخرین وضعیت تجارت: "+str(s.get("last_trade_report","هنوز پیشنهادی بررسی نشده است.")),15)
+	owner._add_button(("▼ " if owner.commerce_section_expanded.import else "▶ ") + "پیشنهادهای وارداتی استان‌ها", owner, "_toggle_commerce_section", ["import"])
 	if owner.commerce_section_expanded.import:
-		var import_ids = game.get_daily_trade_city_ids()
-		owner._add_label("استان‌های فعال امروز: %d | ظرفیت کامیون آزاد: %d از %d واحد" % [import_ids.size(),game.get_transport_capacity_remaining(),game.get_transport_daily_capacity()],16)
-		owner._add_label("هزینه کالا و ۱۰٪ کرایه حمل هنگام سفارش پرداخت می‌شود؛ زمان تحویل بسته به فاصله استان است.",15)
-		for city_id in import_ids:
-			var city = game.get_import_cities()[city_id]
-			owner._add_label("%s | زمان حمل: %d روز" % [city.name,int(city.travel_days)],18)
-			for resource_id in game.get_resource_definitions().keys():
-				var import_stock = int(s.city_export_stock.get(city_id,city.supply).get(resource_id,0))
-				var price = game.get_import_price(city_id,resource_id)
-				if import_stock <= 0:
-					continue
-				owner._add_label("%s | موجودی: %d | قیمت: %d سکه/واحد" % [game.get_resource_definitions()[resource_id].name,import_stock,price],15)
-				var import_max = min(import_stock, min(game.get_free_storage(), game.get_transport_capacity_remaining()))
-				while import_max > 0:
-					var import_cost = import_max * price + max(1,int(ceil(float(import_max * price) * 0.10)))
-					if import_cost <= game.get_available_money():
-						break
-					import_max -= 1
-				var import_slider = _add_quantity_slider(owner, "مقدار سفارش "+game.get_resource_definitions()[resource_id].name+" از "+city.name, import_max)
-				var import_button = owner._add_button("سفارش از "+city.name,owner,"import_from_slider",[city_id,resource_id,import_slider])
-				import_button.disabled = import_max <= 0
+		game.ensure_trade_proposals()
+		var pending_import_count = 0
+		for proposal in s.get("trade_proposals", []):
+			if str(proposal.get("kind","")) != "import" or str(proposal.get("status","pending")) != "pending":
+				continue
+			pending_import_count += 1
+			var city = game.get_import_cities().get(str(proposal.get("city_id","")), {"name":"استان","travel_days":1})
+			var resource = game.get_resource_definitions().get(str(proposal.get("resource_id","")), {"name":"کالا"})
+			var total = int(proposal.get("amount",0)) * int(proposal.get("unit_price",0))
+			owner._add_label("%s پیشنهاد فروش %d واحد %s را با قیمت واحد %d سکه داده است. هزینه کالا: %d سکه + ۱۰٪ کرایه حمل | زمان حمل: %d روز." % [city.name,int(proposal.get("amount",0)),resource.name,int(proposal.get("unit_price",0)),total,int(city.get("travel_days",1))],16)
+			var accept = owner._add_button("قبول پیشنهاد",owner,"respond_to_trade_proposal",[int(proposal.id),true])
+			var reject = owner._add_button("رد پیشنهاد",owner,"respond_to_trade_proposal",[int(proposal.id),false])
+		if pending_import_count == 0:
+			owner._add_label("فعلاً پیشنهاد وارداتی تازه‌ای نداری.",15)
+		owner._add_label("آخرین وضعیت سفارش: "+str(s.get("last_import_report","هنوز سفارشی ثبت نشده است.")),15)
 	owner._add_button(("▼ " if owner.commerce_section_expanded.shipments else "▶ ") + "محموله‌های در راه", owner, "_toggle_commerce_section", ["shipments"])
 	if owner.commerce_section_expanded.shipments:
 		if s.trade_shipments.is_empty():
