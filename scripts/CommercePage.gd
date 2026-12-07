@@ -33,22 +33,24 @@ static func build(owner, s):
 	if owner.commerce_section_expanded.export:
 		game.ensure_trade_proposals()
 		owner._add_label("صادرات | پیشنهادهای خرید استان‌های همسایه", 17)
+		var export_grid = _create_trade_offer_grid(owner, "ProvincialExportOffers")
 		var pending_export_count = 0
 		for proposal in s.get("trade_proposals", []):
 			if str(proposal.get("kind","")) != "export" or str(proposal.get("status","pending")) != "pending":
 				continue
 			pending_export_count += 1
-			_add_trade_proposal_card(owner, s, proposal, true)
+			_add_trade_proposal_card(owner, s, proposal, true, export_grid)
 		if pending_export_count == 0:
 			owner._add_label("فعلاً پیشنهاد صادراتی تازه‌ای نداری.",15)
 		owner._add_label("آخرین وضعیت صادرات: "+str(s.get("last_trade_report","هنوز پیشنهادی بررسی نشده است.")),15)
 		owner._add_label("واردات | پیشنهادهای فروش استان‌های همسایه", 17)
+		var import_grid = _create_trade_offer_grid(owner, "ProvincialImportOffers")
 		var pending_import_count = 0
 		for proposal in s.get("trade_proposals", []):
 			if str(proposal.get("kind","")) != "import" or str(proposal.get("status","pending")) != "pending":
 				continue
 			pending_import_count += 1
-			_add_trade_proposal_card(owner, s, proposal, false)
+			_add_trade_proposal_card(owner, s, proposal, false, import_grid)
 		if pending_import_count == 0:
 			owner._add_label("فعلاً پیشنهاد وارداتی تازه‌ای نداری.",15)
 		owner._add_label("آخرین وضعیت واردات: "+str(s.get("last_import_report","هنوز سفارشی ثبت نشده است.")),15)
@@ -93,7 +95,7 @@ static func build(owner, s):
 
 
 
-static func _add_trade_proposal_card(owner, state, proposal, is_export):
+static func _add_trade_proposal_card(owner, state, proposal, is_export, target_grid = null):
 	var game = owner.game
 	var city_id = str(proposal.get("city_id",""))
 	var resource_id = str(proposal.get("resource_id",""))
@@ -125,6 +127,19 @@ static func _add_trade_proposal_card(owner, state, proposal, is_export):
 	detail.add_child(open_button)
 	var card = PanelContainer.new()
 	card.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	card.custom_minimum_size = Vector2(0, 156)
 	card.add_child(detail)
-	var parent = owner.active_section_container if owner.active_section_container != null else owner.content
+	var parent = target_grid if target_grid != null else (owner.active_section_container if owner.active_section_container != null else owner.content)
 	parent.add_child(card)
+
+
+static func _create_trade_offer_grid(owner, grid_name):
+	var grid = GridContainer.new()
+	grid.name = grid_name
+	grid.columns = 3
+	grid.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	grid.add_theme_constant_override("h_separation", 8)
+	grid.add_theme_constant_override("v_separation", 8)
+	var parent = owner.active_section_container if owner.active_section_container != null else owner.content
+	parent.add_child(grid)
+	return grid
