@@ -226,7 +226,6 @@ func new_game():
 		"last_trade_report": "هنوز معامله بین‌شهری انجام نشده است.",
 		"city_export_stock": {"mehrabad":{"stone":35,"iron_ore":12,"wood":8,"lumber":10,"furniture":5},"navid":{"stone":8,"iron_ore":40,"wood":10,"lumber":25,"furniture":22},"golestan":{"stone":18,"iron_ore":8,"wood":30,"lumber":18,"furniture":35}},
 		"trade_shipments": [],
-		"import_contracts": [],
 		"last_import_report": "هنوز محموله‌ای سفارش داده نشده است.",
 		"citizens": [],
 		"last_economy": {"tax_income":0,"business_income":0,"resource_income":0,"gross_income":0,"accepted_income":0,"wages_due":0,"wages_paid":0,"fleet_maintenance":0,"road_maintenance":0,"maintenance_paid":0,"net_cashflow":0},
@@ -742,8 +741,8 @@ func _normalize_state():
 		state["city_export_stock"] = {}
 	if typeof(state.get("trade_shipments", null)) != TYPE_ARRAY:
 		state["trade_shipments"] = []
-	if typeof(state.get("import_contracts", null)) != TYPE_ARRAY:
-		state["import_contracts"] = []
+	# Import contracts were removed; one-time orders and in-transit shipments remain.
+	state.erase("import_contracts")
 	if not state.has("last_import_report"):
 		state["last_import_report"] = "هنوز محموله‌ای سفارش داده نشده است."
 	if not state.has("clock_last_unix"):
