@@ -4104,6 +4104,57 @@ func sell_item(id, amount):
 	show_page("market")
 	_show_message(result.message)
 
+func open_domestic_resource_purchase(resource_id):
+	var definitions = game.get_resource_definitions()
+	if not definitions.has(str(resource_id)):
+		return
+	var definition = definitions[str(resource_id)]
+	var unit_price = int(game.get_market_price(str(resource_id), "buy"))
+	var maximum = min(int(game.state.market_stock.get(str(resource_id), 0)), min(game.get_free_storage(), int(floor(float(game.get_available_money()) / max(1, unit_price)))))
+	if maximum <= 0:
+		_show_message("برای خرید این کالا، موجودی بازار، پول یا ظرفیت انبار کافی نیست.")
+		return
+	var dialog = AcceptDialog.new()
+	dialog.title = "خرید از بازار داخلی"
+	dialog.dialog_text = ""
+	dialog.ok_button_text = "تأیید خرید"
+	var layout = VBoxContainer.new()
+	layout.custom_minimum_size = Vector2(280, 120)
+	var title = Label.new()
+	title.text = "%s | قیمت هر واحد: %d" % [definition.name, unit_price]
+	title.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	layout.add_child(title)
+	var quantity_label = Label.new()
+	quantity_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	layout.add_child(quantity_label)
+	var total_label = Label.new()
+	total_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	layout.add_child(total_label)
+	var slider = HSlider.new()
+	slider.min_value = 1
+	slider.max_value = maximum
+	slider.step = 1
+	slider.value = min(1, maximum)
+	slider.custom_minimum_size = Vector2(260, 42)
+	layout.add_child(slider)
+	var update_preview = func(value):
+		var amount = int(round(value))
+		quantity_label.text = "تعداد: %d واحد" % amount
+		total_label.text = "مبلغ کل: %d" % (amount * unit_price)
+	slider.value_changed.connect(update_preview)
+	update_preview.call(slider.value)
+	dialog.add_child(layout)
+	dialog.confirmed.connect(func():
+		var amount = int(round(slider.value))
+		var result = game.buy_resource(str(resource_id), amount)
+		dialog.queue_free()
+		show_page("commerce")
+		_show_message(result.message)
+	)
+	get_tree().root.add_child(dialog)
+	dialog.popup_centered(Vector2i(360, 260))
+
+
 func buy_item_from_slider(id, slider):
 	buy_item(id, int(round(slider.value)))
 
