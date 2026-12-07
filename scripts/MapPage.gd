@@ -94,6 +94,18 @@ static func build(owner, city_state):
 
 	_add_map_header(owner, map_body, districts.size(), _count_all_buildings(owner))
 	_add_road_network_summary(owner, map_body, int(owner.game.state.get("road_level", 1)), _count_all_buildings(owner))
+	if bool(owner.get("road_placement_mode")):
+		var road_mode_row = HBoxContainer.new()
+		var road_mode_label = Label.new()
+		road_mode_label.text = "🛣️ حالت ساخت جاده فعال است؛ یک قطعه خالی و خریداری‌شده را انتخاب کن. هزینه هر قطعه: ۱۸۰ سکه."
+		road_mode_label.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		road_mode_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+		road_mode_row.add_child(road_mode_label)
+		var cancel_road_button = Button.new()
+		cancel_road_button.text = "لغو"
+		cancel_road_button.pressed.connect(Callable(owner, "cancel_road_placement"))
+		road_mode_row.add_child(cancel_road_button)
+		map_body.add_child(road_mode_row)
 	
 
 	if districts.is_empty():
@@ -270,7 +282,8 @@ static func _make_district_block(owner, district, index):
 	var land_owned = int(owner.game.state.get("land_owned", 10))
 	var industrial_land_owned = int(owner.game.state.get("industrial_land_owned", 0))
 	var purchased_parcels = clampi(land_owned - industrial_land_owned - district_number * 50, 0, 50)
-	var packing = _pack_district_buildings(owner, buildings, purchased_parcels)
+	var road_indices = owner.game.state.get("district_road_cells", {}).get(district_id, [])
+	var packing = _pack_district_buildings(owner, buildings, purchased_parcels, road_indices)
 	var occupied_cells = packing.cells
 	var used_cells = 0
 	for cell_data in occupied_cells:
@@ -321,15 +334,26 @@ static func _make_district_block(owner, district, index):
 				tile.pressed.connect(func(): _purchase_district_parcel(owner))
 		elif cell.is_empty():
 			tile.name = "VacantParcel_%s_%02d" % [district_id, cell_index]
-			tile.text = "＋"
-			tile.tooltip_text = "قطعه خریداری‌شده و خالی؛ برای ساخت انتخاب کن"
-			tile_style.bg_color = Color("#47734f")
-			tile_style.border_color = Color("#83b88a")
-			tile.add_theme_color_override("font_color", Color("#d9f99d"))
-			tile.pressed.connect(Callable(owner, "show_page").bind("buildings"))
+			tile.text = "🛣️" if bool(owner.get("road_placement_mode")) else "＋"
+			tile.tooltip_text = "ساخت جاده در این قطعه" if bool(owner.get("road_placement_mode")) else "قطعه خریداری‌شده و خالی؛ برای ساخت انتخاب کن"
+			tile_style.bg_color = Color("#64747a") if bool(owner.get("road_placement_mode")) else Color("#47734f")
+			tile_style.border_color = Color("#a8b4bc") if bool(owner.get("road_placement_mode")) else Color("#83b88a")
+			tile.add_theme_color_override("font_color", Color("#ffffff") if bool(owner.get("road_placement_mode")) else Color("#d9f99d"))
+			if bool(owner.get("road_placement_mode")):
+				tile.pressed.connect(Callable(owner, "build_road_on_plot").bind(district_id, cell_index))
+			else:
+				tile.pressed.connect(Callable(owner, "show_page").bind("buildings"))
 			if not first_empty_named:
 				tile.name = "BuildOnVacantPlot_" + district_id
 				first_empty_named = true
+		elif bool(cell.get("road", false)):
+			tile.name = "RoadParcel_%s_%02d" % [district_id, cell_index]
+			tile.text = "🛣️"
+			tile.tooltip_text = "جاده ساخته‌شده"
+			tile.disabled = true
+			tile_style.bg_color = Color("#475569")
+			tile_style.border_color = Color("#cbd5e1")
+			tile.add_theme_color_override("font_color", Color("#ffffff"))
 		else:
 			var building = cell.get("building", {})
 			var is_anchor = bool(cell.get("anchor", false))
@@ -379,10 +403,14 @@ static func _building_footprint(owner, building):
 		_: return Vector2i(min(5, area), int(ceil(float(area) / 5.0)))
 
 
-static func _pack_district_buildings(owner, buildings, purchased_parcels = 50):
+static func _pack_district_buildings(owner, buildings, purchased_parcels = 50, road_indices = []):
 	var cells = []
 	for i in range(50):
 		cells.append({})
+	for road_index in road_indices:
+		var road_cell_index = int(road_index)
+		if road_cell_index >= 0 and road_cell_index < purchased_parcels and road_cell_index < 50:
+			cells[road_cell_index] = {"road":true}
 	var overflow = 0
 	for building in buildings:
 		var footprint = _building_footprint(owner, building)
