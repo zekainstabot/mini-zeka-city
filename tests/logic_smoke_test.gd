@@ -201,7 +201,7 @@ func _init():
 	var patrol_game = EngineScript.new()
 	patrol_game.new_game()
 	patrol_game.state.population = 1
-	patrol_game.state.citizens = [patrol_game.state.citizens[0]]
+	patrol_game.state.citizens = [{"id":1,"job":"","job_building_index":-1,"wallet":100,"savings":0,"civic_profile_initialized":true}]
 	patrol_game.state.needs = {"food":60,"water":60,"power":60,"health":60,"education":63,"safety":60,"leisure":60,"sanitation":60}
 	patrol_game.state.buildings.append({"id":"police_station","workers":0,"balance":0})
 	patrol_game.assign_jobs()
@@ -451,7 +451,7 @@ func _init():
 	partial_farm_game.new_game()
 	partial_farm_game.state["storage_rules"] = {"food":{"minimum":0,"maximum":40,"low_action":"market","high_action":"market"}}
 	partial_farm_game.state.population = 1
-	partial_farm_game.state.citizens = [partial_farm_game.state.citizens[0]]
+	partial_farm_game.state.citizens = [{"id":1,"job":"","job_building_index":-1,"wallet":100,"savings":0,"civic_profile_initialized":true}]
 	partial_farm_game.state.buildings.append({"id":"farm","workers":0,"balance":0})
 	partial_farm_game.assign_jobs()
 	partial_farm_game.end_day()
