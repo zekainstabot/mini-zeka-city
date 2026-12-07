@@ -85,11 +85,6 @@ static func build(owner, s):
 			var claim_button = owner._add_button("🎁 دریافت جایزه",owner,"claim_long_term_project",[str(project.id)])
 			_style_project_claim_button(claim_button)
 
-	owner._add_label("🏙️ رتبه‌بندی شهرها",23)
-	owner._add_label("ترتیب رتبه‌بندی: ابتدا رده جغرافیایی، سپس تجربه جمع‌شده در سطح فعلی و در صورت برابری، امتیاز توسعه. XP اینجا تجربه باقی‌مانده تا سطح بعدی است، نه مجموع تجربه همه سطح‌ها.",15)
-	for rival_row in game.get_rival_standings():
-		var rival_prefix = "👑 " if bool(rival_row.get("is_player",false)) else "🏘️ "
-		owner._add_label("%sرتبه %d ـ %s\nرده جغرافیایی: %s | تجربه این سطح: %d\nامتیاز توسعه: %d | جمعیت: %d نفر | سطح: %d" % [rival_prefix,int(rival_row.get("rank",0)),str(rival_row.get("name","")),str(rival_row.get("geographic_rank","آبادی کوچک")),int(rival_row.get("xp",0)),int(rival_row.get("score",0)),int(rival_row.get("population",0)),int(rival_row.get("level",1))],16)
 	owner._add_label("🔎 رازها و کشفیات",23)
 	var mystery = game.get_mystery_status()
 	if bool(mystery.get("active",false)):
@@ -123,12 +118,7 @@ static func build(owner, s):
 			else:
 				owner._add_button("آغاز پروژه "+str(landmark.title),owner,"start_landmark_project",[str(landmark.id)])
 
-	owner._add_label("🏆 رتبه، افتخارات و رکوردهای شهر",23)
-	var league = game.get_city_league()
-	owner._add_label("رده امتیاز توسعه: %s\nامتیاز توسعه: %d" % [str(league.name),int(league.score)],19)
-	if int(league.next) > 0:
-		owner._add_label("برای رسیدن به رده امتیاز توسعه بعدی، %d امتیاز دیگر لازم داری." % max(0,int(league.next)-int(league.score)),15)
-	owner._add_label("این رتبه فقط بر اساس وضعیت شهر خودت محاسبه می‌شود و جدول رتبه‌بندی جهانی نیست.",14)
+	owner._add_label("🏆 افتخارات و رکوردهای شهر",23)
 	var weekly = game.get_weekly_challenge()
 	owner._add_label("🏁 چالش این هفته: "+str(weekly.title),19)
 	owner._add_label(str(weekly.description),15)
