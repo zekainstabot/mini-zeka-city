@@ -34,12 +34,26 @@ static func build(owner, s):
 	var inventory_parent = owner.active_section_container if owner.active_section_container != null else owner.content
 	inventory_parent.add_child(inventory_grid)
 	var resource_definitions = game.get_resource_definitions()
+	var daily_production_totals = owner._get_daily_production_totals()
 	for resource_id in resource_definitions.keys():
 		var definition = resource_definitions[resource_id]
 		var amount = int(s.resources.get(resource_id, 0))
+		var producer_count = 0
+		var assigned_workers = 0
+		var required_workers_total = 0
+		for building_index in range(s.get("buildings", []).size()):
+			var building = s.buildings[building_index]
+			var building_id = str(building.get("id", ""))
+			var building_definition = game.get_building_definitions().get(building_id, {})
+			if str(building_definition.get("output", "")) != str(resource_id):
+				continue
+			producer_count += 1
+			var required_workers = int(building_definition.get("jobs", 0))
+			required_workers_total += required_workers
+			assigned_workers += int(game._workers_for_building(building_index))
 		var card = PanelContainer.new()
 		card.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-		card.custom_minimum_size = Vector2(0, 100)
+		card.custom_minimum_size = Vector2(0, 142)
 		var card_content = HBoxContainer.new()
 		card_content.add_theme_constant_override("separation", 9)
 		var icon_label = Label.new()
@@ -51,7 +65,7 @@ static func build(owner, s):
 		card_content.add_child(icon_label)
 		var details = VBoxContainer.new()
 		details.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-		details.add_theme_constant_override("separation", 4)
+		details.add_theme_constant_override("separation", 3)
 		var name_label = Label.new()
 		name_label.text = str(definition.get("name", "منبع"))
 		name_label.add_theme_font_size_override("font_size", 15)
@@ -62,27 +76,33 @@ static func build(owner, s):
 		amount_label.add_theme_font_size_override("font_size", 18)
 		amount_label.add_theme_color_override("font_color", Color("#0f766e"))
 		details.add_child(amount_label)
-		var producer_counts = {}
-		for building in s.get("buildings", []):
-			var building_id = str(building.get("id", ""))
-			var building_definition = game.get_building_definitions().get(building_id, {})
-			if str(building_definition.get("output", "")) != str(resource_id):
-				continue
-			var producer_name = str(building_definition.get("name", "واحد تولیدی"))
-			producer_counts[producer_name] = int(producer_counts.get(producer_name, 0)) + 1
 		var producer_label = Label.new()
-		if producer_counts.is_empty():
-			producer_label.text = "تولیدکننده: ندارد"
+		var status_text = "بدون تولیدکننده"
+		var status_color = Color("#64748b")
+		if producer_count > 0:
+			producer_label.text = "واحد تولیدی: %d | نیروی کار: %d از %d" % [producer_count, assigned_workers, required_workers_total]
+			var daily_output = int(daily_production_totals.get(resource_id, 0))
+			if daily_output <= 0:
+				status_text = "متوقف"
+				status_color = Color("#dc2626")
+			elif assigned_workers < required_workers_total:
+				status_text = "تولید محدود"
+				status_color = Color("#d97706")
+			else:
+				status_text = "فعال"
+				status_color = Color("#15803d")
 		else:
-			var producer_parts = []
-			for producer_name in producer_counts.keys():
-				producer_parts.append("%s × %d" % [str(producer_name), int(producer_counts[producer_name])])
-			producer_label.text = "تولیدکننده: " + "، ".join(producer_parts)
+			producer_label.text = "واحد تولیدی: ندارد"
 		producer_label.add_theme_font_size_override("font_size", 12)
 		producer_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 		details.add_child(producer_label)
+		var status_label = Label.new()
+		status_label.text = "وضعیت: " + status_text
+		status_label.add_theme_font_size_override("font_size", 13)
+		status_label.add_theme_color_override("font_color", status_color)
+		details.add_child(status_label)
 		var daily_production_label = Label.new()
-		daily_production_label.text = "تولید روزانه: %d واحد" % int(owner._get_daily_production_totals().get(resource_id, 0))
+		daily_production_label.text = "تولید روزانه: %d واحد" % int(daily_production_totals.get(resource_id, 0))
 		daily_production_label.add_theme_font_size_override("font_size", 13)
 		daily_production_label.add_theme_color_override("font_color", Color("#475569"))
 		details.add_child(daily_production_label)
