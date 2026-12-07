@@ -14,7 +14,6 @@ const MunicipalityPage = preload("res://scripts/MunicipalityPage.gd")
 const PrivateEconomyPage = preload("res://scripts/PrivateEconomyPage.gd")
 const CommercePage = preload("res://scripts/CommercePage.gd")
 const TransportPage = preload("res://scripts/TransportPage.gd")
-const ImportsPage = preload("res://scripts/ImportsPage.gd")
 const HomePage = preload("res://scripts/HomePage.gd")
 const MapPage = preload("res://scripts/MapPage.gd")
 const BuildingsPage = preload("res://scripts/BuildingsPage.gd")
@@ -3292,8 +3291,6 @@ func show_page(page):
 			CommercePage.build(self, s)
 		"transport":
 			TransportPage.build(self, s)
-		"imports":
-			ImportsPage.build(self, s)
 		"storage":
 			StoragePage.build(self, s)
 		"report":
