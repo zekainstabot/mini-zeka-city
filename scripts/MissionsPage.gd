@@ -2,31 +2,56 @@ extends RefCounted
 
 # Gives mission actions a distinct green treatment so they stand apart from blue navigation tabs.
 static func _style_mission_action_button(owner, button):
+	# Navigation means "continue", not "completed": use blue.
 	owner._style_button(button, false)
 	var normal = StyleBoxFlat.new()
-	normal.bg_color = Color("#15803d")
-	normal.border_color = Color("#4ade80")
+	normal.bg_color = Color("#1e40af")
+	normal.border_color = Color("#60a5fa")
 	normal.set_border_width_all(1)
 	normal.set_corner_radius_all(12)
 	var hover = StyleBoxFlat.new()
-	hover.bg_color = Color("#16a34a")
-	hover.border_color = Color("#86efac")
+	hover.bg_color = Color("#1d4ed8")
+	hover.border_color = Color("#93c5fd")
 	hover.set_border_width_all(1)
 	hover.set_corner_radius_all(12)
 	var pressed = StyleBoxFlat.new()
-	pressed.bg_color = Color("#166534")
-	pressed.border_color = Color("#22c55e")
+	pressed.bg_color = Color("#1e3a8a")
+	pressed.border_color = Color("#3b82f6")
 	pressed.set_border_width_all(1)
 	pressed.set_corner_radius_all(12)
 	button.add_theme_stylebox_override("normal", normal)
 	button.add_theme_stylebox_override("hover", hover)
 	button.add_theme_stylebox_override("focus", hover)
 	button.add_theme_stylebox_override("pressed", pressed)
-	button.add_theme_stylebox_override("disabled", normal)
 	button.add_theme_color_override("font_color", Color("#ffffff"))
 	button.add_theme_color_override("font_color_hover", Color("#ffffff"))
 	button.add_theme_color_override("font_color_pressed", Color("#ffffff"))
-	button.add_theme_color_override("font_color_disabled", Color("#ffffff"))
+
+static func _style_mission_claim_button(owner, button):
+	# Gold clearly marks a reward that is ready to collect.
+	owner._style_button(button, false)
+	var normal = StyleBoxFlat.new()
+	normal.bg_color = Color("#92400e")
+	normal.border_color = Color("#fbbf24")
+	normal.set_border_width_all(1)
+	normal.set_corner_radius_all(12)
+	var hover = StyleBoxFlat.new()
+	hover.bg_color = Color("#b45309")
+	hover.border_color = Color("#fde68a")
+	hover.set_border_width_all(1)
+	hover.set_corner_radius_all(12)
+	var pressed = StyleBoxFlat.new()
+	pressed.bg_color = Color("#78350f")
+	pressed.border_color = Color("#f59e0b")
+	pressed.set_border_width_all(1)
+	pressed.set_corner_radius_all(12)
+	button.add_theme_stylebox_override("normal", normal)
+	button.add_theme_stylebox_override("hover", hover)
+	button.add_theme_stylebox_override("focus", hover)
+	button.add_theme_stylebox_override("pressed", pressed)
+	button.add_theme_color_override("font_color", Color("#ffffff"))
+	button.add_theme_color_override("font_color_hover", Color("#ffffff"))
+	button.add_theme_color_override("font_color_pressed", Color("#ffffff"))
 
 # Builds daily, main, and side missions plus city service overview.
 static func build(owner, s):
@@ -363,7 +388,7 @@ static func build(owner, s):
 			claim_button.alignment = HORIZONTAL_ALIGNMENT_CENTER
 			claim_button.text_direction = Control.TEXT_DIRECTION_RTL
 			owner._apply_font(claim_button, 16)
-			_style_mission_action_button(owner, claim_button)
+			_style_mission_claim_button(owner, claim_button)
 			claim_button.connect("pressed", Callable(owner, "claim_mission").bind(mission_index))
 			card_body.add_child(claim_button)
 		else:
