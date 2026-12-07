@@ -152,7 +152,7 @@ func _sync_rival_cities():
 
 func new_game():
 	state = {
-		"version": 19,
+		"version": 20,
 		"city_name": "",
 		"districts": [],
 		"day": 1,
@@ -184,6 +184,7 @@ func new_game():
 		"profitable_day_streak": 0,
 		"high_satisfaction_day_streak": 0,
 		"road_level": 1,
+		"district_road_cells": {},
 		"transport_used_today": 0,
 		"needs": {"food":65,"water":70,"power":70,"health":70,"education":50,"safety":70,"leisure":50,"sanitation":70},
 		"services": {},
@@ -771,6 +772,17 @@ func _normalize_state():
 		state["daily_trade_city_level"] = 0
 	if not state.has("road_level"):
 		state["road_level"] = 1
+	if typeof(state.get("district_road_cells", null)) != TYPE_DICTIONARY:
+		state["district_road_cells"] = {}
+	for district_id in state.district_road_cells.keys():
+		var clean_cells = []
+		var seen_cells = {}
+		for cell_index in state.district_road_cells[district_id]:
+			var index_value = int(cell_index)
+			if index_value >= 0 and index_value < 50 and not seen_cells.has(index_value):
+				seen_cells[index_value] = true
+				clean_cells.append(index_value)
+		state.district_road_cells[district_id] = clean_cells
 	if not state.has("transport_used_today"):
 		state["transport_used_today"] = 0
 	if not state.has("central_bank_rebuild_days_left"):
@@ -856,7 +868,7 @@ func _normalize_state():
 	if previous_save_version < 19:
 		state["trade_proposals"] = []
 		state["trade_proposals_day"] = 0
-	state["version"] = 19
+	state["version"] = 20
 	if typeof(state.get("districts", null)) != TYPE_ARRAY:
 		state["districts"] = []
 	for id in RESOURCES.keys():
@@ -1032,6 +1044,9 @@ func get_fleet_maintenance():
 
 func get_road_maintenance():
 	return int(state.get("road_level",1)) * 5
+
+func build_district_road(district_id, cell_index):
+	return CityConstructionSystem.build_district_road(self, str(district_id), int(cell_index))
 
 func upgrade_roads():
 	var level = int(state.get("road_level",1))
