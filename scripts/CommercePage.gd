@@ -55,11 +55,40 @@ static func build(owner, s):
 	owner._add_button(("▼ " if owner.commerce_section_expanded.shipments else "▶ ") + "محموله‌های در راه", owner, "_toggle_commerce_section", ["shipments"])
 	if owner.commerce_section_expanded.shipments:
 		if s.trade_shipments.is_empty():
-			owner._add_label("محموله‌ای در راه نیست.")
+			owner._add_label("🚚 در حال حاضر محموله‌ای در مسیر نیست.")
 		for shipment in s.trade_shipments:
 			var shipment_city = game.get_import_cities().get(str(shipment.get("city_id","")) ,{"name":"نامشخص"})
 			var shipment_resource = game.get_resource_definitions().get(str(shipment.get("resource_id","")) ,{"name":"کالای نامشخص"})
-			owner._add_label("#%d | %s | %d واحد %s | تحویل روز %d" % [int(shipment.get("id",0)),shipment_city.name,int(shipment.get("amount",0)),shipment_resource.name,int(shipment.get("arrival_day",0))],15)
+			var arrival_day = int(shipment.get("arrival_day",0))
+			var days_left = max(0, arrival_day - int(s.get("day",0)))
+			var card_content = HBoxContainer.new()
+			card_content.add_theme_constant_override("separation", 10)
+			var truck_icon = Label.new()
+			truck_icon.text = "🚚"
+			truck_icon.add_theme_font_size_override("font_size", 30)
+			truck_icon.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+			card_content.add_child(truck_icon)
+			var shipment_details = VBoxContainer.new()
+			shipment_details.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+			shipment_details.add_theme_constant_override("separation", 3)
+			var shipment_title = Label.new()
+			shipment_title.text = "محموله #%d | %s" % [int(shipment.get("id",0)), shipment_city.get("name","نامشخص")]
+			shipment_title.add_theme_font_size_override("font_size", 16)
+			shipment_details.add_child(shipment_title)
+			var shipment_info = Label.new()
+			shipment_info.text = "%d واحد %s" % [int(shipment.get("amount",0)), shipment_resource.get("name","کالای نامشخص")]
+			shipment_info.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+			shipment_details.add_child(shipment_info)
+			var arrival_info = Label.new()
+			arrival_info.text = "تحویل: روز %d | %s" % [arrival_day, ("امروز" if days_left == 0 else "%d روز دیگر" % days_left)]
+			shipment_details.add_child(arrival_info)
+			card_content.add_child(shipment_details)
+			var shipment_card = PanelContainer.new()
+			shipment_card.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+			shipment_card.custom_minimum_size = Vector2(0, 88)
+			shipment_card.add_child(card_content)
+			var shipment_parent = owner.active_section_container if owner.active_section_container != null else owner.content
+			shipment_parent.add_child(shipment_card)
 		owner._add_label("آخرین سفارش: "+str(s.get("last_import_report","")),15)
 
 
