@@ -182,6 +182,83 @@ static func _dispatch_import_contracts(engine, report):
 			contract["active"] = false
 		state.import_contracts[contract_index] = contract
 
+
+static func ensure_trade_proposals(engine):
+	var state = engine.state
+	var today = int(state.get("day", 1))
+	if int(state.get("trade_proposals_day", 0)) == today:
+		return
+	var proposals = []
+	var city_ids = engine.get_daily_trade_city_ids()
+	var resource_ids = engine.RESOURCES.keys()
+	var rng = RandomNumberGenerator.new()
+	rng.seed = int(today * 15485863 + int(state.get("level", 1)) * 32452843)
+	var candidates = []
+	for city_id in city_ids:
+		if not engine.TRADE_CITIES.has(city_id):
+			continue
+		var city = engine.TRADE_CITIES[city_id]
+		for resource_id in resource_ids:
+			var demand = int(city.demand.get(resource_id, 0))
+			var stock = int(state.city_export_stock.get(city_id, city.supply).get(resource_id, 0))
+			if demand > 0 and int(state.resources.get(resource_id, 0)) > 0:
+				candidates.append({"kind":"export","city_id":city_id,"resource_id":resource_id})
+			if stock > 0:
+				candidates.append({"kind":"import","city_id":city_id,"resource_id":resource_id})
+	# Keep the daily inbox concise and deterministic for this save/day.
+	for kind in ["export", "import"]:
+		var matching = []
+		for candidate in candidates:
+			if candidate.kind == kind:
+				matching.append(candidate)
+		for i in range(min(3, matching.size())):
+			var pick = rng.randi_range(0, matching.size() - 1)
+			var item = matching[pick]
+			matching.remove_at(pick)
+			var city = engine.TRADE_CITIES[item.city_id]
+			var resource_id = str(item.resource_id)
+			var amount = 0
+			var unit_price = 0
+			if kind == "export":
+				amount = min(5, min(int(state.resources.get(resource_id, 0)), int(city.demand.get(resource_id, 0))))
+				unit_price = engine.get_trade_export_price(item.city_id, resource_id)
+			else:
+				amount = min(5, int(state.city_export_stock.get(item.city_id, city.supply).get(resource_id, 0)))
+				unit_price = engine.get_import_price(item.city_id, resource_id)
+			if amount <= 0 or unit_price <= 0:
+				continue
+			proposals.append({"id":proposals.size()+1,"kind":kind,"city_id":item.city_id,"resource_id":resource_id,"amount":amount,"unit_price":unit_price,"day":today,"status":"pending"})
+	state["trade_proposals"] = proposals
+	state["trade_proposals_day"] = today
+	engine.save_game()
+
+
+static func respond_trade_proposal(engine, proposal_id, accept):
+	var state = engine.state
+	var proposals = state.get("trade_proposals", [])
+	for index in range(proposals.size()):
+		var proposal = proposals[index]
+		if int(proposal.get("id", 0)) != int(proposal_id) or str(proposal.get("status", "pending")) != "pending":
+			continue
+		var city_id = str(proposal.get("city_id", ""))
+		var resource_id = str(proposal.get("resource_id", ""))
+		var amount = int(proposal.get("amount", 0))
+		var kind = str(proposal.get("kind", ""))
+		if not accept:
+			proposal["status"] = "rejected"
+			state["trade_proposals"][index] = proposal
+			state["last_trade_report"] = "پیشنهاد %s برای %s رد شد." % [engine.RESOURCES.get(resource_id, {"name":"کالا"}).name, engine.TRADE_CITIES.get(city_id, {"name":"استان"}).name]
+			engine.save_game()
+			return {"ok":true,"message":state.last_trade_report}
+		var result = trade_with_city(engine, city_id, resource_id, amount) if kind == "export" else order_import(engine, city_id, resource_id, amount)
+		if result.ok:
+			proposal["status"] = "accepted"
+			state["trade_proposals"][index] = proposal
+			state["last_trade_report"] = result.message
+			engine.save_game()
+		return result
+	return {"ok":false,"message":"این پیشنهاد دیگر معتبر نیست."}
+
 static func get_market_price(engine, id, action):
 	var state = engine.state
 	if not engine.RESOURCES.has(id):
