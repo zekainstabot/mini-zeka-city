@@ -355,9 +355,9 @@ func _init():
 	auto_recruitment_game.state.buildings.append({"id":"small_house","workers":0,"balance":0})
 	var automatic_arrivals = auto_recruitment_game._create_house_citizen_requests("small_house")
 	assert(automatic_arrivals == 2)
-	assert(int(auto_recruitment_game.state.population) == 6)
+	assert(int(auto_recruitment_game.state.population) == automatic_arrivals)
 	assert(auto_recruitment_game.state.citizen_requests.is_empty())
-	assert(auto_recruitment_game.state.citizens.size() == 6)
+	assert(auto_recruitment_game.state.citizens.size() == automatic_arrivals)
 
 	# Manual mode keeps requests, and switching back to auto accepts them.
 	var manual_recruitment_game = EngineScript.new()
