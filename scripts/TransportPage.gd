@@ -86,26 +86,9 @@ static func build(owner, s):
 	_finish_card(owner, roads)
 
 	_add_separator(owner)
-	var passenger = _add_card(owner, "🚏 حمل‌ونقل شهری", "ایستگاه‌ها را برای جابه‌جایی شهروندان در سطح شهر بساز.")
-	for facility_id in ["bus_station", "taxi_station"]:
-		var facility = game.get_building_definitions().get(facility_id, {})
-		if facility.is_empty():
-			continue
-		var facility_name = str(facility.get("name", "ایستگاه"))
-		var facility_cost = int(facility.get("cost", 0))
-		var required_population = int(facility.get("unlock", 0))
-		var required_level = int(facility.get("level_unlock", 1))
-		var facility_locked = city_level < required_level or population < required_population
-		var facility_affordable = available_money >= facility_cost
-		owner._add_label("%s  |  ساخته‌شده: %d" % [facility_name, game.get_building_count(facility_id)], 16)
-		owner._add_label("هزینه: %d سکه    |    زمین: %d قطعه    |    نیروی کار: %d نفر" % [facility_cost, game.get_land_size(facility_id), int(facility.get("jobs", 0))], 14)
-		if facility_locked:
-			owner._add_label("🔒 نیازمند سطح %d و جمعیت %d نفر" % [required_level, required_population], 14)
-		elif not facility_affordable:
-			owner._add_label("موجودی آزاد برای ساخت کافی نیست؛ کمبود: %d سکه" % (facility_cost - available_money), 14)
-		var facility_button = owner._add_button("ساخت " + facility_name + (" 🔒" if facility_locked else ""), owner, "build_transport_facility", [facility_id])
-		# Keep locked buttons visually identical and clickable so the game explains the unlock rule.
-		facility_button.disabled = not facility_affordable
+	var passenger = _add_card(owner, "🚏 حمل‌ونقل شهری", "ایستگاه‌ها روی قطعه‌های نقشه و از مسیر ساخت‌وساز ساخته می‌شوند.")
+	owner._add_label("ایستگاه اتوبوس: %d    |    ایستگاه تاکسی: %d" % [bus_count, taxi_count], 16)
+	owner._add_label("برای ساخت ایستگاه اتوبوس یا تاکسی، از ساخت‌وساز ← حمل‌ونقل استفاده کن.", 14)
 	_finish_card(owner, passenger)
 
 	_add_separator(owner)
