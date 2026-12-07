@@ -59,7 +59,7 @@ static func order_import(engine, city_id, resource_id, requested_amount):
 	if not engine.TRADE_CITIES.has(city_id) or not engine.RESOURCES.has(resource_id) or requested_amount <= 0:
 		return {"ok":false,"message":"سفارش واردات نامعتبر است."}
 	var city = engine.TRADE_CITIES[city_id]
-	var city_stock = state.city_export_stock.get(city_id, city.supply)
+	var city_stock = state.city_export_stock.get(city_id, city.supply.duplicate(true))
 	var available = int(city_stock.get(resource_id, 0))
 	var amount = min(min(int(requested_amount), available), engine.get_transport_capacity_remaining())
 	if amount <= 0:
@@ -269,7 +269,7 @@ static func trade_with_city(engine, city_id, resource_id, requested_amount):
 	var city = engine.TRADE_CITIES[city_id]
 	if int(city.demand.get(resource_id, 0)) <= 0:
 		return {"ok":false,"message":city.name+" به این کالا نیازی ندارد و آن را نمی‌پذیرد."}
-	var demand_by_resource = state.trade_demand_remaining.get(city_id, city.demand)
+	var demand_by_resource = state.trade_demand_remaining.get(city_id, city.demand.duplicate(true))
 	var demand = int(demand_by_resource.get(resource_id, 0))
 	if demand <= 0:
 		return {"ok":false,"message":city.name+" سهمیه خرید این کالا را امروز تکمیل کرده است."}
