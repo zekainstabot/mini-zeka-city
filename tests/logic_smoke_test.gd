@@ -335,6 +335,8 @@ func _init():
 
 	engagement_game.state.level = 2
 	engagement_game.state.population = 12
+	# Keep this test independent from costs paid by earlier emergency scenarios.
+	engagement_game.state["money"] = 10000
 	engagement_game.state.buildings.append({"id":"small_park","workers":0,"balance":0})
 	assert(bool(engagement_game.start_landmark_project("grand_tower").get("ok", false)))
 	var first_landmark_stage = engagement_game.get_landmark_project_status()
