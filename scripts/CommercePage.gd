@@ -14,16 +14,15 @@ static func build(owner, s):
 			var market_stock = int(s.market_stock.get(id,0))
 			var buy_price = game.get_market_price(id,"buy")
 			var sell_price = game.get_market_price(id,"sell")
-			owner._add_label("%s | انبار: %d | بازار: %d/۱۰۰ | خرید: %d | فروش: %d" % [d.name,stock,market_stock,buy_price,sell_price])
+			owner._add_label("%s | موجودی انبار: %d | موجودی بازار: %d/۱۰۰ | خرید: %d | فروش: %d" % [d.name,stock,market_stock,buy_price,sell_price])
 			var buy_max = min(int(s.market_stock.get(id,0)), min(game.get_free_storage(), int(floor(float(game.get_available_money()) / max(1,buy_price)))))
-			var buy_slider = _add_quantity_slider(owner, "مقدار خرید "+d.name, buy_max)
-			var buy_button = owner._add_button("خرید "+d.name, owner, "buy_item_from_slider", [id,buy_slider])
-			buy_button.disabled = buy_max <= 0
 			var treasury_room = max(0, game.get_treasury_capacity() - int(s.money))
 			var sell_max = min(stock, min(max(0,100-int(s.market_stock.get(id,0))), int(floor(float(treasury_room) / max(1,sell_price)))))
-			var sell_slider = _add_quantity_slider(owner, "مقدار فروش "+d.name, sell_max)
-			var sell_button = owner._add_button("فروش "+d.name, owner, "sell_item_from_slider", [id,sell_slider])
-			sell_button.disabled = sell_max <= 0
+			var target_min = stock - sell_max
+			var target_max = stock + buy_max
+			var target_slider = _add_inventory_target_slider(owner, str(d.name), stock, target_min, target_max)
+			var trade_button = owner._add_button("اعمال مقدار انتخاب‌شده", owner, "apply_resource_target_from_slider", [id,target_slider])
+			trade_button.disabled = target_min == target_max
 	owner._add_button(("▼ " if owner.commerce_section_expanded.export else "▶ ") + "صادرات به استان‌ها", owner, "_toggle_commerce_section", ["export"])
 	if owner.commerce_section_expanded.export:
 		var trade_ids = game.get_daily_trade_city_ids()
@@ -173,5 +172,41 @@ static func _add_quantity_slider(owner, caption, maximum):
 	parent.add_child(card)
 	slider.value_changed.connect(func(value):
 		value_label.text = owner.PersianText.reshaper(caption + " : %d از %d" % [int(round(value)), safe_maximum])
+	)
+	return slider
+
+
+static func _add_inventory_target_slider(owner, resource_name, current, minimum, maximum):
+	var card = PanelContainer.new()
+	card.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	var layout = VBoxContainer.new()
+	layout.add_theme_constant_override("separation", 4)
+	card.add_child(layout)
+	var value_label = Label.new()
+	value_label.text = owner.PersianText.reshaper("مقدار نهایی %s: %d (موجودی فعلی: %d)" % [resource_name,current,current])
+	value_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
+	owner._apply_font(value_label, 15)
+	layout.add_child(value_label)
+	var slider = HSlider.new()
+	slider.min_value = minimum
+	slider.max_value = max(minimum, maximum)
+	slider.step = 1
+	slider.value = current
+	slider.custom_minimum_size = Vector2(0, 58)
+	slider.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	slider.focus_mode = Control.FOCUS_NONE
+	slider.editable = maximum > minimum
+	layout.add_child(slider)
+	var range_label = Label.new()
+	range_label.text = owner.PersianText.reshaper("حداقل: %d                                      حداکثر: %d" % [minimum,maximum])
+	range_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	owner._apply_font(range_label, 12)
+	layout.add_child(range_label)
+	var parent = owner.active_section_container if owner.active_section_container != null else owner.content
+	parent.add_child(card)
+	slider.value_changed.connect(func(value):
+		var target = int(round(value))
+		var action = "بدون تغییر" if target == current else ("خرید %d واحد" % (target-current) if target > current else "فروش %d واحد" % (current-target))
+		value_label.text = owner.PersianText.reshaper("مقدار نهایی %s: %d | %s" % [resource_name,target,action])
 	)
 	return slider
