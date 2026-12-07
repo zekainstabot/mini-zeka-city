@@ -737,6 +737,7 @@ func _init():
 	chain_game.new_game()
 	chain_game.state.level = 4
 	chain_game.state.buildings.append({"id":"normal_house","workers":0,"balance":0})
+	chain_game.state.buildings.append({"id":"small_warehouse","workers":0,"balance":0})
 	chain_game.state.population = 4
 	chain_game._sync_population()
 	chain_game.CitizenSociety.new().ensure_state(chain_game)
