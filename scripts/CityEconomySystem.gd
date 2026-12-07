@@ -170,9 +170,6 @@ static func end_day(engine, is_offline=false, persist=true):
 		var amount = int(data.get("amount", 0))
 		if required_workers > 0:
 			amount = max(1, int(floor(float(amount) * float(workers) / float(required_workers))))
-		var output_rule = engine.get_storage_rule(output)
-		if int(state.resources.get(output,0)) < int(output_rule.get("target",40)) and str(output_rule.get("low_action","market")) == "factory":
-			amount = int(ceil(float(amount) * 1.5))
 		if str(building.id) == "woodcutter" and int(state.forest_trees) <= 0:
 			report.append("چوب‌بری متوقف شد؛ جنگل برای رشد دوباره درخت‌ها به زمان نیاز دارد.")
 			continue
@@ -204,13 +201,9 @@ static func end_day(engine, is_offline=false, persist=true):
 		report.append("هفته رونق بازار: %d سکه درآمد اضافه از کسب‌وکارها." % weekly_business_bonus)
 	if str(weekly_event.get("id", "")) == "festival_week":
 		state["satisfaction"] = int(clamp(int(state.get("satisfaction", 50)) + 1, 0, 100))
-	# Apply each warehouse threshold after today's production.
-	var treasury_before_storage_rules = int(state.get("money", 0))
-	for storage_resource_id in engine.RESOURCES.keys():
-		var storage_result = engine.apply_storage_rule(str(storage_resource_id), false)
-		if bool(storage_result.get("ok",false)) and str(storage_result.get("message","")).find("خریداری شد") >= 0:
-			report.append(str(storage_result.message))
-	var storage_rule_cashflow = int(state.get("money", 0)) - treasury_before_storage_rules
+	# Warehouse stock is changed only by player actions and normal production.
+	# No automatic buy/sell thresholds run at day end.
+	var storage_rule_cashflow = 0
 
 	# Resource trading is manual; daily simulation never sells warehouse stock automatically.
 	# Transfer business profits automatically, but preserve any amount the treasury cannot accept.
