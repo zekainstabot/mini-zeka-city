@@ -777,11 +777,13 @@ func _normalize_state():
 	for district_id in state.district_road_cells.keys():
 		var clean_cells = []
 		var seen_cells = {}
-		for cell_index in state.district_road_cells[district_id]:
-			var index_value = int(cell_index)
-			if index_value >= 0 and index_value < 50 and not seen_cells.has(index_value):
-				seen_cells[index_value] = true
-				clean_cells.append(index_value)
+		var raw_cells = state.district_road_cells[district_id]
+		if raw_cells is Array:
+			for cell_index in raw_cells:
+				var index_value = int(cell_index)
+				if index_value >= 0 and index_value < 50 and not seen_cells.has(index_value):
+					seen_cells[index_value] = true
+					clean_cells.append(index_value)
 		state.district_road_cells[district_id] = clean_cells
 	if not state.has("transport_used_today"):
 		state["transport_used_today"] = 0
