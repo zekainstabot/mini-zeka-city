@@ -238,8 +238,6 @@ static func _add_building_category_items(owner, category):
 		var data = definitions[id]
 		if str(id) == "fish_lake":
 			continue
-		if category == "همه" and str(data.get("category","")) == "حمل‌ونقل":
-			continue
 		if category == "ماهیگیری" and not str(id) in ["fish_lake","fishing_dock","fish_market","fish_processing_plant"]:
 			continue
 		if category != "همه" and category != "ماهیگیری" and str(data.get("category","")) != category:
