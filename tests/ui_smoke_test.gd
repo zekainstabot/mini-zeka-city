@@ -186,7 +186,11 @@ func _run_tests():
 		if page == "audio":
 			assert(main.content.get_child_count() >= 18)
 		if page == "help":
-			assert(main.content.get_child_count() > 30)
+			# The default quick guide is intentionally compact; verify it, then
+			# switch to the full guide before checking the larger section count.
+			assert(main.content.get_child_count() >= 10, "Quick help guide is missing its core steps")
+			main._toggle_help_mode()
+			assert(main.content.get_child_count() > 30, "Full help guide is missing detailed sections")
 		print("UI TEST: page %s ready (%d controls)" % [page, main.content.get_child_count()])
 	main.show_page("report")
 	assert(main.content.find_child("ReportFilter_finance", true, false) is Button, "Report finance filter is missing")
