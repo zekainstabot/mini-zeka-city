@@ -571,6 +571,10 @@ func _init():
 	# Citizen service requests are district-based, persistent, and do not flood the inbox.
 	var district_report_game = EngineScript.new()
 	district_report_game.new_game()
+	# Service complaints require an inhabited district; an empty new city has no residents to report.
+	district_report_game.state.buildings.append({"id":"small_house","workers":0,"balance":0})
+	district_report_game.state.population = 1
+	district_report_game._sync_population()
 	assert(district_report_game.check_citizen_reports())
 	assert(district_report_game.state.active_service_report_keys.size() == 1)
 	var first_service_report_key = str(district_report_game.state.active_service_report_keys[0])
