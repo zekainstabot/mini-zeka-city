@@ -445,26 +445,26 @@ static func _district_building_group(engine, building_id):
 
 static func _district_can_accept(engine, district, building_id):
 	var district_id = str(district.get("id", ""))
-	var district_index = -1
-	for i in range(engine.state.get("districts", []).size()):
-		if str(engine.state.districts[i].get("id", "")) == district_id:
-			district_index = i
-			break
-	if district_index >= 0:
-		var purchased_parcels = clampi(int(engine.state.get("land_owned", 10)) - int(engine.state.get("industrial_land_owned", 0)) - district_index * 50, 0, 50)
-		var used_area = 0
-		for collection_name in ["buildings", "constructions", "private_businesses"]:
-			for item in engine.state.get(collection_name, []):
-				if str(item.get("district_id", "")) != district_id:
-					continue
-				if collection_name == "private_businesses" and bool(item.get("rented_municipal", false)):
-					continue
-				var item_id = str(item.get("building_id", item.get("id", "")))
-				used_area += engine.get_land_size(item_id)
-		var road_cells = engine.state.get("district_road_cells", {}).get(district_id, [])
-		used_area += road_cells.size() if road_cells is Array else 0
-		if used_area + engine.get_land_size(str(building_id)) > purchased_parcels:
-			return false
+	var road_cells = engine.state.get("district_road_cells", {}).get(district_id, [])
+	if road_cells is Array and not road_cells.is_empty():
+		var district_index = -1
+		for i in range(engine.state.get("districts", []).size()):
+			if str(engine.state.districts[i].get("id", "")) == district_id:
+				district_index = i
+				break
+		if district_index >= 0:
+			var purchased_parcels = clampi(int(engine.state.get("land_owned", 10)) - int(engine.state.get("industrial_land_owned", 0)) - district_index * 50, 0, 50)
+			var used_area = road_cells.size()
+			for collection_name in ["buildings", "constructions", "private_businesses"]:
+				for item in engine.state.get(collection_name, []):
+					if str(item.get("district_id", "")) != district_id:
+						continue
+					if collection_name == "private_businesses" and bool(item.get("rented_municipal", false)):
+						continue
+					var item_id = str(item.get("building_id", item.get("id", "")))
+					used_area += engine.get_land_size(item_id)
+			if used_area + engine.get_land_size(str(building_id)) > purchased_parcels:
+				return false
 	var group = engine._district_building_group(building_id)
 	match group:
 		"residential":
