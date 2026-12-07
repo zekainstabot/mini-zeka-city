@@ -4076,19 +4076,6 @@ func import_from_city(city_id, resource_id, amount):
 	show_page("commerce")
 	_show_message(result.message)
 
-func make_import_contract(city_id, resource_id, amount, days):
-	var result = game.create_import_contract(city_id, resource_id, amount, days)
-	show_page("commerce")
-	_show_message(result.message)
-
-func make_import_contract_from_slider(city_id, slider, days):
-	make_import_contract(city_id, "wood", int(round(slider.value)), days)
-
-func cancel_import(index):
-	var result = game.cancel_import_contract(index)
-	show_page("commerce")
-	_show_message(result.message)
-
 func export_to_city(city_id, resource_id, amount):
 	var result = game.trade_with_city(city_id, resource_id, amount)
 	show_page("commerce")
