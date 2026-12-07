@@ -22,7 +22,8 @@ static func build(owner, s):
 		var filter_button = Button.new()
 		filter_button.name = "ReportFilter_" + str(filter_data.id)
 		filter_button.text = owner.PersianText.reshaper(str(filter_data.label))
-		filter_button.custom_minimum_size = Vector2(88, 42)
+		filter_button.custom_minimum_size = Vector2(112 if str(filter_data.id) == "citizens" else 88, 42)
+		filter_button.autowrap_mode = TextServer.AUTOWRAP_OFF
 		owner._apply_font(filter_button, 14)
 		owner._style_button(filter_button, str(owner.report_filter_category) == str(filter_data.id))
 		filter_button.pressed.connect(Callable(owner, "_set_report_filter").bind(str(filter_data.id)))
