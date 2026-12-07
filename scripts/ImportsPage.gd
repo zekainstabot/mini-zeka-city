@@ -1,6 +1,6 @@
 extends RefCounted
 
-# Builds intercity imports, shipments, and supply contracts.
+# Builds one-time intercity imports and shipment tracking.
 static func build(owner, s):
 	var game = owner.game
 	owner._add_label(" واردات و حمل‌ونقل بین‌شهری", 22)
@@ -25,17 +25,3 @@ static func build(owner, s):
 		var shipment_resource = game.get_resource_definitions().get(str(shipment.get("resource_id","")),{"name":"کالای نامشخص"})
 		owner._add_label("#%d | %s | %d واحد %s | تحویل روز %d" % [int(shipment.get("id",0)),shipment_city.name,int(shipment.get("amount",0)),shipment_resource.name,int(shipment.get("arrival_day",0))],15)
 	owner._add_label("آخرین سفارش: "+str(s.get("last_import_report","")),15)
-	owner._add_label(" قراردادهای واردات:",18)
-	if s.import_contracts.is_empty():
-		owner._add_label("قرارداد فعالی ثبت نشده است.")
-	for contract_index in range(s.import_contracts.size()):
-		var contract = s.import_contracts[contract_index]
-		var contract_city = game.get_import_cities().get(str(contract.get("city_id","")),{"name":"نامشخص"})
-		var contract_resource = game.get_resource_definitions().get(str(contract.get("resource_id","")),{"name":"نامشخص"})
-		var active_label = "فعال" if bool(contract.get("active",false)) else "پایان‌یافته/لغوشده"
-		owner._add_label("%s | %s | روزانه %d واحد | %d روز باقی‌مانده | %s" % [contract_city.name,contract_resource.name,int(contract.get("daily_amount",0)),int(contract.get("days_left",0)),active_label],15)
-		if bool(contract.get("active",false)):
-			owner._add_button("لغو قرارداد "+contract_resource.name,owner,"cancel_import",[contract_index])
-	for city_id in game.get_import_cities().keys():
-		var city = game.get_import_cities()[city_id]
-		owner._add_button("قرارداد ۷ روزه: ۲ واحد چوب از "+city.name,owner,"make_import_contract",[city_id,"wood",2,7])
