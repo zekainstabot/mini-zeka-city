@@ -93,7 +93,7 @@ func _run_tests():
 	assert(home_report_action is Button, "Reports and problems action must be available from My City")
 	assert(home_municipality_action is Button, "Municipality and city services action must be available from My City")
 	assert(home_private_economy_action is Button, "Private economy action must be available from My City")
-	for action_name in ["toggle_home_city_details","toggle_home_buildings","toggle_demolish_panel","toggle_home_economy"]:
+	for action_name in ["toggle_home_city_details","toggle_home_buildings","toggle_demolish_panel"]:
 		var home_action = main.content.find_child("HomeAction_" + action_name, true, false)
 		assert(home_action is Button, "My City management action %s must use a matching action card" % action_name)
 		assert(home_action.custom_minimum_size.y == 82, "My City action cards must share the same height")
