@@ -66,6 +66,10 @@ static func build(owner, s):
 				# Residential has only one category, so show its buildings immediately.
 				owner._add_label("ساختمان‌های مسکونی", 18)
 				owner._add_building_category_items("خانه‌ها")
+			elif group_name == "انبارها":
+				# Warehouses also have a single category; skip the redundant submenu.
+				owner._add_label("ساختمان‌های انبار", 18)
+				owner._add_building_category_items("انبارها")
 			else:
 				owner._add_label("زیرگروه‌های " + group_name, 18)
 				for category in building_groups[group_name]:
