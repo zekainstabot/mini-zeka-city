@@ -515,6 +515,13 @@ func _init():
 	assert(int(migration_game.state.trade_proposals_day) == 0)
 	assert(not migration_game.state.has("storage_rules"))
 
+	# Version-19 market stock can legitimately exceed ten after player sales;
+	# only the legacy untouched default of 60 is converted.
+	var current_market_game = EngineScript.new()
+	current_market_game.state = {"version":19,"buildings":[],"citizens":[],"resources":{},"market_stock":{"food":60}}
+	current_market_game._normalize_state()
+	assert(int(current_market_game.state.market_stock.food) == 60)
+
 	# The municipal hall unlocks municipal controls and starts the private economy.
 	var civic_gate_game = EngineScript.new()
 	civic_gate_game.new_game()
