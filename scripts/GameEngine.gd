@@ -1419,6 +1419,14 @@ func get_daily_trade_city_ids():
 	return TradeSystem.get_daily_trade_city_ids(self)
 
 
+func ensure_trade_proposals():
+	TradeSystem.ensure_trade_proposals(self)
+
+
+func respond_trade_proposal(proposal_id, accept):
+	return TradeSystem.respond_trade_proposal(self, proposal_id, accept)
+
+
 func get_trade_export_price(city_id, resource_id):
 	return TradeSystem.get_trade_export_price(self, city_id, resource_id)
 
