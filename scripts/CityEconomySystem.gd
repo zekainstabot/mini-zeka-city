@@ -321,7 +321,6 @@ static func end_day(engine, is_offline=false, persist=true):
 	state.day += 1
 	state.transport_used_today = 0
 	engine._process_trade_arrivals(report)
-	engine._dispatch_import_contracts(report)
 	# Neighboring provinces restore part of their exportable production each day.
 	engine._restock_provincial_trade_supply()
 	var xp_earned = engine.get_daily_xp_gain()
