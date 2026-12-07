@@ -744,6 +744,7 @@ func _normalize_state():
 		state["trade_shipments"] = []
 	# Import contracts were removed; one-time orders and in-transit shipments remain.
 	state.erase("import_contracts")
+	state.erase("storage_rules")
 	if not state.has("last_import_report"):
 		state["last_import_report"] = "هنوز محموله‌ای سفارش داده نشده است."
 	if not state.has("clock_last_unix"):
