@@ -152,7 +152,7 @@ func _sync_rival_cities():
 
 func new_game():
 	state = {
-		"version": 18,
+		"version": 19,
 		"city_name": "",
 		"districts": [],
 		"day": 1,
@@ -251,7 +251,7 @@ func load_game():
 	test_json_conv.parse(file.get_as_text())
 	var parsed = test_json_conv.get_data()
 	file.close()
-	if typeof(parsed) != TYPE_DICTIONARY or int(parsed.get("version", 0)) < 1 or int(parsed.get("version", 0)) > 18:
+	if typeof(parsed) != TYPE_DICTIONARY or int(parsed.get("version", 0)) < 1 or int(parsed.get("version", 0)) > 19:
 		return false
 	state = parsed
 	state["city_name"] = str(state.get("city_name", "")).strip_edges()
