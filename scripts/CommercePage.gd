@@ -19,13 +19,17 @@ static func build(owner, s):
 			var stock = int(s.resources.get(id,0))
 			var market_stock = int(s.market_stock.get(id,0))
 			var buy_price = game.get_market_price(id,"buy")
+			var sell_price = game.get_market_price(id,"sell")
 			var buy_max = min(market_stock, min(game.get_free_storage(), int(floor(float(game.get_available_money()) / max(1,buy_price)))))
+			var market_room = max(0, 100 - market_stock)
+			var treasury_room = max(0, game.get_treasury_capacity() - int(s.money))
+			var sell_max = min(stock, min(market_room, int(floor(float(treasury_room) / max(1,sell_price)))))
 			var card = Button.new()
 			card.custom_minimum_size = Vector2(0, 112)
 			card.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-			card.text = owner.PersianText.reshaper("%s\nانبار: %d | بازار: %d\nقیمت هر واحد: %d" % [d.name,stock,market_stock,buy_price])
+			card.text = owner.PersianText.reshaper("%s\nانبار: %d | بازار: %d\nخرید: %d | فروش: %d" % [d.name,stock,market_stock,buy_price,sell_price])
 			card.add_theme_font_size_override("font_size", 15)
-			card.disabled = buy_max <= 0
+			card.disabled = buy_max <= 0 and sell_max <= 0
 			card.pressed.connect(owner.open_domestic_resource_purchase.bind(str(id)))
 			market_grid.add_child(card)
 		owner._add_label("برای خرید، کارت منبع موردنظر را لمس کن.", 14)
