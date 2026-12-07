@@ -1261,10 +1261,10 @@ func _create_bottom_navigation(parent: VBoxContainer, compact_layout: bool):
 		icon_label.text = str(entry.icon)
 		icon_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 		icon_label.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
-		icon_label.custom_minimum_size = Vector2(0, 38)
+		icon_label.custom_minimum_size = Vector2(0, 44)
 		icon_label.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		icon_label.mouse_filter = Control.MOUSE_FILTER_IGNORE
-		icon_label.add_theme_font_size_override("font_size", 34)
+		icon_label.add_theme_font_size_override("font_size", 40)
 		nav_stack.add_child(icon_label)
 		var caption_label = Label.new()
 		caption_label.name = "BottomNavCaption"
@@ -1272,12 +1272,12 @@ func _create_bottom_navigation(parent: VBoxContainer, compact_layout: bool):
 		caption_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 		caption_label.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
 		caption_label.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-		caption_label.clip_text = true
+		caption_label.clip_text = false
 		caption_label.autowrap_mode = TextServer.AUTOWRAP_OFF
-		caption_label.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
+		caption_label.text_overrun_behavior = TextServer.OVERRUN_NO_TRIMMING
 		caption_label.add_theme_color_override("font_color", Color("#e5edf5"))
-		caption_label.add_theme_font_size_override("font_size", 11)
-		_apply_font(caption_label, 11)
+		caption_label.add_theme_font_size_override("font_size", 14 if get_viewport_rect().size.x >= 400.0 else 13)
+		_apply_font(caption_label, 14 if get_viewport_rect().size.x >= 400.0 else 13)
 		nav_stack.add_child(caption_label)
 		var target_page = str(entry.page)
 		button.pressed.connect(func():
