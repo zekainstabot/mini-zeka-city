@@ -4110,6 +4110,18 @@ func buy_item_from_slider(id, slider):
 func sell_item_from_slider(id, slider):
 	sell_item(id, int(round(slider.value)))
 
+func apply_resource_target_from_slider(id, slider):
+	var current_amount = int(game.state.resources.get(id, 0))
+	var target_amount = int(round(slider.value))
+	var difference = target_amount - current_amount
+	var result = {"ok":true,"message":"موجودی بدون تغییر ماند."}
+	if difference > 0:
+		result = game.buy_resource(id, difference)
+	elif difference < 0:
+		result = game.sell_resource(id, -difference)
+	show_page("commerce")
+	_show_message(result.message)
+
 func export_from_slider(city_id, resource_id, slider):
 	export_to_city(city_id, resource_id, int(round(slider.value)))
 
