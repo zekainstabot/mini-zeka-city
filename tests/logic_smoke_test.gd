@@ -551,7 +551,9 @@ func _init():
 	# District service capacity reaches neighboring districts, but never exceeds its resident capacity.
 	var district_service_game = EngineScript.new()
 	district_service_game.new_game()
-	for house_index in range(19):
+	# Twenty houses fill the first district's residential quota; the 21st
+	# belongs to the neighboring district and provides the final two residents.
+	for house_index in range(21):
 		district_service_game.state.buildings.append({"id":"small_house","workers":0,"balance":0})
 	district_service_game.state.buildings.append({"id":"hospital","workers":0,"balance":0})
 	district_service_game.state.population = 42
