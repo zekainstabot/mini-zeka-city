@@ -33,6 +33,18 @@ static func build(owner, s):
 		owner._add_button("← بازگشت به توسعه شهر", owner, "show_page", ["development"])
 		owner._add_building_category_items("انبارها")
 		return
+	if owner.selected_building_group in ["اقتصادی", "عمومی"]:
+		var direct_categories = {
+			"اقتصادی": ["کشاورزی", "ماهیگیری", "معادن", "کارخانه‌ها", "کسب‌وکارها"],
+			"عمومی": ["خدمات شهری", "تفریح و فرهنگ"]
+		}
+		var group_title = "اقتصادی و تولید" if owner.selected_building_group == "اقتصادی" else "خدمات و امکانات عمومی"
+		owner._add_label(group_title, 22)
+		owner._add_button("← بازگشت به توسعه شهر", owner, "show_page", ["development"])
+		for category in direct_categories[owner.selected_building_group]:
+			owner._add_label("── " + category + " ──", 18)
+			owner._add_building_category_items(category)
+		return
 	owner._add_label("ساخت‌وساز شهر", 22)
 	var building_groups = {
 		"مسکونی":["خانه‌ها"],
