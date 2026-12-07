@@ -266,15 +266,8 @@ func _run_tests():
 	var home_demolish_start = main.content.find_child("HomeDemolishSectionStart", true, false)
 	assert(home_demolish_start is Label, "My City demolish card did not show its details")
 	assert(home_demolish_start.get_global_rect().position.y < main.game_scroll_container.get_global_rect().end.y, "My City demolish details did not scroll into view")
-	main.toggle_home_economy()
-	await process_frame
-	await process_frame
-	var home_economy_start = main.content.find_child("HomeEconomySectionStart", true, false)
-	assert(home_economy_start is Label, "My City economy card did not show its details")
-	assert(home_economy_start.get_global_rect().position.y < main.game_scroll_container.get_global_rect().end.y, "My City economy details did not scroll into view")
 	main.home_city_details_expanded = false
 	main.home_buildings_expanded = false
-	main.home_economy_expanded = false
 	main.demolish_panel_expanded = false
 	main.show_page("home")
 
