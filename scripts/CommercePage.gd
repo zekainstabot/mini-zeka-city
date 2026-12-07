@@ -32,36 +32,23 @@ static func build(owner, s):
 	owner._add_button(("▼ " if owner.commerce_section_expanded.export else "▶ ") + "تجارت استانی", owner, "_toggle_commerce_section", ["export"])
 	if owner.commerce_section_expanded.export:
 		game.ensure_trade_proposals()
-		owner._add_label("صادرات | ۳ پیشنهاد خرید از تو در استان‌های همسایه", 17)
+		owner._add_label("صادرات | پیشنهادهای خرید استان‌های همسایه", 17)
 		var pending_export_count = 0
 		for proposal in s.get("trade_proposals", []):
 			if str(proposal.get("kind","")) != "export" or str(proposal.get("status","pending")) != "pending":
 				continue
 			pending_export_count += 1
-			var city = game.get_trade_cities().get(str(proposal.get("city_id","")), {"name":"استان"})
-			var resource = game.get_resource_definitions().get(str(proposal.get("resource_id","")), {"name":"کالا"})
-			var available_units = int(s.resources.get(str(proposal.get("resource_id","")), 0))
-			var sell_amount = min(int(proposal.get("amount",0)), available_units)
-			var total = sell_amount * int(proposal.get("unit_price",0))
-			owner._add_label("%s تا %d واحد %s می‌خرد؛ موجودی تو: %d | فروش فعلی: %d واحد | درآمد احتمالی: %d سکه." % [city.name,int(proposal.get("amount",0)),resource.name,available_units,sell_amount,total],16)
-			var accept = owner._add_button("قبول پیشنهاد",owner,"respond_to_trade_proposal",[int(proposal.id),true])
-			accept.disabled = sell_amount <= 0
-			var reject = owner._add_button("رد پیشنهاد",owner,"respond_to_trade_proposal",[int(proposal.id),false])
+			_add_trade_proposal_card(owner, s, proposal, true)
 		if pending_export_count == 0:
 			owner._add_label("فعلاً پیشنهاد صادراتی تازه‌ای نداری.",15)
 		owner._add_label("آخرین وضعیت صادرات: "+str(s.get("last_trade_report","هنوز پیشنهادی بررسی نشده است.")),15)
-		owner._add_label("واردات | ۳ پیشنهاد فروش از استان‌های همسایه به تو", 17)
+		owner._add_label("واردات | پیشنهادهای فروش استان‌های همسایه", 17)
 		var pending_import_count = 0
 		for proposal in s.get("trade_proposals", []):
 			if str(proposal.get("kind","")) != "import" or str(proposal.get("status","pending")) != "pending":
 				continue
 			pending_import_count += 1
-			var city = game.get_import_cities().get(str(proposal.get("city_id","")), {"name":"استان","travel_days":1})
-			var resource = game.get_resource_definitions().get(str(proposal.get("resource_id","")), {"name":"کالا"})
-			var total = int(proposal.get("amount",0)) * int(proposal.get("unit_price",0))
-			owner._add_label("%s پیشنهاد فروش %d واحد %s را با قیمت واحد %d سکه داده است. هزینه کالا: %d سکه + ۱۰٪ کرایه حمل | زمان حمل: %d روز." % [city.name,int(proposal.get("amount",0)),resource.name,int(proposal.get("unit_price",0)),total,int(city.get("travel_days",1))],16)
-			var accept = owner._add_button("قبول پیشنهاد",owner,"respond_to_trade_proposal",[int(proposal.id),true])
-			var reject = owner._add_button("رد پیشنهاد",owner,"respond_to_trade_proposal",[int(proposal.id),false])
+			_add_trade_proposal_card(owner, s, proposal, false)
 		if pending_import_count == 0:
 			owner._add_label("فعلاً پیشنهاد وارداتی تازه‌ای نداری.",15)
 		owner._add_label("آخرین وضعیت واردات: "+str(s.get("last_import_report","هنوز سفارشی ثبت نشده است.")),15)
@@ -75,3 +62,40 @@ static func build(owner, s):
 			owner._add_label("#%d | %s | %d واحد %s | تحویل روز %d" % [int(shipment.get("id",0)),shipment_city.name,int(shipment.get("amount",0)),shipment_resource.name,int(shipment.get("arrival_day",0))],15)
 		owner._add_label("آخرین سفارش: "+str(s.get("last_import_report","")),15)
 
+
+
+static func _add_trade_proposal_card(owner, state, proposal, is_export):
+	var game = owner.game
+	var city_id = str(proposal.get("city_id",""))
+	var resource_id = str(proposal.get("resource_id",""))
+	var city = (game.get_trade_cities() if is_export else game.get_import_cities()).get(city_id, {"name":"استان","travel_days":1})
+	var resource = game.get_resource_definitions().get(resource_id, {"name":"کالا"})
+	var amount = int(proposal.get("amount",0))
+	var unit_price = int(proposal.get("unit_price",0))
+	var total = amount * unit_price
+	var detail = VBoxContainer.new()
+	detail.add_theme_constant_override("separation", 3)
+	var heading = Label.new()
+	heading.text = "%s | %s" % [city.get("name","استان"), "صادرات" if is_export else "واردات"]
+	heading.add_theme_font_size_override("font_size", 16)
+	detail.add_child(heading)
+	var summary = Label.new()
+	if is_export:
+		var available = int(state.resources.get(resource_id,0))
+		var sell_amount = min(amount, available)
+		summary.text = "%s | درخواست: %d واحد | موجودی شهر: %d | درآمد: %d سکه" % [resource.get("name","کالا"),amount,available,sell_amount * unit_price]
+	else:
+		var shipping = int(ceil(float(total) * 0.1))
+		summary.text = "%s | مقدار: %d واحد | کالا: %d سکه | حمل: %d سکه | زمان: %d روز" % [resource.get("name","کالا"),amount,total,shipping,int(city.get("travel_days",1))]
+	summary.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	detail.add_child(summary)
+	var open_button = Button.new()
+	open_button.text = "مشاهده جزئیات و تصمیم‌گیری"
+	open_button.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	open_button.pressed.connect(owner.open_trade_proposal_detail.bind(int(proposal.get("id",0))))
+	detail.add_child(open_button)
+	var card = PanelContainer.new()
+	card.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	card.add_child(detail)
+	var parent = owner.active_section_container if owner.active_section_container != null else owner.content
+	parent.add_child(card)
