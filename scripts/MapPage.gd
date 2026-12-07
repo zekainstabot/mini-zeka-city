@@ -794,15 +794,24 @@ static func _purchase_industrial_parcel(owner):
 
 
 static func _add_empty_city(owner, parent):
+	# The starter city has no district tiles yet, but its central main road
+	# already exists and remains visible as the city grows.
+	var city_row = HBoxContainer.new()
+	city_row.name = "EmptyCityRoadRow"
+	city_row.add_theme_constant_override("separation", 6)
+	city_row.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	parent.add_child(city_row)
+
 	var empty = PanelContainer.new()
-	empty.custom_minimum_size.y = 205
+	empty.custom_minimum_size = Vector2(0, 205)
+	empty.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	var style = StyleBoxFlat.new()
 	style.bg_color = Color("#24483f")
 	style.border_color = Color("#527565")
 	style.set_border_width_all(1)
 	style.set_corner_radius_all(10)
 	empty.add_theme_stylebox_override("panel", style)
-	parent.add_child(empty)
+	city_row.add_child(empty)
 	var label = Label.new()
 	label.text = owner.PersianText.reshaper("🌱
 
@@ -815,6 +824,7 @@ static func _add_empty_city(owner, parent):
 	owner._apply_font(label, 13)
 	label.add_theme_color_override("font_color", Color("#d1fae5"))
 	empty.add_child(label)
+	city_row.add_child(_make_vertical_road(owner, 0))
 
 
 static func _count_residential_buildings(owner):
