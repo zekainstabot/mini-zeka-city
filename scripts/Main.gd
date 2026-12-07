@@ -4134,9 +4134,18 @@ func open_domestic_resource_purchase(resource_id):
 	slider.min_value = 1
 	slider.max_value = maximum
 	slider.step = 1
-	slider.value = min(1, maximum)
+	slider.value = maximum
 	slider.custom_minimum_size = Vector2(260, 42)
 	layout.add_child(slider)
+	var percentage_row = HBoxContainer.new()
+	percentage_row.add_theme_constant_override("separation", 6)
+	layout.add_child(percentage_row)
+	for percentage in [25, 50, 75, 100]:
+		var percentage_button = Button.new()
+		percentage_button.text = "%d%%" % percentage
+		percentage_button.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		percentage_button.pressed.connect(set_purchase_percentage.bind(slider, maximum, percentage))
+		percentage_row.add_child(percentage_button)
 	var update_preview = func(value):
 		var amount = int(round(value))
 		quantity_label.text = "تعداد: %d واحد" % amount
@@ -4153,6 +4162,11 @@ func open_domestic_resource_purchase(resource_id):
 	)
 	get_tree().root.add_child(dialog)
 	dialog.popup_centered(Vector2i(360, 260))
+
+
+func set_purchase_percentage(slider, maximum, percentage):
+	var amount = int(round(float(maximum) * float(percentage) / 100.0))
+	slider.value = clampi(maximum if int(percentage) == 100 else max(1, amount), 1, maximum)
 
 
 func buy_item_from_slider(id, slider):
