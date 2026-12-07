@@ -109,5 +109,4 @@ static func build(owner, s):
 		card_content.add_child(details)
 		card.add_child(card_content)
 		inventory_grid.add_child(card)
-	owner._add_label("خرید و فروش منابع فقط با اقدام مستقیم تو انجام می‌شود.", 15)
 	owner._add_label("ذخیره درختان جنگل: %d / ۱۰۰" % game.get_forest_tree_count())
