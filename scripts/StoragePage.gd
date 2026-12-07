@@ -15,5 +15,55 @@ static func build(owner, s):
 			for resource_id in production_totals.keys():
 				owner._add_label("%s : %d در روز" % [str(game.get_resource_definitions()[resource_id].name), int(production_totals[resource_id])], 18)
 	owner._add_label("ظرفیت: %d | مصرف‌شده: %d | فضای خالی: %d" % [game.get_storage_capacity(), game.get_storage_used(), game.get_free_storage()])
+	owner._add_label("موجودی منابع انبار", 19)
+	var resource_icons = {
+		"stone": "🪨",
+		"iron_ore": "⛏️",
+		"wood": "🪵",
+		"lumber": "🪚",
+		"furniture": "🪑",
+		"food": "🌾",
+		"fish": "🐟",
+		"processed_fish": "🥫"
+	}
+	var inventory_grid = GridContainer.new()
+	inventory_grid.columns = 2
+	inventory_grid.add_theme_constant_override("h_separation", 8)
+	inventory_grid.add_theme_constant_override("v_separation", 8)
+	inventory_grid.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	var inventory_parent = owner.active_section_container if owner.active_section_container != null else owner.content
+	inventory_parent.add_child(inventory_grid)
+	var resource_definitions = game.get_resource_definitions()
+	for resource_id in resource_definitions.keys():
+		var definition = resource_definitions[resource_id]
+		var amount = int(s.resources.get(resource_id, 0))
+		var card = PanelContainer.new()
+		card.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		card.custom_minimum_size = Vector2(0, 100)
+		var card_content = HBoxContainer.new()
+		card_content.add_theme_constant_override("separation", 9)
+		var icon_label = Label.new()
+		icon_label.text = str(resource_icons.get(str(resource_id), "📦"))
+		icon_label.add_theme_font_size_override("font_size", 29)
+		icon_label.custom_minimum_size = Vector2(42, 0)
+		icon_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+		icon_label.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+		card_content.add_child(icon_label)
+		var details = VBoxContainer.new()
+		details.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		details.add_theme_constant_override("separation", 4)
+		var name_label = Label.new()
+		name_label.text = str(definition.get("name", "منبع"))
+		name_label.add_theme_font_size_override("font_size", 15)
+		name_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+		details.add_child(name_label)
+		var amount_label = Label.new()
+		amount_label.text = "موجودی: %d" % amount
+		amount_label.add_theme_font_size_override("font_size", 18)
+		amount_label.add_theme_color_override("font_color", Color("#0f766e"))
+		details.add_child(amount_label)
+		card_content.add_child(details)
+		card.add_child(card_content)
+		inventory_grid.add_child(card)
 	owner._add_label("خرید و فروش منابع فقط با اقدام مستقیم تو انجام می‌شود.", 15)
 	owner._add_label("ذخیره درختان جنگل: %d / ۱۰۰" % game.get_forest_tree_count())
