@@ -3374,7 +3374,7 @@ func show_satisfaction_details():
 	add_child(satisfaction_dialog_layer)
 
 	var backdrop = ColorRect.new()
-	backdrop.color = Color(0.0, 0.0, 0.0, 0.76)
+	backdrop.color = Color(0.0, 0.0, 0.0, 0.58)
 	backdrop.mouse_filter = Control.MOUSE_FILTER_STOP
 	backdrop.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	satisfaction_dialog_layer.add_child(backdrop)
@@ -3387,7 +3387,9 @@ func show_satisfaction_details():
 	var viewport_size = get_viewport_rect().size
 	var card = PanelContainer.new()
 	card.name = "SatisfactionActionCard"
-	card.custom_minimum_size = Vector2(min(560.0, viewport_size.x - 28.0), 0)
+	card.custom_minimum_size = Vector2(min(680.0, viewport_size.x * 0.94), 0)
+	card.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
+	card.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 	var card_style = StyleBoxFlat.new()
 	card_style.bg_color = Color("#172536")
 	card_style.border_color = Color("#64748b")
@@ -3402,7 +3404,7 @@ func show_satisfaction_details():
 
 	var scroll = ScrollContainer.new()
 	scroll.name = "SatisfactionActionScroll"
-	scroll.custom_minimum_size = Vector2(0, min(590.0, viewport_size.y * 0.78))
+	scroll.custom_minimum_size = Vector2(0, min(720.0, viewport_size.y * 0.84))
 	scroll.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	card.add_child(scroll)
 	var body = VBoxContainer.new()
@@ -3427,7 +3429,7 @@ func show_satisfaction_details():
 	heading.text = PersianText.reshaper("🔎 گزارش و راه‌حل رضایت شهروندان")
 	heading.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
 	heading.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	_apply_font(heading, 18)
+	_apply_font(heading, 20)
 	heading.add_theme_color_override("font_color", Color("#f8fafc"))
 	header.add_child(heading)
 
@@ -3437,7 +3439,7 @@ func show_satisfaction_details():
 	var satisfaction_label = Label.new()
 	satisfaction_label.text = PersianText.reshaper("رضایت فعلی شهر: %d از ۱۰۰" % int(state.get("satisfaction", 50)))
 	satisfaction_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
-	_apply_font(satisfaction_label, 16)
+	_apply_font(satisfaction_label, 19)
 	satisfaction_label.add_theme_color_override("font_color", Color("#fcd34d"))
 	body.add_child(satisfaction_label)
 
@@ -3445,7 +3447,7 @@ func show_satisfaction_details():
 	intro.text = PersianText.reshaper("برای هر مشکل، دکمه «ساخت» را بزن تا بدون جست‌وجو در منو، ساخت همان ساختمان شروع شود.")
 	intro.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
 	intro.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	_apply_font(intro, 14)
+	_apply_font(intro, 15)
 	intro.add_theme_color_override("font_color", Color("#cbd5e1"))
 	body.add_child(intro)
 
@@ -3460,7 +3462,25 @@ func show_satisfaction_details():
 		{"id":"leisure","label":"تفریح","building":"small_park","fallback":"playground","tier":"later"}
 	]
 	var problem_count = 0
-	for row in need_rows:
+	var ordered_need_rows = need_rows.duplicate(true)
+	ordered_need_rows.sort_custom(func(a, b):
+		return int(needs.get(str(a.get("id", "")), 60)) < int(needs.get(str(b.get("id", "")), 60))
+	)
+	var worst_need = {}
+	for candidate in ordered_need_rows:
+		var candidate_score = int(needs.get(str(candidate.get("id", "")), 60))
+		if candidate_score < 55:
+			worst_need = candidate
+			break
+	if not worst_need.is_empty():
+		var priority = Label.new()
+		priority.text = PersianText.reshaper("مهم‌ترین مشکل: %s با وضعیت %d٪" % [str(worst_need.get("label", "")), int(needs.get(str(worst_need.get("id", "")), 0))])
+		priority.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
+		priority.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+		_apply_font(priority, 16)
+		priority.add_theme_color_override("font_color", Color("#fca5a5"))
+		body.add_child(priority)
+	for row in ordered_need_rows:
 		var need_id = str(row.get("id", ""))
 		var score = int(needs.get(need_id, 60))
 		if score >= 55:
@@ -3477,7 +3497,7 @@ func show_satisfaction_details():
 		var missing = max(0, target_served - current_served)
 		var capacity = max(1, int(definition.get("service_capacity", 1)))
 		var extra_buildings = max(1, int(ceil(float(missing) / float(capacity))))
-		var tier = str(row.get("tier", "later"))
+		var tier = "critical" if score <= 25 else ("warning" if score <= 40 else "later")
 		var row_panel = PanelContainer.new()
 		row_panel.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		var row_style = StyleBoxFlat.new()
@@ -3507,10 +3527,11 @@ func show_satisfaction_details():
 		title.add_theme_color_override("font_color", Color("#fecaca") if tier == "critical" else (Color("#fde68a") if tier == "warning" else Color("#e2e8f0")))
 		details.add_child(title)
 		var recommendation = Label.new()
+		var building_cost = int(definition.get("cost", 0))
 		if not definition.is_empty() and not is_unlocked:
-			recommendation.text = PersianText.reshaper("%s بساز — نیازمند جمعیت %d و سطح %d" % [building_name, required_population, required_level])
+			recommendation.text = PersianText.reshaper("%s — نیازمند جمعیت %d و سطح %d • هزینه: %d سکه" % [building_name, required_population, required_level, building_cost])
 		elif not definition.is_empty():
-			recommendation.text = PersianText.reshaper("پیشنهاد: ساخت %d عدد %s" % [extra_buildings, building_name])
+			recommendation.text = PersianText.reshaper("پیشنهاد: ساخت %d عدد %s • هزینه هرکدام: %d سکه" % [extra_buildings, building_name, building_cost])
 		else:
 			recommendation.text = PersianText.reshaper("ساختمان پیشنهادی در اطلاعات بازی پیدا نشد.")
 		recommendation.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
@@ -3521,8 +3542,12 @@ func show_satisfaction_details():
 
 		if not definition.is_empty():
 			var build_button = Button.new()
-			build_button.text = PersianText.reshaper("ساخت")
-			build_button.custom_minimum_size = Vector2(82, 48)
+			var can_afford = int(state.get("money", 0)) >= building_cost
+			build_button.text = PersianText.reshaper("ساخت" if is_unlocked and can_afford else ("پول کافی نیست" if is_unlocked else "قفل"))
+			build_button.custom_minimum_size = Vector2(104, 48)
+			build_button.disabled = not is_unlocked or not can_afford
+			if not can_afford and is_unlocked:
+				build_button.tooltip_text = "برای ساخت %d سکه کمبود داری." % (building_cost - int(state.get("money", 0)))
 			_apply_font(build_button, 15)
 			_style_button(build_button, false)
 			build_button.add_theme_color_override("font_color", Color("#ffffff"))
@@ -3552,7 +3577,7 @@ func show_satisfaction_details():
 	footer.text = PersianText.reshaper("ساخت از این میانبر همان بررسی هزینه، زمین، سطح و ظرفیت ساخت‌وساز را انجام می‌دهد؛ محل ساختمان طبق سیستم فعلی شهر به‌صورت خودکار تعیین می‌شود.")
 	footer.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
 	footer.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	_apply_font(footer, 12)
+	_apply_font(footer, 13)
 	footer.add_theme_color_override("font_color", Color("#94a3b8"))
 	body.add_child(footer)
 
