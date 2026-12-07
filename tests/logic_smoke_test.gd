@@ -494,8 +494,11 @@ func _init():
 
 	var fleet_game = EngineScript.new()
 	fleet_game.new_game()
-	fleet_game.state.population = 4
+	fleet_game.state.buildings.append({"id":"normal_house","workers":0,"balance":0})
 	fleet_game.state.buildings.append({"id":"transport_depot","workers":0,"balance":0})
+	fleet_game.state.population = 4
+	fleet_game._sync_population()
+	fleet_game.CitizenSociety.new().ensure_state(fleet_game)
 	fleet_game.assign_jobs()
 	assert(int(fleet_game.get_transport_truck_count()) == 2)
 	assert(int(fleet_game.get_transport_daily_capacity()) == 20)
