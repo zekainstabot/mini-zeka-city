@@ -72,7 +72,6 @@ var construction_check_accumulator = 0.0
 var construction_hud_refresh_accumulator = 0.0
 var construction_capacity_button = null
 var construction_details_layer = null
-var storage_automation_accumulator = 0.0
 var construction_time_labels = []
 var game_paused = false
 var menu_panel = null
@@ -89,7 +88,6 @@ var restart_confirm_panel = null
 var municipality_section_expanded = {"land":false,"tax":false,"requests":false,"properties":false,"projects":false}
 var citizen_status_expanded = {}
 var commerce_section_expanded = {"domestic":false,"export":false,"import":false,"shipments":false,"contracts":false}
-var storage_section_expanded = {}
 var storage_production_expanded = false
 var current_district_expanded = {}
 var active_section_container = null
@@ -258,20 +256,6 @@ func _process(delta):
 		_update_mission_reward_badge()
 	clock_save_accumulator += delta
 	construction_check_accumulator += delta
-	storage_automation_accumulator += delta
-	if storage_automation_accumulator >= 60.0:
-		storage_automation_accumulator = fmod(storage_automation_accumulator, 60.0)
-		var storage_changed = false
-		for resource_id in game.get_resource_definitions().keys():
-			var storage_result = game.apply_storage_rule(str(resource_id), false)
-			if bool(storage_result.get("ok", false)) and (str(storage_result.get("message","")).begins_with("خرید انجام شد:") or str(storage_result.get("message","")).begins_with("فروش ")):
-				storage_changed = true
-		if storage_changed:
-			# Auto-trading may adjust several resources in one pass; persist once
-			# after the batch instead of serializing the whole city per resource.
-			game.save_game()
-			if current_page == "storage":
-				show_page("storage")
 	construction_hud_refresh_accumulator += delta
 	if construction_hud_refresh_accumulator >= 1.0:
 		construction_hud_refresh_accumulator = 0.0
@@ -644,7 +628,6 @@ func _show_next_startup_tip():
 		return
 	var tips = [
 		"با اسلایدر بازار، مقدار خرید و فروش هر کالا رو دقیق انتخاب کن.",
-		"برای انبار، موجودی هدف تعیین کن تا مازاد فروخته و کمبود جبران بشه.",
 		"مدیریت پول شهر مهمه؛ قبل از خرید، موجودی خزانه رو بررسی کن.",
 		"برای توسعه محله‌های بعدی، سطح جاده موردنیاز رو ارتقا بده.",
 		"از بخش خدمات شهری، وضعیت پوشش خدمات و زیرساخت‌ها رو بررسی کن.",
@@ -4194,75 +4177,6 @@ func toggle_current_district(district_id):
 		current_district_expanded[existing_key] = false
 	current_district_expanded[key] = not was_expanded
 	show_page("buildings")
-
-func toggle_storage_section(resource_id):
-	var key = str(resource_id)
-	var was_expanded = bool(storage_section_expanded.get(key, false))
-	for existing_key in storage_section_expanded.keys():
-		storage_section_expanded[existing_key] = false
-	storage_section_expanded[key] = not was_expanded
-	show_page("storage")
-
-func adjust_storage_rule(resource_id, field, delta):
-	var rule = game.get_storage_rule(str(resource_id))
-	var value = max(0, int(rule.get(str(field), 0)) + int(delta))
-	var result = game.set_storage_rule(str(resource_id), str(field), value)
-	show_page("storage")
-	_show_message(result.message)
-
-func set_all_storage_targets_slider(value):
-	var target_value = int(clamp(value, 0, max(1, game.get_storage_capacity())))
-	for resource_id in game.get_resource_definitions().keys():
-		game.set_storage_target(str(resource_id), target_value)
-	game.save_game()
-	show_page("storage")
-	_show_message("موجودی هدف همه کالاها روی %d تنظیم شد." % target_value)
-
-func set_storage_target_slider(resource_id, value):
-	var result = game.set_storage_target(str(resource_id), int(value))
-	show_page("storage")
-	_show_message(result.message)
-
-func choose_storage_low_action(resource_id):
-	var resource_name = str(game.get_resource_definitions().get(str(resource_id), {}).get("name", resource_id))
-	var current_rule = game.get_storage_rule(str(resource_id))
-	var current_action = str(current_rule.get("low_action", "factory"))
-	var dialog = ConfirmationDialog.new()
-	dialog.title = "انتخاب منبع تأمین"
-	dialog.dialog_text = "برای جبران کمبود «%s» کدام روش را می‌خواهی؟\n\nخرید از بازار: انبار به‌صورت خودکار تا مقدار هدف خرید می‌کند.\nتولید شهر: خرید خودکار خاموش می‌ماند و فقط تولید عادی شهر کالا را تأمین می‌کند." % resource_name
-	dialog.ok_button_text = "بستن"
-	var market_button = dialog.add_button("🛒 خرید خودکار از بازار", true, "market")
-	var factory_button = dialog.add_button("🏭 تولید عادی شهر", false, "factory")
-	market_button.disabled = current_action == "market"
-	factory_button.disabled = current_action == "factory"
-	dialog.custom_action.connect(func(action):
-		if str(action) == "market" or str(action) == "factory":
-			var rule = game.get_storage_rule(str(resource_id))
-			rule["low_action"] = str(action)
-			game.state.storage_rules[str(resource_id)] = rule
-			game.save_game()
-			dialog.queue_free()
-			show_page("storage")
-			_show_message("منبع تأمین %s: %s" % [resource_name, "خرید خودکار از بازار" if str(action) == "market" else "تولید عادی شهر"])
-	)
-	add_child(dialog)
-	dialog.popup_centered(Vector2i(560, 300))
-
-func toggle_storage_low_action(resource_id):
-	var result = game.toggle_storage_action(str(resource_id), "low")
-	show_page("storage")
-	_show_message(result.message)
-
-func toggle_storage_high_action(resource_id):
-	var result = game.toggle_storage_action(str(resource_id), "high")
-	show_page("storage")
-	_show_message(result.message)
-
-func run_storage_rule(resource_id):
-	var result = game.apply_storage_rule(str(resource_id), true)
-	show_page("storage")
-	_show_message(result.message)
-
 
 func go_to_mission_target(mission_id):
 	var target_page = "home"
