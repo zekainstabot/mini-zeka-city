@@ -1351,24 +1351,8 @@ func _next_shipment_id():
 	return TradeSystem._next_shipment_id(self)
 
 
-func create_import_contract(city_id, resource_id, daily_amount, duration_days):
-	return TradeSystem.create_import_contract(self, city_id, resource_id, daily_amount, duration_days)
-
-
-func _next_contract_id():
-	return TradeSystem._next_contract_id(self)
-
-
-func cancel_import_contract(contract_index):
-	return TradeSystem.cancel_import_contract(self, contract_index)
-
-
 func _process_trade_arrivals(report):
 	return TradeSystem._process_trade_arrivals(self, report)
-
-
-func _dispatch_import_contracts(report):
-	return TradeSystem._dispatch_import_contracts(self, report)
 
 
 func _record_bank_transaction(kind, amount, description):
