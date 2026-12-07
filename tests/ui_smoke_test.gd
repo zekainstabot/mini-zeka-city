@@ -243,11 +243,10 @@ func _run_tests():
 	var overview_panel = main.content.find_child("HomeOverviewPanel", true, false)
 	assert(overview_panel is PanelContainer, "Home page city overview panel is missing")
 	var overview_grid = overview_panel.find_child("CityOverviewGrid", true, false)
-	assert(overview_grid is GridContainer and overview_grid.get_child_count() == 12, "Home overview must show five metrics and seven matching action cards")
+	assert(overview_grid is GridContainer and overview_grid.get_child_count() == 11, "Home overview must show five metrics and six matching action cards")
 	# Expanded My City panels must automatically scroll into view after their action cards are tapped.
 	main.home_city_details_expanded = false
 	main.home_buildings_expanded = false
-	main.home_economy_expanded = false
 	main.demolish_panel_expanded = false
 	main.toggle_home_city_details()
 	await process_frame
