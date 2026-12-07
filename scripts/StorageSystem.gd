@@ -1,6 +1,6 @@
 extends RefCounted
 
-# Storage capacity and player-controlled stock balancing.
+# Storage capacity and inventory accounting.
 
 static func get_storage_capacity(engine, ):
 	var state = engine.state
