@@ -679,6 +679,7 @@ func save_game():
 	return true
 
 func _normalize_state():
+	var previous_save_version = int(state.get("version", 0))
 	if typeof(state.get("report_events", null)) != TYPE_ARRAY:
 		state["report_events"] = []
 	else:
@@ -850,8 +851,11 @@ func _normalize_state():
 	state["high_satisfaction_day_streak"] = max(0, int(state.get("high_satisfaction_day_streak", 0)))
 	if typeof(state.get("mines", null)) != TYPE_ARRAY:
 		state["mines"] = []
-	# Save schema migration: add dynamic market, trade and shipping state.
-	state["version"] = 18
+	# Save schema migration: daily market allocation and provincial trade inbox.
+	if previous_save_version < 19:
+		state["trade_proposals"] = []
+		state["trade_proposals_day"] = 0
+	state["version"] = 19
 	if typeof(state.get("districts", null)) != TYPE_ARRAY:
 		state["districts"] = []
 	for id in RESOURCES.keys():
