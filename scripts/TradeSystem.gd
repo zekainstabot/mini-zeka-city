@@ -192,8 +192,9 @@ static func get_market_price(engine, id, action):
 	var state = engine.state
 	if not engine.RESOURCES.has(id):
 		return 0
-	var stock = int(state.get("market_stock", {}).get(id, 60))
-	var target_stock = 60
+	# Domestic market restocks to exactly ten units per resource each game day.
+	var stock = int(state.get("market_stock", {}).get(id, 10))
+	var target_stock = 10
 	var scarcity = float(target_stock - stock) / float(target_stock)
 	var multiplier = clamp(1.0 + scarcity * 0.55, 0.65, 1.55)
 	var base_price = int(engine.RESOURCES[id].get("buy" if action == "buy" else "sell", 0))
