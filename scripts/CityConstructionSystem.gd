@@ -25,6 +25,9 @@ static func get_land_used(engine):
 		used += engine.get_land_size(str(project.get("id", "")))
 	for project in state.get("civic_projects", []):
 		used += engine.get_land_size(str(project.get("building_id", "")))
+	for district_cells in state.get("district_road_cells", {}).values():
+		if district_cells is Array:
+			used += district_cells.size()
 	return used
 
 static func get_land_free(engine):
@@ -409,3 +412,37 @@ static func _advance_mines(engine, report):
 				report.append("ذخیره معدن آهن تمام شد؛ برای ادامه استخراج آن را با ۱۰۰۰ سکه شارژ کن.")
 		report.append("معدن %s واحد %s استخراج کرد." % [production, engine.RESOURCES[resource_id].name])
 		state.mines[i] = mine
+
+
+static func build_district_road(engine, district_id, cell_index):
+	var state = engine.state
+	if cell_index < 0 or cell_index >= 50:
+		return {"ok":false,"message":"قطعه انتخاب‌شده معتبر نیست."}
+	var district_index = -1
+	for i in range(state.get("districts", []).size()):
+		if str(state.districts[i].get("id", "")) == district_id:
+			district_index = i
+			break
+	if district_index < 0:
+		return {"ok":false,"message":"محله انتخاب‌شده پیدا نشد."}
+	var purchased_parcels = clampi(int(state.get("land_owned", 10)) - int(state.get("industrial_land_owned", 0)) - district_index * 50, 0, 50)
+	if cell_index >= purchased_parcels:
+		return {"ok":false,"message":"برای ساخت جاده ابتدا این قطعه زمین را خریداری کن."}
+	var roads = state.get("district_road_cells", {})
+	if typeof(roads) != TYPE_DICTIONARY:
+		roads = {}
+	var district_roads = roads.get(district_id, [])
+	if typeof(district_roads) != TYPE_ARRAY:
+		district_roads = []
+	if district_roads.has(cell_index):
+		return {"ok":false,"message":"در این قطعه قبلاً جاده ساخته شده است."}
+	var road_cost = 180
+	if engine.get_land_free() <= 0:
+		return {"ok":false,"message":"ظرفیت زمین شهر تکمیل است."}
+	if not engine._spend_money(road_cost):
+		return {"ok":false,"message":"برای ساخت این قطعه جاده، %d سکه پول آزاد لازم است." % road_cost}
+	district_roads.append(cell_index)
+	roads[district_id] = district_roads
+	state["district_road_cells"] = roads
+	engine.save_game()
+	return {"ok":true,"message":"یک قطعه جاده در محله ثبت شد؛ هزینه: %d سکه." % road_cost}
