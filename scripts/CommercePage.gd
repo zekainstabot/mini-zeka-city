@@ -72,25 +72,6 @@ static func build(owner, s):
 			var shipment_resource = game.get_resource_definitions().get(str(shipment.get("resource_id","")) ,{"name":"کالای نامشخص"})
 			owner._add_label("#%d | %s | %d واحد %s | تحویل روز %d" % [int(shipment.get("id",0)),shipment_city.name,int(shipment.get("amount",0)),shipment_resource.name,int(shipment.get("arrival_day",0))],15)
 		owner._add_label("آخرین سفارش: "+str(s.get("last_import_report","")),15)
-	owner._add_button(("▼ " if owner.commerce_section_expanded.contracts else "▶ ") + "قراردادهای واردات", owner, "_toggle_commerce_section", ["contracts"])
-	if owner.commerce_section_expanded.contracts:
-		if s.import_contracts.is_empty():
-			owner._add_label("قرارداد فعالی ثبت نشده است.")
-		for contract_index in range(s.import_contracts.size()):
-			var contract = s.import_contracts[contract_index]
-			var contract_city = game.get_import_cities().get(str(contract.get("city_id","")) ,{"name":"نامشخص"})
-			var contract_resource = game.get_resource_definitions().get(str(contract.get("resource_id","")) ,{"name":"نامشخص"})
-			var active_label = "فعال" if bool(contract.get("active",false)) else "پایان‌یافته/لغوشده"
-			owner._add_label("%s | %s | روزانه %d واحد | %d روز باقی‌مانده | %s" % [contract_city.name,contract_resource.name,int(contract.get("daily_amount",0)),int(contract.get("days_left",0)),active_label],15)
-			if bool(contract.get("active",false)):
-				owner._add_button("لغو قرارداد "+contract_resource.name,owner,"cancel_import",[contract_index])
-		for import_city_id in game.get_daily_trade_city_ids():
-			var import_city = game.get_import_cities()[import_city_id]
-			var contract_max = min(10, game.get_transport_daily_capacity())
-			var contract_slider = _add_quantity_slider(owner, "مقدار روزانه قرارداد چوب از "+import_city.name, contract_max)
-			var contract_button = owner._add_button("ثبت قرارداد ۷ روزه از "+import_city.name,owner,"make_import_contract_from_slider",[import_city_id,contract_slider,7])
-			contract_button.disabled = contract_max <= 0
-
 
 static func _add_quantity_slider(owner, caption, maximum):
 	var safe_maximum = max(0, int(maximum))
