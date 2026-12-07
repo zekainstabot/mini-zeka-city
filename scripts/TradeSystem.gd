@@ -1,6 +1,6 @@
 extends RefCounted
 
-# Intercity trade, imports, contracts, shipments, and domestic market operations.
+# Provincial trade, one-time imports, shipments, and domestic market operations.
 
 # Shared settlement for every trade channel: domestic market, imports and exports.
 # Callers validate route-specific limits first; this function applies the common
