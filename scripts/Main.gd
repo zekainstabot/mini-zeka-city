@@ -4122,6 +4122,12 @@ func apply_resource_target_from_slider(id, slider):
 	show_page("commerce")
 	_show_message(result.message)
 
+func respond_to_trade_proposal(proposal_id, accept):
+	var result = game.respond_trade_proposal(proposal_id, accept)
+	show_page("commerce")
+	_show_message(result.message)
+
+
 func export_from_slider(city_id, resource_id, slider):
 	export_to_city(city_id, resource_id, int(round(slider.value)))
 
