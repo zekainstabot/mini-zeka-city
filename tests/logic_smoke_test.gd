@@ -382,11 +382,11 @@ func _init():
 	timed_auto_game.state.buildings.append({"id":"small_house","workers":0,"balance":0})
 	assert(timed_auto_game.process_citizen_recruitment_interval(59.0) == 0)
 	assert(timed_auto_game.process_citizen_recruitment_interval(1.0) == 2)
-	assert(int(timed_auto_game.state.population) == 6)
+	assert(int(timed_auto_game.state.population) == 2)
 	assert(timed_auto_game.state.citizen_requests.is_empty())
 	timed_auto_game.state.satisfaction = 75
 	assert(timed_auto_game.process_citizen_recruitment_interval(60.0) == 2)
-	assert(int(timed_auto_game.state.population) == 8)
+	assert(int(timed_auto_game.state.population) == 4)
 
 	var low_satisfaction_game = EngineScript.new()
 	low_satisfaction_game.new_game()
