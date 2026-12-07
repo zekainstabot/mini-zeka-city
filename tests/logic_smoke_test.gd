@@ -428,7 +428,13 @@ func _init():
 
 	var food_game = EngineScript.new()
 	food_game.new_game()
+	# A new city starts with no residents or housing. Build a deterministic
+	# four-person test population before checking grocery purchases.
+	food_game.state.buildings.append({"id":"normal_house","workers":0,"balance":0})
 	food_game.state.buildings.append({"id":"grocery_store","workers":0,"balance":0})
+	food_game.state.population = 4
+	food_game._sync_population()
+	food_game.CitizenSociety.new().ensure_state(food_game)
 	food_game.assign_jobs()
 	food_game.state.resources.food = 10
 	var purchase_report = []
@@ -437,7 +443,7 @@ func _init():
 	assert(int(food_game.state.resources.food) == 6)
 	assert(int(purchases.spending) == 40)
 	assert(int(purchases.tax) == 4)
-	assert(int(food_game.state.buildings[3].balance) == 36)
+	assert(int(food_game.state.buildings[1].balance) == 36)
 
 	var no_shop_game = EngineScript.new()
 	no_shop_game.new_game()
