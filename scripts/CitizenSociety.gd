@@ -443,7 +443,9 @@ func _process_private_businesses(engine, report):
 			var citizen = state.citizens[citizen_index]
 			if int(citizen.get("private_job_id", 0)) == int(business.get("id", 0)):
 				employee_ids.append(int(citizen.get("id", 0)))
-		var required = max(1, int(data.get("jobs", 1)))
+		# Respect the staffing capacity stored on the private business record;
+		# older saves fall back to the building catalog.
+		var required = max(1, int(business.get("jobs", data.get("jobs", 1))))
 		for citizen_index in range(state.citizens.size()):
 			if employee_ids.size() >= required:
 				break
