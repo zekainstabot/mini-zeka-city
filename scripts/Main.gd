@@ -4082,7 +4082,8 @@ func open_domestic_resource_purchase(resource_id):
 	dialog.dialog_text = ""
 	dialog.ok_button_text = "تأیید خرید"
 	var layout = VBoxContainer.new()
-	layout.custom_minimum_size = Vector2(280, 120)
+	layout.custom_minimum_size = Vector2(290, 128)
+	layout.add_theme_constant_override("separation", 10)
 	var title = Label.new()
 	title.text = "%s | قیمت هر واحد: %d" % [definition.name, unit_price]
 	title.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
@@ -4093,62 +4094,37 @@ func open_domestic_resource_purchase(resource_id):
 	var total_label = Label.new()
 	total_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	layout.add_child(total_label)
-	var slider = HSlider.new()
-	slider.min_value = 1
-	slider.max_value = maximum
-	slider.step = 1
-	slider.value = maximum
-	slider.custom_minimum_size = Vector2(260, 42)
-	layout.add_child(slider)
+	var selected_amount = [maximum]
 	var percentage_row = HBoxContainer.new()
-	percentage_row.add_theme_constant_override("separation", 6)
+	percentage_row.add_theme_constant_override("separation", 5)
+	percentage_row.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	layout.add_child(percentage_row)
+	var update_preview = func():
+		quantity_label.text = "تعداد: %d واحد" % selected_amount[0]
+		total_label.text = "مبلغ کل: %d" % (selected_amount[0] * unit_price)
 	for percentage in [25, 50, 75, 100]:
 		var percentage_button = Button.new()
 		percentage_button.text = "%d%%" % percentage
+		percentage_button.custom_minimum_size = Vector2(62, 44)
 		percentage_button.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-		percentage_button.pressed.connect(set_purchase_percentage.bind(slider, maximum, percentage))
+		percentage_button.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+		percentage_button.pressed.connect(func():
+			var amount = maximum if percentage == 100 else max(1, int(floor(float(maximum) * float(percentage) / 100.0)))
+			selected_amount[0] = clampi(amount, 1, maximum)
+			update_preview.call()
+		)
 		percentage_row.add_child(percentage_button)
-	var update_preview = func(value):
-		var amount = int(round(value))
-		quantity_label.text = "تعداد: %d واحد" % amount
-		total_label.text = "مبلغ کل: %d" % (amount * unit_price)
-	slider.value_changed.connect(update_preview)
-	update_preview.call(slider.value)
+	update_preview.call()
 	dialog.add_child(layout)
 	dialog.confirmed.connect(func():
-		var amount = int(round(slider.value))
-		var result = game.buy_resource(str(resource_id), amount)
+		var result = game.buy_resource(str(resource_id), selected_amount[0])
 		dialog.queue_free()
 		show_page("commerce")
 		_show_message(result.message)
 	)
 	get_tree().root.add_child(dialog)
-	dialog.popup_centered(Vector2i(360, 260))
+	dialog.popup_centered(Vector2i(380, 280))
 
-
-func set_purchase_percentage(slider, maximum, percentage):
-	var amount = int(round(float(maximum) * float(percentage) / 100.0))
-	slider.value = clampi(maximum if int(percentage) == 100 else max(1, amount), 1, maximum)
-
-
-func buy_item_from_slider(id, slider):
-	buy_item(id, int(round(slider.value)))
-
-func sell_item_from_slider(id, slider):
-	sell_item(id, int(round(slider.value)))
-
-func apply_resource_target_from_slider(id, slider):
-	var current_amount = int(game.state.resources.get(id, 0))
-	var target_amount = int(round(slider.value))
-	var difference = target_amount - current_amount
-	var result = {"ok":true,"message":"موجودی بدون تغییر ماند."}
-	if difference > 0:
-		result = game.buy_resource(id, difference)
-	elif difference < 0:
-		result = game.sell_resource(id, -difference)
-	show_page("commerce")
-	_show_message(result.message)
 
 func respond_to_trade_proposal(proposal_id, accept):
 	var result = game.respond_trade_proposal(proposal_id, accept)
