@@ -77,8 +77,9 @@ static func build(owner, s):
 			owner._add_label("🔒 با رسیدن شهر به سطح %d این ارتقا باز می‌شود." % next_level, 14)
 		elif not can_afford_road:
 			owner._add_label("برای ارتقا، %d سکه دیگر در خزانه آزاد لازم است." % (next_cost - available_money), 14)
-		var road_button = owner._add_button("ارتقای شبکه جاده‌ای به سطح %d" % next_level, owner, "upgrade_road")
-		road_button.disabled = road_locked or not can_afford_road
+		var road_button = owner._add_button(("🔒 " if road_locked else "") + ("ارتقای شبکه جاده‌ای به سطح %d" % next_level), owner, "upgrade_road")
+		# Locked actions stay in the shared button style; the lock is part of the caption.
+		road_button.disabled = not can_afford_road
 	else:
 		owner._add_label("شبکه جاده‌ای به حداکثر سطح رسیده است.", 15)
 	owner._add_label("هزینه نگهداری روزانه جاده: %d سکه" % game.get_road_maintenance(), 14)
@@ -102,8 +103,9 @@ static func build(owner, s):
 			owner._add_label("🔒 نیازمند سطح %d و جمعیت %d نفر" % [required_level, required_population], 14)
 		elif not facility_affordable:
 			owner._add_label("موجودی آزاد برای ساخت کافی نیست؛ کمبود: %d سکه" % (facility_cost - available_money), 14)
-		var facility_button = owner._add_button("ساخت " + facility_name, owner, "build_transport_facility", [facility_id])
-		facility_button.disabled = facility_locked or not facility_affordable
+		var facility_button = owner._add_button(("🔒 " if facility_locked else "") + "ساخت " + facility_name, owner, "build_transport_facility", [facility_id])
+		# Keep locked buttons visually identical and clickable so the game explains the unlock rule.
+		facility_button.disabled = not facility_affordable
 	_finish_card(owner, passenger)
 
 	_add_separator(owner)
@@ -128,8 +130,8 @@ static func build(owner, s):
 			owner._add_label("🔒 نیازمند سطح %d و جمعیت %d نفر" % [depot_level, depot_population], 14)
 		elif not depot_affordable:
 			owner._add_label("موجودی آزاد برای ساخت پایانه کافی نیست؛ کمبود: %d سکه" % (depot_cost - available_money), 14)
-		var depot_button = owner._add_button("ساخت پایانه حمل‌ونقل", owner, "build_transport_facility", ["transport_depot"])
-		depot_button.disabled = depot_locked or not depot_affordable
+		var depot_button = owner._add_button(("🔒 " if depot_locked else "") + "ساخت پایانه حمل‌ونقل", owner, "build_transport_facility", ["transport_depot"])
+		depot_button.disabled = not depot_affordable
 
 	_finish_card(owner, freight)
 	owner.active_section_container = previous_container
