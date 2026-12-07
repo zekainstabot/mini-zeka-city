@@ -32,7 +32,7 @@ static func build(owner, s):
 	owner._add_button(("▼ " if owner.commerce_section_expanded.export else "▶ ") + "تجارت استانی", owner, "_toggle_commerce_section", ["export"])
 	if owner.commerce_section_expanded.export:
 		game.ensure_trade_proposals()
-		owner._add_label("صادرات | ۳ پیشنهاد خرید از شهر تو", 17)
+		owner._add_label("صادرات | ۳ پیشنهاد خرید از تو در استان‌های همسایه", 17)
 		var pending_export_count = 0
 		for proposal in s.get("trade_proposals", []):
 			if str(proposal.get("kind","")) != "export" or str(proposal.get("status","pending")) != "pending":
@@ -40,14 +40,17 @@ static func build(owner, s):
 			pending_export_count += 1
 			var city = game.get_trade_cities().get(str(proposal.get("city_id","")), {"name":"استان"})
 			var resource = game.get_resource_definitions().get(str(proposal.get("resource_id","")), {"name":"کالا"})
-			var total = int(proposal.get("amount",0)) * int(proposal.get("unit_price",0))
-			owner._add_label("%s درخواست خرید %d واحد %s را با قیمت واحد %d سکه دارد. درآمد کل: %d سکه." % [city.name,int(proposal.get("amount",0)),resource.name,int(proposal.get("unit_price",0)),total],16)
+			var available_units = int(s.resources.get(str(proposal.get("resource_id","")), 0))
+			var sell_amount = min(int(proposal.get("amount",0)), available_units)
+			var total = sell_amount * int(proposal.get("unit_price",0))
+			owner._add_label("%s تا %d واحد %s می‌خرد؛ موجودی تو: %d | فروش فعلی: %d واحد | درآمد احتمالی: %d سکه." % [city.name,int(proposal.get("amount",0)),resource.name,available_units,sell_amount,total],16)
 			var accept = owner._add_button("قبول پیشنهاد",owner,"respond_to_trade_proposal",[int(proposal.id),true])
+			accept.disabled = sell_amount <= 0
 			var reject = owner._add_button("رد پیشنهاد",owner,"respond_to_trade_proposal",[int(proposal.id),false])
 		if pending_export_count == 0:
 			owner._add_label("فعلاً پیشنهاد صادراتی تازه‌ای نداری.",15)
 		owner._add_label("آخرین وضعیت صادرات: "+str(s.get("last_trade_report","هنوز پیشنهادی بررسی نشده است.")),15)
-		owner._add_label("واردات | ۳ پیشنهاد فروش به شهر تو", 17)
+		owner._add_label("واردات | ۳ پیشنهاد فروش از استان‌های همسایه به تو", 17)
 		var pending_import_count = 0
 		for proposal in s.get("trade_proposals", []):
 			if str(proposal.get("kind","")) != "import" or str(proposal.get("status","pending")) != "pending":
