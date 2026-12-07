@@ -286,7 +286,7 @@ static func end_day(engine, is_offline=false, persist=true):
 	}
 	var total_accepted_income = accepted_income + development_support_paid
 	for restock_id in engine.RESOURCES.keys():
-		state.market_stock[restock_id] = min(100, int(state.market_stock.get(restock_id, 0)) + 10)
+		state.market_stock[restock_id] = 10
 	engine._refresh_trade_capacity()
 
 	var citizen_economy = engine.CitizenSociety.new().process_day(engine, report)
