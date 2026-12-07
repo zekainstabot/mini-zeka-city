@@ -402,7 +402,8 @@ func _init():
 	timed_manual_game.state.buildings.append({"id":"small_house","workers":0,"balance":0})
 	timed_manual_game.state.buildings.append({"id":"small_house","workers":0,"balance":0})
 	assert(timed_manual_game.process_citizen_recruitment_interval(60.0) == 2)
-	assert(int(timed_manual_game.state.population) == 4)
+	# Periodic manual recruitment records applicants without adding residents.
+	assert(int(timed_manual_game.state.population) == 0)
 	assert(timed_manual_game.state.citizen_requests.size() == 2)
 	timed_manual_game.state.satisfaction = 75
 	assert(timed_manual_game.process_citizen_recruitment_interval(60.0) == 2)
