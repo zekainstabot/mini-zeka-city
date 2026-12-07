@@ -451,6 +451,9 @@ static func _purchase_district_parcel(owner):
 
 static func _building_icon(building_id, category):
 	match building_id:
+		"bus_station": return "🚏"
+		"taxi_station": return "🚕"
+		"transport_depot": return "🚚"
 		"small_house", "normal_house": return "⌂"
 		"low_apartment", "high_apartment", "residential_tower": return "▥"
 		"grocery_store", "bakery", "restaurant", "shopping_mall": return "▣"
