@@ -788,8 +788,8 @@ func _init():
 
 	# First-time province trades must copy fallback dictionaries rather than
 	# mutating the province catalog's base supply and demand.
-	var tabriz_base_supply = int(province_game.TRADE_CITIES.tabriz.supply.wood)
-	var tabriz_base_demand = int(province_game.TRADE_CITIES.tabriz.demand.wood)
+	var tabriz_base_supply = int(province_game.TRADE_CITIES.tabriz.supply.iron_ore)
+	var tabriz_base_demand = int(province_game.TRADE_CITIES.tabriz.demand.iron_ore)
 	province_game.state.buildings.append({"id":"normal_house","workers":0,"balance":0})
 	province_game.state.buildings.append({"id":"small_warehouse","workers":0,"balance":0})
 	province_game.state.buildings.append({"id":"transport_depot","workers":0,"balance":0})
@@ -797,15 +797,15 @@ func _init():
 	province_game._sync_population()
 	province_game.CitizenSociety.new().ensure_state(province_game)
 	province_game.assign_jobs()
-	var tabriz_import_result = province_game.order_import("tabriz", "wood", 1)
+	var tabriz_import_result = province_game.order_import("tabriz", "iron_ore", 1)
 	assert(bool(tabriz_import_result.ok))
-	assert(int(province_game.TRADE_CITIES.tabriz.supply.wood) == tabriz_base_supply)
-	assert(int(province_game.state.city_export_stock.tabriz.wood) == tabriz_base_supply - 1)
-	province_game.state.resources.wood = 1
-	var tabriz_export_result = province_game.trade_with_city("tabriz", "wood", 1)
+	assert(int(province_game.TRADE_CITIES.tabriz.supply.iron_ore) == tabriz_base_supply)
+	assert(int(province_game.state.city_export_stock.tabriz.iron_ore) == tabriz_base_supply - 1)
+	province_game.state.resources.iron_ore = 1
+	var tabriz_export_result = province_game.trade_with_city("tabriz", "iron_ore", 1)
 	assert(bool(tabriz_export_result.ok))
-	assert(int(province_game.TRADE_CITIES.tabriz.demand.wood) == tabriz_base_demand)
-	assert(int(province_game.state.trade_demand_remaining.tabriz.wood) == tabriz_base_demand - 1)
+	assert(int(province_game.TRADE_CITIES.tabriz.demand.iron_ore) == tabriz_base_demand)
+	assert(int(province_game.state.trade_demand_remaining.tabriz.iron_ore) == tabriz_base_demand - 1)
 	var province_base_supply = int(province_game.TRADE_CITIES.mehrabad.supply.wood)
 	province_game.state.city_export_stock.mehrabad.wood = 0
 	province_game.state.trade_demand_remaining.mehrabad.wood = 0
