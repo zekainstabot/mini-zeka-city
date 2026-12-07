@@ -720,6 +720,9 @@ func _init():
 	# Even with food in storage, having no staffed food shop leaves citizens underserved.
 	var no_food_shop_game = EngineScript.new()
 	no_food_shop_game.new_game()
+	no_food_shop_game.state.buildings.append({"id":"small_house","workers":0,"balance":0})
+	no_food_shop_game.state.population = 1
+	no_food_shop_game._sync_population()
 	no_food_shop_game.state.needs.food = 60
 	no_food_shop_game.state.resources.food = 5
 	var no_food_shop_report = []
@@ -733,7 +736,10 @@ func _init():
 	var chain_game = EngineScript.new()
 	chain_game.new_game()
 	chain_game.state.level = 4
+	chain_game.state.buildings.append({"id":"normal_house","workers":0,"balance":0})
 	chain_game.state.population = 4
+	chain_game._sync_population()
+	chain_game.CitizenSociety.new().ensure_state(chain_game)
 	chain_game.state.resources.wood = 0
 	var chain_lumber_before = int(chain_game.state.resources.lumber)
 	chain_game.state.buildings.append({"id":"sawmill","workers":0,"balance":0})
