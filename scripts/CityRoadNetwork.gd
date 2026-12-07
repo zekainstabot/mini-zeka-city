@@ -32,8 +32,9 @@ static func get_connected_road_keys(road_cells: Array, main_road_cells: Array) -
 			frontier.append(point)
 	while not frontier.is_empty():
 		var current: Vector2i = frontier.pop_front()
-		for offset in NEIGHBOURS:
-			var next := current + offset
+		for offset_value in NEIGHBOURS:
+			var offset: Vector2i = offset_value
+			var next: Vector2i = current + offset
 			var key := "%d:%d" % [next.x, next.y]
 			if roads.has(key) and not connected.has(key):
 				connected[key] = true
@@ -45,8 +46,9 @@ static func is_building_connected(building_cells: Array, connected_road_keys: Di
 		if not (cell is Dictionary):
 			continue
 		var point := Vector2i(int(cell.get("x", -1)), int(cell.get("y", -1)))
-		for offset in NEIGHBOURS:
-			var neighbour := point + offset
+		for offset_value in NEIGHBOURS:
+			var offset: Vector2i = offset_value
+			var neighbour: Vector2i = point + offset
 			if connected_road_keys.has("%d:%d" % [neighbour.x, neighbour.y]):
 				return true
 	return false
