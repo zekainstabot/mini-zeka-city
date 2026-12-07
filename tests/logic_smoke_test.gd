@@ -454,7 +454,6 @@ func _init():
 
 	var farm_game = EngineScript.new()
 	farm_game.new_game()
-	farm_game.state["storage_rules"] = {"food":{"minimum":0,"maximum":40,"low_action":"market","high_action":"market"}}
 	# Farming requires two staffed positions; provide matching housing and residents.
 	farm_game.state.buildings.append({"id":"small_house","workers":0,"balance":0})
 	farm_game.state.buildings.append({"id":"small_warehouse","workers":0,"balance":0})
@@ -470,7 +469,6 @@ func _init():
 
 	var partial_farm_game = EngineScript.new()
 	partial_farm_game.new_game()
-	partial_farm_game.state["storage_rules"] = {"food":{"minimum":0,"maximum":40,"low_action":"market","high_action":"market"}}
 	partial_farm_game.state.buildings.append({"id":"small_warehouse","workers":0,"balance":0})
 	partial_farm_game.state.population = 1
 	partial_farm_game.state.citizens = [{"id":1,"job":"","job_building_index":-1,"wallet":100,"savings":0,"civic_profile_initialized":true}]
