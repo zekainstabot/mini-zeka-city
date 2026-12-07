@@ -363,15 +363,17 @@ func _init():
 	var manual_recruitment_game = EngineScript.new()
 	manual_recruitment_game.new_game()
 	manual_recruitment_game.set_citizen_recruitment_mode("manual")
+	manual_recruitment_game.state.reputation = 25
 	manual_recruitment_game.state.buildings.append({"id":"small_house","workers":0,"balance":0})
 	var manual_requests = manual_recruitment_game._create_house_citizen_requests("small_house")
 	assert(manual_requests == 2)
-	assert(int(manual_recruitment_game.state.population) == 4)
+	# Manual mode creates pending requests without increasing the resident count.
+	assert(int(manual_recruitment_game.state.population) == 0)
 	assert(manual_recruitment_game.state.citizen_requests.size() == 2)
 	manual_recruitment_game.set_citizen_recruitment_mode("auto")
-	assert(int(manual_recruitment_game.state.population) == 6)
+	assert(int(manual_recruitment_game.state.population) == 2)
 	assert(manual_recruitment_game.state.citizen_requests.is_empty())
-	assert(manual_recruitment_game.state.citizens.size() == 6)
+	assert(manual_recruitment_game.state.citizens.size() == 2)
 
 	# Citizen growth follows city satisfaction, reputation and available housing.
 	var timed_auto_game = EngineScript.new()
