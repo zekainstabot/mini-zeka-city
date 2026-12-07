@@ -8,21 +8,27 @@ static func build(owner, s):
 	owner._add_button(("▼ " if owner.commerce_section_expanded.domestic else "▶ ") + "بازار داخلی و خریدوفروش", owner, "_toggle_commerce_section", ["domestic"])
 	if owner.commerce_section_expanded.domestic:
 		owner._add_label("قیمت‌ها بر اساس عرضه و تقاضا تغییر می‌کنند.", 15)
+		var market_grid = GridContainer.new()
+		market_grid.columns = 2
+		market_grid.add_theme_constant_override("h_separation", 8)
+		market_grid.add_theme_constant_override("v_separation", 8)
+		var parent = owner.active_section_container if owner.active_section_container != null else owner.content
+		parent.add_child(market_grid)
 		for id in game.get_resource_definitions().keys():
 			var d = game.get_resource_definitions()[id]
 			var stock = int(s.resources.get(id,0))
 			var market_stock = int(s.market_stock.get(id,0))
 			var buy_price = game.get_market_price(id,"buy")
-			var sell_price = game.get_market_price(id,"sell")
-			owner._add_label("%s | موجودی انبار: %d | موجودی بازار: %d/۱۰۰ | خرید: %d | فروش: %d" % [d.name,stock,market_stock,buy_price,sell_price])
-			var buy_max = min(int(s.market_stock.get(id,0)), min(game.get_free_storage(), int(floor(float(game.get_available_money()) / max(1,buy_price)))))
-			var treasury_room = max(0, game.get_treasury_capacity() - int(s.money))
-			var sell_max = min(stock, min(max(0,100-int(s.market_stock.get(id,0))), int(floor(float(treasury_room) / max(1,sell_price)))))
-			var target_min = stock - sell_max
-			var target_max = stock + buy_max
-			var target_slider = _add_inventory_target_slider(owner, str(d.name), stock, target_min, target_max)
-			var trade_button = owner._add_button("اعمال مقدار انتخاب‌شده", owner, "apply_resource_target_from_slider", [id,target_slider])
-			trade_button.disabled = target_min == target_max
+			var buy_max = min(market_stock, min(game.get_free_storage(), int(floor(float(game.get_available_money()) / max(1,buy_price)))))
+			var card = Button.new()
+			card.custom_minimum_size = Vector2(0, 112)
+			card.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+			card.text = owner.PersianText.reshaper("%s\nانبار: %d | بازار: %d\nقیمت هر واحد: %d" % [d.name,stock,market_stock,buy_price])
+			card.add_theme_font_size_override("font_size", 15)
+			card.disabled = buy_max <= 0
+			card.pressed.connect(owner.open_domestic_resource_purchase.bind(str(id)))
+			market_grid.add_child(card)
+		owner._add_label("برای خرید، کارت منبع موردنظر را لمس کن.", 14)
 	owner._add_button(("▼ " if owner.commerce_section_expanded.export else "▶ ") + "پیشنهادهای صادراتی استان‌ها", owner, "_toggle_commerce_section", ["export"])
 	if owner.commerce_section_expanded.export:
 		game.ensure_trade_proposals()
