@@ -463,7 +463,9 @@ func _init():
 	farm_game.CitizenSociety.new().ensure_state(farm_game)
 	farm_game.assign_jobs()
 	var farm_report = farm_game.end_day()
-	assert(int(farm_game.state.resources.food) == 8)
+	# Two staffed workers produce 4/10 of the farm's nominal output.
+	assert(int(farm_game.state.resources.food) == 4)
+	assert(int(farm_game.state.market_stock.food) == 10)
 	assert(int(farm_game.state.day) == 2)
 	assert(int(farm_game.state.last_economy.net_cashflow) == int(farm_game.state.last_economy.treasury_closing) - int(farm_game.state.last_economy.treasury_opening))
 
@@ -736,6 +738,17 @@ func _init():
 	# Provincial trade stock recovers gradually and never exceeds the province's base supply.
 	var province_game = EngineScript.new()
 	province_game.new_game()
+	assert(province_game.get_daily_trade_city_ids().size() == 3)
+	province_game.ensure_trade_proposals()
+	var daily_import_offers = 0
+	var daily_export_offers = 0
+	for offer in province_game.state.get("trade_proposals", []):
+		if str(offer.get("kind", "")) == "import":
+			daily_import_offers += 1
+		elif str(offer.get("kind", "")) == "export":
+			daily_export_offers += 1
+	assert(daily_import_offers == 3)
+	assert(daily_export_offers == 3)
 	var province_base_supply = int(province_game.TRADE_CITIES.mehrabad.supply.wood)
 	province_game.state.city_export_stock.mehrabad.wood = 0
 	province_game.state.trade_demand_remaining.mehrabad.wood = 0
