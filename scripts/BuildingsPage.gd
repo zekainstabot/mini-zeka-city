@@ -17,6 +17,8 @@ static func _building_matches_group(owner, game, building):
 			return category in ["کشاورزی", "ماهیگیری", "معادن", "کارخانه‌ها", "کسب‌وکارها"]
 		"عمومی":
 			return category in ["خدمات شهری", "تفریح و فرهنگ"]
+		"حمل‌ونقل":
+			return category == "حمل‌ونقل"
 	return true
 
 static func build(owner, s):
@@ -33,14 +35,19 @@ static func build(owner, s):
 		owner._add_button("← بازگشت به توسعه شهر", owner, "show_page", ["development"])
 		owner._add_building_category_items("انبارها")
 		return
-	if owner.selected_building_group in ["اقتصادی", "عمومی"]:
+	if owner.selected_building_group in ["اقتصادی", "عمومی", "حمل‌ونقل"]:
 		var direct_categories = {
 			"اقتصادی": ["کشاورزی", "ماهیگیری", "معادن", "کارخانه‌ها", "کسب‌وکارها"],
-			"عمومی": ["خدمات شهری", "تفریح و فرهنگ"]
+			"عمومی": ["خدمات شهری", "تفریح و فرهنگ"],
+			"حمل‌ونقل": ["حمل‌ونقل"]
 		}
-		var group_title = "اقتصادی و تولید" if owner.selected_building_group == "اقتصادی" else "خدمات و امکانات عمومی"
+		var group_title = "اقتصادی و تولید" if owner.selected_building_group == "اقتصادی" else ("خدمات و امکانات عمومی" if owner.selected_building_group == "عمومی" else "حمل‌ونقل شهری")
 		owner._add_label(group_title, 22)
 		owner._add_button("← بازگشت به توسعه شهر", owner, "show_page", ["development"])
+		if owner.selected_building_group == "حمل‌ونقل":
+			owner._add_label("ایستگاه‌ها در قطعه‌های محله ساخته می‌شوند؛ جاده را هم روی قطعه خالی نقشه بساز.", 14)
+			owner._add_button("🛣️ ساخت قطعه جاده | ۱۸۰ سکه", owner, "start_road_placement")
+			owner._add_button("🚚 مدیریت ناوگان باربری و ارتقای جاده", owner, "show_page", ["transport"])
 		for category in direct_categories[owner.selected_building_group]:
 			owner._add_label("── " + category + " ──", 18)
 			owner._add_building_category_items(category)
@@ -50,11 +57,12 @@ static func build(owner, s):
 		"مسکونی":["خانه‌ها"],
 		"انبارها":["انبارها"],
 		"اقتصادی":["کشاورزی","ماهیگیری","معادن","کارخانه‌ها","کسب‌وکارها"],
-		"عمومی":["خدمات شهری","تفریح و فرهنگ"]
+		"عمومی":["خدمات شهری","تفریح و فرهنگ"],
+		"حمل‌ونقل":["حمل‌ونقل"]
 	}
 	owner._add_label("گروه ساختمان‌ها | برای دیدن زیرگروه‌ها انتخاب کن", 19)
-	var building_group_icons = {"مسکونی":"🏠", "انبارها":"📦", "اقتصادی":"🏭", "عمومی":"🏛️"}
-	for group_name in ["مسکونی","انبارها","اقتصادی","عمومی"]:
+	var building_group_icons = {"مسکونی":"🏠", "انبارها":"📦", "اقتصادی":"🏭", "عمومی":"🏛️", "حمل‌ونقل":"🛣️"}
+	for group_name in ["مسکونی","انبارها","اقتصادی","عمومی","حمل‌ونقل"]:
 		var group_expanded = owner.selected_building_group == group_name
 		var group_button = owner._add_button(("▼  " if group_expanded else "＋  ") + building_group_icons[group_name] + "  " + group_name + ("  |  انتخاب‌شده" if group_expanded else ""), owner, "select_building_group", [group_name])
 		group_button.custom_minimum_size.y = 76 if owner.get_viewport_rect().size.x < 900 else 66
