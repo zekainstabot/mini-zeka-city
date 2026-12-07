@@ -1,6 +1,6 @@
 extends RefCounted
 
-# Storage capacity, stock rules, and automated market/factory balancing.
+# Storage capacity and player-controlled stock balancing.
 
 static func get_storage_rule(engine, resource_id):
 	var state = engine.state
@@ -9,16 +9,17 @@ static func get_storage_rule(engine, resource_id):
 	if typeof(state.get("storage_rules", null)) != TYPE_DICTIONARY:
 		state["storage_rules"] = {}
 	if not state.storage_rules.has(str(resource_id)):
-		state.storage_rules[str(resource_id)] = {"target":40,"low_action":"factory","high_action":"market"}
+		state.storage_rules[str(resource_id)] = {"target":40,"low_action":"factory","high_action":"manual"}
 	var rule = state.storage_rules[str(resource_id)]
 	# Migrate older minimum/maximum rules without losing the user's chosen upper stock limit.
 	if not rule.has("target"):
 		rule["target"] = int(rule.get("maximum", 40))
 		rule.erase("minimum")
 		rule.erase("maximum")
+	# Automatic market purchases and sales are disabled; keep legacy fields inert.
 	if not rule.has("low_action"):
-		rule["low_action"] = "market"
-	rule["high_action"] = "market"
+		rule["low_action"] = "factory"
+	rule["high_action"] = "manual"
 	state.storage_rules[str(resource_id)] = rule
 	return rule
 
@@ -53,12 +54,12 @@ static func apply_storage_rule(engine, resource_id, manual=false):
 	if not engine.RESOURCES.has(str(resource_id)):
 		return {"ok":false,"message":"ماده پیدا نشد."}
 	var id = str(resource_id)
+	if not manual:
+		return {"ok":true,"message":"خرید و فروش خودکار غیرفعال است؛ موجودی انبار تغییری نکرد."}
 	var rule = engine.get_storage_rule(id)
 	var current = int(state.resources.get(id,0))
 	var target = int(rule.get("target",40))
 	if current < target:
-		if str(rule.get("low_action","market")) == "factory":
-			return {"ok":true,"message":"خرید خودکار %s غیرفعال است؛ این کالا فقط از تولید عادی شهر تأمین می‌شود." % engine.RESOURCES[id].name}
 		var amount_to_buy = min(target-current, min(int(state.market_stock.get(id,0)), engine.get_free_storage()))
 		if amount_to_buy <= 0:
 			return {"ok":false,"message":"برای تأمین %s موجودی بازار یا فضای خالی انبار کافی نیست." % engine.RESOURCES[id].name}
