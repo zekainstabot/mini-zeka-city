@@ -9,12 +9,6 @@ static func build(owner, s):
 	var swipe_guide = owner._add_label("برای دیدن نقشه به راست بکشید و برای برگشت به منوی اصلی به چپ بکشید", 20)
 	swipe_guide.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	swipe_guide.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	var weekly_city_event = game.get_weekly_city_event()
-	owner._add_label("🌟 رویداد این هفته: %s" % str(weekly_city_event.get("title","")),17)
-	owner._add_label("%s | اثر: %s" % [str(weekly_city_event.get("description","")),str(weekly_city_event.get("effect",""))],14)
-	var event_days_left = int(weekly_city_event.get("days_remaining", 7))
-	var event_countdown_text = "امروز آخرین روز رویداد است" if event_days_left == 1 else "%d روز تا پایان رویداد" % event_days_left
-	owner._add_label("⏳ %s | شروع: ابتدای بازه ۷روزه جاری" % event_countdown_text,14)
 
 	var pending_decision = game.get_pending_city_decision()
 	if not pending_decision.is_empty():
@@ -94,15 +88,6 @@ static func build(owner, s):
 		else:
 			owner._add_label("برای تخریب، ابتدا یک ساختمان را انتخاب کن.", 15)
 
-	if owner.home_economy_expanded:
-		var economy_heading = owner._add_label("📊 منابع و گزارش مالی", 19)
-		economy_heading.name = "HomeEconomySectionStart"
-		owner._add_label("منابع: " + owner._resource_summary(), 16)
-		owner._add_label("ذخیره غذای شهر: %d واحد" % int(s.resources.get("food",0)), 16)
-		var home_economy = s.get("last_economy", {})
-		owner._add_label("آخرین تراز روزانه: %d سکه" % int(home_economy.get("net_cashflow",0)), 17)
-		owner._add_label("درآمد ایستگاه‌ها و پایانه‌ها: %d سکه" % int(home_economy.get("station_income",0)), 16)
-		owner._add_label("عوارض جاده‌ای: %d سکه" % int(home_economy.get("road_income",0)), 16)
 	var brand_handle = owner._add_label("zekamediafa", 13)
 	brand_handle.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	brand_handle.add_theme_color_override("font_color", Color("#94a3b8"))
@@ -155,7 +140,47 @@ static func _add_city_overview_panel(owner, city_state):
 	_add_overview_action(owner, grid, "🏙️ خدمات شهری", "وضعیت خدمات و زیرساخت‌های شهر", "toggle_home_city_details", Color("#fcd34d"))
 	_add_overview_action(owner, grid, "🏗️ ساختمان‌های ساخته‌شده", "فهرست ساختمان‌های فعال شهر", "toggle_home_buildings", Color("#a5b4fc"))
 	_add_overview_action(owner, grid, "🧱 مدیریت تخریب ساختمان‌ها", "انتخاب و تخریب ساختمان‌های شهر", "toggle_demolish_panel", Color("#fca5a5"))
-	_add_overview_action(owner, grid, "📊 منابع و گزارش مالی", "منابع، ذخایر و تراز مالی شهر", "toggle_home_economy", Color("#86efac"))
+
+	# Show the current weekly city event inside the city overview, replacing the old resources/finance shortcut.
+	var weekly_event = owner.game.get_weekly_city_event()
+	var event_panel = PanelContainer.new()
+	event_panel.name = "HomeWeeklyCityEvent"
+	event_panel.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	var event_style = StyleBoxFlat.new()
+	event_style.bg_color = Color("#26384b")
+	event_style.border_color = Color("#d6a84b")
+	event_style.set_border_width_all(1)
+	event_style.set_corner_radius_all(10)
+	event_style.content_margin_left = 10
+	event_style.content_margin_right = 10
+	event_style.content_margin_top = 9
+	event_style.content_margin_bottom = 9
+	event_panel.add_theme_stylebox_override("panel", event_style)
+	body.add_child(event_panel)
+	var event_stack = VBoxContainer.new()
+	event_stack.add_theme_constant_override("separation", 5)
+	event_panel.add_child(event_stack)
+	var event_title = Label.new()
+	event_title.text = owner.PersianText.reshaper("🌟 رویداد این هفته: %s" % str(weekly_event.get("title", "")))
+	event_title.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
+	owner._apply_font(event_title, 17)
+	event_title.add_theme_color_override("font_color", Color("#fcd34d"))
+	event_stack.add_child(event_title)
+	var event_description = Label.new()
+	event_description.text = owner.PersianText.reshaper("%s | اثر: %s" % [str(weekly_event.get("description", "")), str(weekly_event.get("effect", ""))])
+	event_description.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
+	event_description.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	owner._apply_font(event_description, 14)
+	event_description.add_theme_color_override("font_color", Color("#e2e8f0"))
+	event_stack.add_child(event_description)
+	var event_days_left = int(weekly_event.get("days_remaining", 7))
+	var event_countdown_text = "امروز آخرین روز رویداد است" if event_days_left == 1 else "%d روز تا پایان رویداد" % event_days_left
+	var event_countdown = Label.new()
+	event_countdown.text = owner.PersianText.reshaper("⏳ %s" % event_countdown_text)
+	event_countdown.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
+	owner._apply_font(event_countdown, 13)
+	event_countdown.add_theme_color_override("font_color", Color("#cbd5e1"))
+	event_stack.add_child(event_countdown)
 
 static func _add_overview_action(owner, parent, title_text, description_text, target_page, accent_color):
 	var button = Button.new()
