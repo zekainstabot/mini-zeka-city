@@ -3,7 +3,7 @@ extends RefCounted
 # Builds the domestic market, exports, imports, shipments and trade contracts.
 static func build(owner, s):
 	var game = owner.game
-	owner._add_label("🛒 بازار، تجارت و واردات", 22)
+	owner._add_label("🛒 بازار و تجارت", 22)
 	owner._add_label("فهرست استان‌های تجاری هر روز تغییر می‌کند و با ارتقای سطح شهر، گزینه‌های بیشتری آزاد می‌شود.", 15)
 	owner._add_button(("▼ " if owner.commerce_section_expanded.domestic else "▶ ") + "بازار داخلی و خریدوفروش", owner, "_toggle_commerce_section", ["domestic"])
 	if owner.commerce_section_expanded.domestic:
@@ -29,9 +29,10 @@ static func build(owner, s):
 			card.pressed.connect(owner.open_domestic_resource_purchase.bind(str(id)))
 			market_grid.add_child(card)
 		owner._add_label("برای خرید، کارت منبع موردنظر را لمس کن.", 14)
-	owner._add_button(("▼ " if owner.commerce_section_expanded.export else "▶ ") + "پیشنهادهای صادراتی استان‌ها", owner, "_toggle_commerce_section", ["export"])
+	owner._add_button(("▼ " if owner.commerce_section_expanded.export else "▶ ") + "تجارت استانی", owner, "_toggle_commerce_section", ["export"])
 	if owner.commerce_section_expanded.export:
 		game.ensure_trade_proposals()
+		owner._add_label("صادرات | ۳ پیشنهاد خرید از شهر تو", 17)
 		var pending_export_count = 0
 		for proposal in s.get("trade_proposals", []):
 			if str(proposal.get("kind","")) != "export" or str(proposal.get("status","pending")) != "pending":
@@ -45,10 +46,8 @@ static func build(owner, s):
 			var reject = owner._add_button("رد پیشنهاد",owner,"respond_to_trade_proposal",[int(proposal.id),false])
 		if pending_export_count == 0:
 			owner._add_label("فعلاً پیشنهاد صادراتی تازه‌ای نداری.",15)
-		owner._add_label("آخرین وضعیت تجارت: "+str(s.get("last_trade_report","هنوز پیشنهادی بررسی نشده است.")),15)
-	owner._add_button(("▼ " if owner.commerce_section_expanded.import else "▶ ") + "پیشنهادهای وارداتی استان‌ها", owner, "_toggle_commerce_section", ["import"])
-	if owner.commerce_section_expanded.import:
-		game.ensure_trade_proposals()
+		owner._add_label("آخرین وضعیت صادرات: "+str(s.get("last_trade_report","هنوز پیشنهادی بررسی نشده است.")),15)
+		owner._add_label("واردات | ۳ پیشنهاد فروش به شهر تو", 17)
 		var pending_import_count = 0
 		for proposal in s.get("trade_proposals", []):
 			if str(proposal.get("kind","")) != "import" or str(proposal.get("status","pending")) != "pending":
@@ -62,7 +61,7 @@ static func build(owner, s):
 			var reject = owner._add_button("رد پیشنهاد",owner,"respond_to_trade_proposal",[int(proposal.id),false])
 		if pending_import_count == 0:
 			owner._add_label("فعلاً پیشنهاد وارداتی تازه‌ای نداری.",15)
-		owner._add_label("آخرین وضعیت سفارش: "+str(s.get("last_import_report","هنوز سفارشی ثبت نشده است.")),15)
+		owner._add_label("آخرین وضعیت واردات: "+str(s.get("last_import_report","هنوز سفارشی ثبت نشده است.")),15)
 	owner._add_button(("▼ " if owner.commerce_section_expanded.shipments else "▶ ") + "محموله‌های در راه", owner, "_toggle_commerce_section", ["shipments"])
 	if owner.commerce_section_expanded.shipments:
 		if s.trade_shipments.is_empty():
