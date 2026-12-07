@@ -62,13 +62,18 @@ static func build(owner, s):
 			subgroup_panel.add_child(subgroup_list)
 			var previous_section_container = owner.active_section_container
 			owner.active_section_container = subgroup_list
-			owner._add_label("زیرگروه‌های " + group_name, 18)
-			for category in building_groups[group_name]:
-				var category_expanded = owner.selected_building_category == category
-				var category_button = owner._add_button(("▼  " if category_expanded else "›  ") + category, owner, "select_building_category", [category])
-				category_button.custom_minimum_size.y = 64 if owner.get_viewport_rect().size.x < 900 else 54
-				if category_expanded:
-					owner._add_building_category_items(category)
+			if group_name == "مسکونی":
+				# Residential has only one category, so show its buildings immediately.
+				owner._add_label("ساختمان‌های مسکونی", 18)
+				owner._add_building_category_items("خانه‌ها")
+			else:
+				owner._add_label("زیرگروه‌های " + group_name, 18)
+				for category in building_groups[group_name]:
+					var category_expanded = owner.selected_building_category == category
+					var category_button = owner._add_button(("▼  " if category_expanded else "›  ") + category, owner, "select_building_category", [category])
+					category_button.custom_minimum_size.y = 64 if owner.get_viewport_rect().size.x < 900 else 54
+					if category_expanded:
+						owner._add_building_category_items(category)
 			owner.active_section_container = previous_section_container
 	if owner.selected_building_category == "معادن":
 		owner._add_label("مدیریت معادن:", 18)
