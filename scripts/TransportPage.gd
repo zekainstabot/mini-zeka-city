@@ -113,8 +113,7 @@ static func build(owner, s):
 			owner._add_label("🔒 نیازمند سطح %d و جمعیت %d نفر" % [depot_level, depot_population], 14)
 		elif not depot_affordable:
 			owner._add_label("موجودی آزاد برای ساخت پایانه کافی نیست؛ کمبود: %d سکه" % (depot_cost - available_money), 14)
-		var depot_button = owner._add_button("ساخت پایانه حمل‌ونقل" + (" 🔒" if depot_locked else ""), owner, "build_transport_facility", ["transport_depot"])
-		depot_button.disabled = not depot_affordable
+		owner._add_label("برای ساخت پایانه، از ساخت‌وساز ← حمل‌ونقل استفاده کن.", 14)
 
 	_finish_card(owner, freight)
 	owner.active_section_container = previous_container
