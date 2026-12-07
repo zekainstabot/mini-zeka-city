@@ -732,19 +732,6 @@ func _normalize_state():
 	state["citizen_recruitment_timer"] = max(0.0, float(state.get("citizen_recruitment_timer", 0.0)))
 	if typeof(state.get("resources", null)) != TYPE_DICTIONARY:
 		state.resources = {}
-	if typeof(state.get("storage_rules", null)) != TYPE_DICTIONARY:
-		state["storage_rules"] = {}
-	for resource_id in RESOURCES.keys():
-		var saved_rule = state.storage_rules.get(resource_id, {})
-		if typeof(saved_rule) != TYPE_DICTIONARY:
-			saved_rule = {}
-		var saved_target = max(0, int(saved_rule.get("target", saved_rule.get("maximum", 40))))
-		var saved_low_action = str(saved_rule.get("low_action", "factory"))
-		# The old default (target 40 + market) bought stock automatically and charged the treasury.
-		# Migrate that untouched default to production-only supply; preserve custom targets/actions.
-		if saved_target == 40 and saved_low_action == "market":
-			saved_low_action = "factory"
-		state.storage_rules[resource_id] = {"target":saved_target,"low_action":saved_low_action,"high_action":"market"}
 	if typeof(state.get("market_stock", null)) != TYPE_DICTIONARY:
 		state.market_stock = {}
 	if typeof(state.get("trade_remaining", null)) != TYPE_DICTIONARY:
@@ -1057,25 +1044,6 @@ func upgrade_roads():
 
 func get_forest_tree_count():
 	return int(state.get("forest_trees", 0))
-
-
-func get_storage_rule(resource_id):
-	return StorageSystem.get_storage_rule(self, resource_id)
-
-
-func set_storage_rule(resource_id, field, value):
-	return StorageSystem.set_storage_rule(self, resource_id, field, value)
-
-func set_storage_target(resource_id, value):
-	return StorageSystem.set_storage_target(self, resource_id, value)
-
-
-func toggle_storage_action(resource_id, level):
-	return StorageSystem.toggle_storage_action(self, resource_id, level)
-
-
-func apply_storage_rule(resource_id, manual=false):
-	return StorageSystem.apply_storage_rule(self, resource_id, manual)
 
 
 func get_storage_capacity():
