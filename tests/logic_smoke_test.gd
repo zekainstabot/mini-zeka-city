@@ -211,7 +211,8 @@ func _init():
 
 	var profit_game = EngineScript.new()
 	profit_game.new_game()
-	profit_game.state.buildings.append({"id":"grocery_store","workers":0,"balance":0})
+	# A business with accumulated balance can transfer profit even when it has no active workers today.
+	profit_game.state.buildings.append({"id":"grocery_store","workers":0,"balance":100})
 	profit_game.state.resources.food = 10
 	profit_game.assign_jobs()
 	profit_game.end_day()
