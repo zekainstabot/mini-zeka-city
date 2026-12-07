@@ -10,7 +10,7 @@ const CityRoadNetworkScript = preload("res://scripts/CityRoadNetwork.gd")
 func _init():
 	var game = EngineScript.new()
 	game.new_game()
-	assert(int(game.state.version) == 18)
+	assert(int(game.state.version) == 19)
 	assert(game.state.resources.has("food"))
 	assert(game.get_resource_definitions().has("food"))
 	assert(PersianTextScript.reshaper("بازی Godot").find("Godot") >= 0)
