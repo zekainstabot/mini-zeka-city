@@ -4071,59 +4071,84 @@ func open_domestic_resource_purchase(resource_id):
 	var definitions = game.get_resource_definitions()
 	if not definitions.has(str(resource_id)):
 		return
-	var definition = definitions[str(resource_id)]
-	var unit_price = int(game.get_market_price(str(resource_id), "buy"))
-	var maximum = min(int(game.state.market_stock.get(str(resource_id), 0)), min(game.get_free_storage(), int(floor(float(game.get_available_money()) / max(1, unit_price)))))
-	if maximum <= 0:
-		_show_message("برای خرید این کالا، موجودی بازار، پول یا ظرفیت انبار کافی نیست.")
+	var id = str(resource_id)
+	var definition = definitions[id]
+	var buy_unit_price = int(game.get_market_price(id, "buy"))
+	var sell_unit_price = int(game.get_market_price(id, "sell"))
+	var market_stock = int(game.state.market_stock.get(id, 0))
+	var buy_maximum = min(market_stock, min(game.get_free_storage(), int(floor(float(game.get_available_money()) / max(1, buy_unit_price)))))
+	var inventory = int(game.state.resources.get(id, 0))
+	var market_room = max(0, 100 - market_stock)
+	var treasury_room = max(0, game.get_treasury_capacity() - int(game.state.money))
+	var sell_maximum = min(inventory, min(market_room, int(floor(float(treasury_room) / max(1, sell_unit_price)))))
+	if buy_maximum <= 0 and sell_maximum <= 0:
+		_show_message("در حال حاضر امکان خرید یا فروش این کالا وجود ندارد؛ پول، موجودی بازار، انبار و ظرفیت خزانه را بررسی کن.")
 		return
 	var dialog = AcceptDialog.new()
-	dialog.title = "خرید از بازار داخلی"
+	dialog.title = str(definition.name) + " | بازار داخلی"
 	dialog.dialog_text = ""
-	dialog.ok_button_text = "تأیید خرید"
+	dialog.ok_button_text = "بستن"
 	var layout = VBoxContainer.new()
-	layout.custom_minimum_size = Vector2(290, 128)
-	layout.add_theme_constant_override("separation", 10)
-	var title = Label.new()
-	title.text = "%s | قیمت هر واحد: %d" % [definition.name, unit_price]
-	title.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	layout.add_child(title)
-	var quantity_label = Label.new()
-	quantity_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	layout.add_child(quantity_label)
-	var total_label = Label.new()
-	total_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	layout.add_child(total_label)
-	var selected_amount = [maximum]
-	var percentage_row = HBoxContainer.new()
-	percentage_row.add_theme_constant_override("separation", 5)
-	percentage_row.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	layout.add_child(percentage_row)
-	var update_preview = func():
-		quantity_label.text = "تعداد: %d واحد" % selected_amount[0]
-		total_label.text = "مبلغ کل: %d" % (selected_amount[0] * unit_price)
-	for percentage in [25, 50, 75, 100]:
-		var percentage_button = Button.new()
-		percentage_button.text = "%d%%" % percentage
-		percentage_button.custom_minimum_size = Vector2(62, 44)
-		percentage_button.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-		percentage_button.size_flags_vertical = Control.SIZE_SHRINK_CENTER
-		percentage_button.pressed.connect(func():
-			var amount = maximum if percentage == 100 else max(1, int(floor(float(maximum) * float(percentage) / 100.0)))
-			selected_amount[0] = clampi(amount, 1, maximum)
-			update_preview.call()
+	layout.custom_minimum_size = Vector2(300, 360)
+	layout.add_theme_constant_override("separation", 9)
+	var add_section_title = func(caption):
+		var label = Label.new()
+		label.text = caption
+		label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+		label.add_theme_font_size_override("font_size", 18)
+		layout.add_child(label)
+	var add_separator = func():
+		var separator = HSeparator.new()
+		layout.add_child(separator)
+	var add_trade_section = func(is_buy: bool, maximum: int, unit_price: int):
+		add_section_title.call("🛒 خرید" if is_buy else "💰 فروش")
+		var preview = Label.new()
+		preview.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+		layout.add_child(preview)
+		var selected_amount = [maximum]
+		var update_preview = func():
+			preview.text = "تعداد: %d واحد | %s: %d سکه" % [selected_amount[0], "هزینه" if is_buy else "درآمد", selected_amount[0] * unit_price]
+		var percentage_row = HBoxContainer.new()
+		percentage_row.add_theme_constant_override("separation", 5)
+		percentage_row.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		for percentage in [25, 50, 75, 100]:
+			var percentage_button = Button.new()
+			percentage_button.text = "%d%%" % percentage
+			percentage_button.custom_minimum_size = Vector2(55, 40)
+			percentage_button.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+			percentage_button.disabled = maximum <= 0
+			percentage_button.pressed.connect(func():
+				var amount = maximum if percentage == 100 else max(1, int(floor(float(maximum) * float(percentage) / 100.0)))
+				selected_amount[0] = clampi(amount, 1, maximum)
+				update_preview.call()
+			)
+			percentage_row.add_child(percentage_button)
+		layout.add_child(percentage_row)
+		var action_button = Button.new()
+		action_button.text = ("خرید از بازار" if is_buy else "فروش به بازار")
+		action_button.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		action_button.disabled = maximum <= 0
+		action_button.pressed.connect(func():
+			var result = game.buy_resource(id, selected_amount[0]) if is_buy else game.sell_resource(id, selected_amount[0])
+			dialog.hide()
+			dialog.queue_free()
+			show_page("commerce")
+			_show_message(result.message)
 		)
-		percentage_row.add_child(percentage_button)
-	update_preview.call()
+		layout.add_child(action_button)
+		if maximum <= 0:
+			var unavailable = Label.new()
+			unavailable.text = "فعلاً امکان " + ("خرید" if is_buy else "فروش") + " وجود ندارد."
+			unavailable.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+			unavailable.add_theme_color_override("font_color", Color("#b45309"))
+			layout.add_child(unavailable)
+		update_preview.call()
+	add_trade_section.call(true, buy_maximum, buy_unit_price)
+	add_separator.call()
+	add_trade_section.call(false, sell_maximum, sell_unit_price)
 	dialog.add_child(layout)
-	dialog.confirmed.connect(func():
-		var result = game.buy_resource(str(resource_id), selected_amount[0])
-		dialog.queue_free()
-		show_page("commerce")
-		_show_message(result.message)
-	)
 	get_tree().root.add_child(dialog)
-	dialog.popup_centered(Vector2i(380, 280))
+	dialog.popup_centered(Vector2i(390, 540))
 
 
 func open_trade_proposal_detail(proposal_id):
