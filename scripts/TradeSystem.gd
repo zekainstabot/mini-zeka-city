@@ -93,39 +93,6 @@ static func _next_shipment_id(engine):
 		highest = max(highest, int(shipment.get("id",0)))
 	return highest + 1
 
-static func create_import_contract(engine, city_id, resource_id, daily_amount, duration_days):
-	var state = engine.state
-	if not engine.TRADE_CITIES.has(city_id) or not engine.RESOURCES.has(resource_id):
-		return {"ok":false,"message":"شهر یا کالای قرارداد معتبر نیست."}
-	if engine.get_transport_truck_count() <= 0:
-		return {"ok":false,"message":"برای قرارداد واردات ابتدا پایانه حمل‌ونقل بساز و حداقل ۲ کارمند به ناوگان اختصاص بده."}
-	if daily_amount > engine.get_transport_daily_capacity():
-		return {"ok":false,"message":"مقدار روزانه قرارداد از ظرفیت ناوگان بیشتر است؛ کامیون یا سطح جاده را افزایش بده."}
-	if daily_amount < 1 or daily_amount > 10 or duration_days < 3 or duration_days > 30:
-		return {"ok":false,"message":"قرارداد باید روزانه ۱ تا ۱۰ واحد و بین ۳ تا ۳۰ روز باشد."}
-	for contract in state.import_contracts:
-		if bool(contract.get("active",true)) and str(contract.get("city_id","")) == city_id and str(contract.get("resource_id","")) == resource_id:
-			return {"ok":false,"message":"برای این کالا از این شهر قرارداد فعالی داری."}
-	var contract = {"id":engine._next_contract_id(),"city_id":city_id,"resource_id":resource_id,"daily_amount":int(daily_amount),"days_left":int(duration_days),"active":true,"created_day":int(state.day)}
-	state.import_contracts.append(contract)
-	engine.save_game()
-	return {"ok":true,"message":"قرارداد %d روزه ثبت شد؛ سفارش‌ها روزانه با بررسی پول و فضای انبار ارسال می‌شوند." % int(duration_days)}
-
-static func _next_contract_id(engine):
-	var state = engine.state
-	var highest = 0
-	for contract in state.import_contracts:
-		highest = max(highest, int(contract.get("id",0)))
-	return highest + 1
-
-static func cancel_import_contract(engine, contract_index):
-	var state = engine.state
-	if contract_index < 0 or contract_index >= state.import_contracts.size():
-		return {"ok":false,"message":"قرارداد پیدا نشد."}
-	state.import_contracts[contract_index]["active"] = false
-	engine.save_game()
-	return {"ok":true,"message":"قرارداد لغو شد؛ محموله‌های در راه طبق سفارش قبلی تحویل می‌شوند."}
-
 static func _process_trade_arrivals(engine, report):
 	var state = engine.state
 	var remaining_shipments = []
@@ -144,44 +111,6 @@ static func _process_trade_arrivals(engine, report):
 			state.resources[resource_id] = int(state.resources.get(resource_id,0)) + amount
 			report.append("محموله %d رسید: %d واحد %s." % [int(shipment.get("id",0)),amount,engine.RESOURCES[resource_id].name])
 	state.trade_shipments = remaining_shipments
-
-static func _dispatch_import_contracts(engine, report):
-	var state = engine.state
-	for contract_index in range(state.import_contracts.size()):
-		var contract = state.import_contracts[contract_index]
-		if not bool(contract.get("active",false)) or int(contract.get("days_left",0)) <= 0:
-			continue
-		var city_id = str(contract.get("city_id",""))
-		var resource_id = str(contract.get("resource_id",""))
-		if not engine.TRADE_CITIES.has(city_id) or not engine.RESOURCES.has(resource_id):
-			contract["active"] = false
-			state.import_contracts[contract_index] = contract
-			continue
-		var amount = int(contract.get("daily_amount",1))
-		var stock = state.city_export_stock.get(city_id,engine.TRADE_CITIES[city_id].supply)
-		amount = min(min(amount,int(stock.get(resource_id,0))),min(engine.get_free_storage(),engine.get_transport_capacity_remaining()))
-		var price = engine.get_import_price(city_id,resource_id)
-		var total = amount * price + max(1,int(ceil(float(amount * price)*0.10)))
-		if amount <= 0 or price <= 0 or engine.get_available_money() < total:
-			report.append("قرارداد واردات %s امروز به‌دلیل کمبود کالا، پول یا فضای انبار اجرا نشد." % engine.RESOURCES[resource_id].name)
-		else:
-			stock[resource_id] = int(stock.get(resource_id,0)) - amount
-			state.city_export_stock[city_id] = stock
-			state.trade_shipments.append({"id":engine._next_shipment_id(),"city_id":city_id,"resource_id":resource_id,"amount":amount,"arrival_day":int(state.day)+int(engine.TRADE_CITIES[city_id].travel_days),"paid":total})
-			var settlement = _settle_trade(engine, resource_id, amount, -total)
-			if not settlement.ok:
-				state.trade_shipments.pop_back()
-				stock[resource_id] = int(stock.get(resource_id,0)) + amount
-				state.city_export_stock[city_id] = stock
-				report.append("قرارداد واردات %s اجرا نشد: %s" % [engine.RESOURCES[resource_id].name, settlement.message])
-			else:
-				state.transport_used_today = int(state.get("transport_used_today",0)) + amount
-				report.append("قرارداد واردات %s: محموله %d واحدی ارسال شد." % [engine.RESOURCES[resource_id].name,amount])
-		contract["days_left"] = int(contract.get("days_left",0)) - 1
-		if int(contract.days_left) <= 0:
-			contract["active"] = false
-		state.import_contracts[contract_index] = contract
-
 
 static func ensure_trade_proposals(engine):
 	var state = engine.state
