@@ -36,6 +36,7 @@ var current_page = "home"
 var report_filter_category = "all"
 var selected_map_district_id = ""
 var selected_map_building_data = {}
+var road_placement_mode = false
 var message_label = null
 var content = null
 var header_label = null
@@ -3269,7 +3270,7 @@ func show_page(page):
 			_add_label("🏗️ ساخت‌وساز و مدیریت شهر", 25)
 			_add_label("یک بخش را برای ساخت یا مدیریت انتخاب کن:", 16)
 			_add_category_icon_button("🏙️", "توسعه شهر", self, "show_page", ["city_development"])
-			_add_category_icon_button("🛣️", "حمل و نقل", self, "show_page", ["transport"])
+			_add_category_icon_button("🛣️", "حمل و نقل", self, "select_building_group", ["حمل‌ونقل"])
 			_add_category_icon_button("🏠", "مسکونی", self, "select_building_group", ["مسکونی"])
 			_add_category_icon_button("📦", "انبارها", self, "select_building_group", ["انبارها"])
 			_add_category_icon_button("🏭", "اقتصادی و تولید", self, "select_building_group", ["اقتصادی"])
@@ -4002,6 +4003,20 @@ func reassign_jobs():
 	game.save_game()
 	show_page("citizens")
 	_show_message("تخصیص شغل‌ها به‌روزرسانی شد.")
+
+func start_road_placement():
+	road_placement_mode = true
+	show_page("map")
+	_show_message("یک قطعه خالی و خریداری‌شده را برای ساخت جاده انتخاب کن. هزینه هر قطعه ۱۸۰ سکه است.")
+
+func cancel_road_placement():
+	road_placement_mode = false
+	show_page("map")
+
+func build_road_on_plot(district_id, cell_index):
+	var result = game.build_district_road(str(district_id), int(cell_index))
+	show_page("map")
+	_show_message(str(result.get("message", "ساخت جاده انجام نشد.")))
 
 func upgrade_road():
 	var current_road_level = int(game.state.get("road_level", 1))
