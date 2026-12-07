@@ -4126,6 +4126,77 @@ func open_domestic_resource_purchase(resource_id):
 	dialog.popup_centered(Vector2i(380, 280))
 
 
+func open_trade_proposal_detail(proposal_id):
+	var proposal = null
+	for item in game.state.get("trade_proposals", []):
+		if int(item.get("id", 0)) == int(proposal_id) and str(item.get("status", "pending")) == "pending":
+			proposal = item
+			break
+	if proposal == null:
+		_show_message("این پیشنهاد دیگر معتبر نیست.")
+		show_page("commerce")
+		return
+	var is_export = str(proposal.get("kind", "")) == "export"
+	var city_id = str(proposal.get("city_id", ""))
+	var resource_id = str(proposal.get("resource_id", ""))
+	var amount = int(proposal.get("amount", 0))
+	var resource = game.get_resource_definitions().get(resource_id, {"name":"کالا"})
+	var cities = game.get_trade_cities() if is_export else game.get_import_cities()
+	var city = cities.get(city_id, {"name":"استان","travel_days":1})
+	var dialog = ConfirmationDialog.new()
+	dialog.title = "جزئیات پیشنهاد صادرات" if is_export else "جزئیات پیشنهاد واردات"
+	dialog.ok_button_text = "تأیید پیشنهاد"
+	dialog.cancel_button_text = "بستن"
+	var layout = VBoxContainer.new()
+	layout.custom_minimum_size = Vector2(300, 170)
+	layout.add_theme_constant_override("separation", 8)
+	var add_detail = func(caption):
+		var label = Label.new()
+		label.text = caption
+		label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+		layout.add_child(label)
+	if is_export:
+		var available = int(game.state.resources.get(resource_id, 0))
+		var sell_amount = min(amount, available)
+		var unit_price = int(proposal.get("unit_price", 0))
+		add_detail.call("استان خریدار: %s" % city.get("name", "استان"))
+		add_detail.call("کالای درخواستی: %s" % resource.get("name", "کالا"))
+		add_detail.call("مقدار درخواستی: %d واحد | موجودی شهر: %d واحد" % [amount, available])
+		add_detail.call("مقدار قابل فروش: %d واحد" % sell_amount)
+		add_detail.call("قیمت هر واحد: %d سکه | درآمد احتمالی: %d سکه" % [unit_price, sell_amount * unit_price])
+		dialog.get_ok_button().disabled = sell_amount <= 0
+	else:
+		var unit_price = int(game.get_import_price(city_id, resource_id))
+		var goods_cost = amount * unit_price
+		var shipping_fee = max(1, int(ceil(float(goods_cost) * 0.10)))
+		var total_cost = goods_cost + shipping_fee
+		add_detail.call("استان فروشنده: %s" % city.get("name", "استان"))
+		add_detail.call("کالای پیشنهادی: %s" % resource.get("name", "کالا"))
+		add_detail.call("مقدار: %d واحد | قیمت هر واحد: %d سکه" % [amount, unit_price])
+		add_detail.call("هزینه کالا: %d سکه | کرایه حمل: %d سکه" % [goods_cost, shipping_fee])
+		add_detail.call("مبلغ نهایی: %d سکه | پول آزاد: %d سکه" % [total_cost, game.get_available_money()])
+		add_detail.call("فضای خالی انبار: %d واحد | زمان حمل: %d روز" % [game.get_free_storage(), int(city.get("travel_days", 1))])
+		if game.get_free_storage() < amount or game.get_available_money() < total_cost:
+			dialog.get_ok_button().disabled = true
+			add_detail.call("برای تأیید، پول آزاد یا ظرفیت انبار کافی نیست.")
+	var reject_button = Button.new()
+	reject_button.text = "رد پیشنهاد"
+	reject_button.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	reject_button.pressed.connect(func():
+		dialog.hide()
+		dialog.queue_free()
+		respond_to_trade_proposal(proposal_id, false)
+	)
+	layout.add_child(reject_button)
+	dialog.add_child(layout)
+	dialog.confirmed.connect(func():
+		dialog.queue_free()
+		respond_to_trade_proposal(proposal_id, true)
+	)
+	get_tree().root.add_child(dialog)
+	dialog.popup_centered(Vector2i(390, 350))
+
+
 func respond_to_trade_proposal(proposal_id, accept):
 	var result = game.respond_trade_proposal(proposal_id, accept)
 	show_page("commerce")
