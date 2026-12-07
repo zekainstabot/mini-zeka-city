@@ -504,11 +504,15 @@ func _init():
 	assert(int(fleet_game.get_transport_daily_capacity()) == 20)
 
 	var migration_game = EngineScript.new()
-	migration_game.state = {"version":9,"buildings":[],"citizens":[],"resources":{},"market_stock":{}}
+	migration_game.state = {"version":9,"buildings":[],"citizens":[],"resources":{},"market_stock":{"food":60},"trade_proposals":[{"id":99,"kind":"export"}],"trade_proposals_day":9}
 	migration_game._normalize_state()
-	assert(int(migration_game.state.version) == 18)
+	assert(int(migration_game.state.version) == 19)
 	assert(migration_game.state.resources.has("food"))
 	assert(int(migration_game.state.road_level) == 1)
+	assert(int(migration_game.state.market_stock.food) == 10)
+	assert(int(migration_game.state.market_stock.wood) == 10)
+	assert(migration_game.state.trade_proposals.is_empty())
+	assert(int(migration_game.state.trade_proposals_day) == 0)
 
 	# The municipal hall unlocks municipal controls and starts the private economy.
 	var civic_gate_game = EngineScript.new()
