@@ -212,23 +212,7 @@ static func end_day(engine, is_offline=false, persist=true):
 			report.append(str(storage_result.message))
 	var storage_rule_cashflow = int(state.get("money", 0)) - treasury_before_storage_rules
 
-	var has_market = engine.get_building_count("mineral_market") > 0
-	if has_market:
-		for id in engine.RESOURCES.keys():
-			var reserve = engine._get_reserve(id)
-			var surplus = max(0, int(state.resources.get(id, 0)) - reserve)
-			var market_room = max(0, 100 - int(state.market_stock.get(id, 0)))
-			var unit_price = engine.get_market_price(id, "sell")
-			var treasury_room_for_sales = max(0, engine.get_treasury_capacity() - int(state.money) - income)
-			var affordable_sale = int(floor(float(treasury_room_for_sales) / float(unit_price)))
-			var sell_amount = min(min(surplus, market_room), min(10, affordable_sale))
-			if sell_amount > 0:
-				state.resources[id] -= sell_amount
-				state.market_stock[id] = int(state.market_stock.get(id, 0)) + sell_amount
-				var revenue = sell_amount * unit_price
-				income += revenue
-				resource_income_total += revenue
-				report.append(str(sell_amount)+" واحد "+engine.RESOURCES[id].name+" فروخته شد؛ درآمد: "+str(revenue)+" سکه.")
+	# Resource trading is manual; daily simulation never sells warehouse stock automatically.
 	# Transfer business profits automatically, but preserve any amount the treasury cannot accept.
 	var automatic_business_profit = 0
 	for profit_index in range(state.buildings.size()):
