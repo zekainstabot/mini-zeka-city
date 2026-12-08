@@ -256,7 +256,7 @@ static func get_weekly_city_event(engine):
 		var events = [
 			{"id":"market_boom","title":"هفته رونق بازار","description":"کسب‌وکارهای شهر این هفته ۱۰٪ درآمد بیشتری دارند.","effect":"۱۰٪ درآمد اضافه کسب‌وکارها"},
 			{"id":"festival_week","title":"هفته جشنواره شهر","description":"برنامه‌های فرهنگی حال‌وهوای شهر را بهتر می‌کنند.","effect":"هر روز ۱ امتیاز رضایت بیشتر"},
-			{"id":"energy_saving","title":"هفته صرفه‌جویی انرژی","description":"مدیریت شهری هزینه نگهداری ناوگان و جاده را کاهش داده است.","effect":"۱۵٪ کاهش هزینه نگهداری"},
+			{"id":"energy_saving","title":"هفته صرفه‌جویی انرژی","description":"مدیریت شهری هزینه نگهداری ناوگان حمل‌ونقل را کاهش داده است.","effect":"۱۵٪ کاهش هزینه نگهداری"},
 			{"id":"development_week","title":"هفته توسعه و آموزش","description":"فعالیت‌های عمرانی و آموزشی تجربه بیشتری تولید می‌کنند.","effect":"۲۰ تجربه اضافه در پایان هر روز"}
 		]
 		saved = events[rotation].duplicate(true)
