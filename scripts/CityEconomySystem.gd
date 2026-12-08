@@ -255,7 +255,6 @@ static func end_day(engine, is_offline=false, persist=true):
 		"wages_due": total_wages,
 		"wages_paid": paid_wages,
 		"fleet_maintenance": fleet_maintenance,
-		"road_maintenance": 0,
 		"maintenance_paid": maintenance_paid,
 		"bank_repayment": bank_repayment_paid,
 		"net_cashflow": accepted_income + development_support_paid - paid_wages - maintenance_paid - bank_repayment_paid
