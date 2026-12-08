@@ -141,49 +141,38 @@ static func _add_city_overview_panel(owner, city_state):
 	_add_overview_action(owner, grid, "🏗️ ساختمان‌های ساخته‌شده", "فهرست ساختمان‌های فعال شهر", "toggle_home_buildings", Color("#a5b4fc"))
 	_add_overview_action(owner, grid, "🧱 مدیریت تخریب ساختمان‌ها", "انتخاب و تخریب ساختمان‌های شهر", "toggle_demolish_panel", Color("#fca5a5"))
 
-	# Show the current weekly city event inside the city overview, replacing the old resources/finance shortcut.
+	# Weekly event occupies one regular cell in the same two-column overview grid.
 	var weekly_event = owner.game.get_weekly_city_event()
-	var event_panel = PanelContainer.new()
-	event_panel.name = "HomeWeeklyCityEvent"
-	event_panel.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	event_panel.custom_minimum_size = Vector2(0, 190)
-	var event_style = StyleBoxFlat.new()
-	# Make the weekly event a full-size feature card, matching the overview action cards.
-	event_style.bg_color = Color("#223b53")
-	event_style.border_color = Color("#607f9b")
-	event_style.set_border_width_all(2)
-	event_style.set_corner_radius_all(14)
-	event_style.content_margin_left = 20
-	event_style.content_margin_right = 20
-	event_style.content_margin_top = 20
-	event_style.content_margin_bottom = 20
-	event_panel.add_theme_stylebox_override("panel", event_style)
-	body.add_child(event_panel)
-	var event_stack = VBoxContainer.new()
-	event_stack.add_theme_constant_override("separation", 13)
-	event_panel.add_child(event_stack)
-	var event_title = Label.new()
-	event_title.text = owner.PersianText.reshaper("🌟 رویداد این هفته: %s" % str(weekly_event.get("title", "")))
-	event_title.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
-	event_title.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	owner._apply_font(event_title, 26)
-	event_title.add_theme_color_override("font_color", Color("#f8fafc"))
-	event_stack.add_child(event_title)
-	var event_description = Label.new()
-	event_description.text = owner.PersianText.reshaper("%s | اثر: %s" % [str(weekly_event.get("description", "")), str(weekly_event.get("effect", ""))])
-	event_description.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
-	event_description.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	owner._apply_font(event_description, 20)
-	event_description.add_theme_color_override("font_color", Color("#e2e8f0"))
-	event_stack.add_child(event_description)
 	var event_days_left = int(weekly_event.get("days_remaining", 7))
-	var event_countdown_text = "امروز آخرین روز رویداد است" if event_days_left == 1 else "%d روز تا پایان رویداد" % event_days_left
-	var event_countdown = Label.new()
-	event_countdown.text = owner.PersianText.reshaper("⏳ %s" % event_countdown_text)
-	event_countdown.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
-	owner._apply_font(event_countdown, 18)
-	event_countdown.add_theme_color_override("font_color", Color("#a5b4fc"))
-	event_stack.add_child(event_countdown)
+	var event_countdown_text = "امروز آخرین روز رویداد است" if event_days_left == 1 else "%d روز تا پایان" % event_days_left
+	var event_card = PanelContainer.new()
+	event_card.name = "HomeWeeklyCityEvent"
+	event_card.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	event_card.custom_minimum_size = Vector2(0, 82)
+	var event_style = StyleBoxFlat.new()
+	event_style.bg_color = Color("#223b53")
+	event_style.border_color = Color("#3b526a")
+	event_style.set_border_width_all(1)
+	event_style.set_corner_radius_all(10)
+	event_style.content_margin_left = 9
+	event_style.content_margin_right = 9
+	event_style.content_margin_top = 9
+	event_style.content_margin_bottom = 9
+	event_card.add_theme_stylebox_override("panel", event_style)
+	grid.add_child(event_card)
+	var event_text = Label.new()
+	event_text.text = owner.PersianText.reshaper("🌟 رویداد هفته: %s\\n%s | اثر: %s | ⏳ %s" % [
+		str(weekly_event.get("title", "")),
+		str(weekly_event.get("description", "")),
+		str(weekly_event.get("effect", "")),
+		event_countdown_text
+	])
+	event_text.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	event_text.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+	event_text.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	owner._apply_font(event_text, 14)
+	event_text.add_theme_color_override("font_color", Color("#f8fafc"))
+	event_card.add_child(event_text)
 
 static func _add_overview_action(owner, parent, title_text, description_text, target_page, accent_color):
 	var button = Button.new()
