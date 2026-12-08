@@ -48,7 +48,7 @@ static func _calculate_transport_income(engine, report):
 			report.append("پایانه حمل‌ونقل: خدمات %d کامیون فعال، درآمد %d سکه." % [active_trucks, depot_income])
 	var freight_units = int(state.get("transport_used_today", 0))
 	if freight_units > 0:
-		road_income = freight_units * max(1, int(state.get("road_level", 1)))
+		road_income = freight_units
 		report.append("عوارض جاده‌ای برای عبور %d واحد بار: %d سکه." % [freight_units, road_income])
 	return {"station_income":station_income, "road_income":road_income}
 
@@ -104,8 +104,7 @@ static func end_day(engine, is_offline=false, persist=true):
 		paid_wages += payment
 	state.money = int(state.money) - paid_wages
 	var fleet_maintenance = engine.get_fleet_maintenance()
-	var road_maintenance = engine.get_road_maintenance()
-	var maintenance_due = fleet_maintenance + road_maintenance
+	var maintenance_due = fleet_maintenance
 	if str(weekly_event.get("id", "")) == "energy_saving":
 		maintenance_due = int(floor(float(maintenance_due) * 0.85))
 		report.append("رویداد هفتگی صرفه‌جویی انرژی: هزینه نگهداری ۱۵٪ کمتر شد.")
