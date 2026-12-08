@@ -281,7 +281,6 @@ static func end_day(engine, is_offline=false, persist=true):
 	engine._process_city_event(report)
 	engine._process_resident_requests(report)
 	engine._advance_rival_cities(report)
-	engine._process_mystery_discovery(report)
 	engine._maybe_create_city_decision(report)
 	if not is_offline:
 		var active_seconds = int(state.get("active_play_seconds_today", 0))
