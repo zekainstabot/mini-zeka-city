@@ -4,7 +4,6 @@ extends RefCounted
 static func build(owner, s):
 	var game = owner.game
 	owner._add_label("🛒 بازار و تجارت", 22)
-	owner._add_label("فهرست استان‌های تجاری هر روز تغییر می‌کند و با ارتقای سطح شهر، گزینه‌های بیشتری آزاد می‌شود.", 15)
 	owner._add_button(("▼ " if owner.commerce_section_expanded.domestic else "▶ ") + "بازار داخلی و خریدوفروش", owner, "_toggle_commerce_section", ["domestic"])
 	if owner.commerce_section_expanded.domestic:
 		owner._add_label("قیمت‌ها بر اساس عرضه و تقاضا تغییر می‌کنند.", 15)
