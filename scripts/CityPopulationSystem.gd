@@ -475,7 +475,7 @@ static func _district_can_accept(engine, district, building_id):
 			return int(district.get("commercial_count", district.get("other_count", 0))) < engine.DISTRICT_COMMERCIAL_LIMIT
 	return false
 
-static func _assign_building_location(engine, building_id):
+static func _assign_building_location(engine, building_id, preferred_district_id = "")
 	var state = engine.state
 	var id = str(building_id)
 	if id in engine.OUTSIDE_CITY_BUILDINGS:
@@ -485,7 +485,17 @@ static func _assign_building_location(engine, building_id):
 	if typeof(state.get("districts", null)) != TYPE_ARRAY:
 		state["districts"] = []
 	var chosen_index = -1
+	if str(preferred_district_id) != "":
+		for i in range(state.districts.size()):
+			if str(state.districts[i].get("id", "")) == str(preferred_district_id):
+				if engine._district_can_accept(state.districts[i], id):
+					chosen_index = i
+				break
+		if chosen_index < 0:
+			return {}
 	for i in range(state.districts.size()):
+		if chosen_index >= 0:
+			break
 		if engine._district_can_accept(state.districts[i], id):
 			chosen_index = i
 			break
