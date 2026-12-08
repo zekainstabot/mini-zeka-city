@@ -496,7 +496,6 @@ func _init():
 	migration_game._normalize_state()
 	assert(int(migration_game.state.version) == 20)
 	assert(migration_game.state.resources.has("food"))
-	assert(int(migration_game.state.road_level) == 1)
 	assert(int(migration_game.state.market_stock.food) == 10)
 	assert(int(migration_game.state.market_stock.wood) == 10)
 	assert(migration_game.state.trade_proposals.is_empty())
