@@ -146,32 +146,34 @@ static func _add_city_overview_panel(owner, city_state):
 	var event_panel = PanelContainer.new()
 	event_panel.name = "HomeWeeklyCityEvent"
 	event_panel.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	event_panel.custom_minimum_size = Vector2(0, 142)
 	var event_style = StyleBoxFlat.new()
-	# Match the same card treatment used by the other City overview sections.
+	# Make the weekly event a full-size feature card, matching the overview action cards.
 	event_style.bg_color = Color("#223b53")
-	event_style.border_color = Color("#3b526a")
-	event_style.set_border_width_all(1)
-	event_style.set_corner_radius_all(10)
-	event_style.content_margin_left = 10
-	event_style.content_margin_right = 10
-	event_style.content_margin_top = 9
-	event_style.content_margin_bottom = 9
+	event_style.border_color = Color("#607f9b")
+	event_style.set_border_width_all(2)
+	event_style.set_corner_radius_all(14)
+	event_style.content_margin_left = 16
+	event_style.content_margin_right = 16
+	event_style.content_margin_top = 15
+	event_style.content_margin_bottom = 15
 	event_panel.add_theme_stylebox_override("panel", event_style)
 	body.add_child(event_panel)
 	var event_stack = VBoxContainer.new()
-	event_stack.add_theme_constant_override("separation", 5)
+	event_stack.add_theme_constant_override("separation", 9)
 	event_panel.add_child(event_stack)
 	var event_title = Label.new()
 	event_title.text = owner.PersianText.reshaper("🌟 رویداد این هفته: %s" % str(weekly_event.get("title", "")))
 	event_title.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
-	owner._apply_font(event_title, 17)
+	event_title.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	owner._apply_font(event_title, 22)
 	event_title.add_theme_color_override("font_color", Color("#f8fafc"))
 	event_stack.add_child(event_title)
 	var event_description = Label.new()
 	event_description.text = owner.PersianText.reshaper("%s | اثر: %s" % [str(weekly_event.get("description", "")), str(weekly_event.get("effect", ""))])
 	event_description.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
 	event_description.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	owner._apply_font(event_description, 14)
+	owner._apply_font(event_description, 17)
 	event_description.add_theme_color_override("font_color", Color("#e2e8f0"))
 	event_stack.add_child(event_description)
 	var event_days_left = int(weekly_event.get("days_remaining", 7))
@@ -179,7 +181,7 @@ static func _add_city_overview_panel(owner, city_state):
 	var event_countdown = Label.new()
 	event_countdown.text = owner.PersianText.reshaper("⏳ %s" % event_countdown_text)
 	event_countdown.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
-	owner._apply_font(event_countdown, 13)
+	owner._apply_font(event_countdown, 15)
 	event_countdown.add_theme_color_override("font_color", Color("#a5b4fc"))
 	event_stack.add_child(event_countdown)
 
