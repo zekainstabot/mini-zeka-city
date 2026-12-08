@@ -2164,6 +2164,8 @@ func _open_recommended_construction(building_id):
 		selected_building_group = "انبارها"
 	elif selected_building_category in ["کشاورزی", "ماهیگیری", "معادن", "کارخانه‌ها", "کسب‌وکارها"]:
 		selected_building_group = "اقتصادی"
+	elif selected_building_category == "حمل‌ونقل":
+		selected_building_group = "حمل‌ونقل"
 	else:
 		selected_building_group = "عمومی"
 	show_page("buildings")
@@ -4278,6 +4280,9 @@ func toggle_current_district(district_id):
 
 func go_to_mission_target(mission_id):
 	var target_page = "home"
+	# Mission navigation must not inherit a stale construction group/category
+	# from the last page the player visited.
+	selected_building_group = ""
 	selected_building_category = ""
 	mission_target_building_id = ""
 	mission_target_building_button = null
