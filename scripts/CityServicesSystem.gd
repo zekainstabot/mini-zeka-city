@@ -153,7 +153,6 @@ static func _update_city_services(engine, report, apply_beginner_support=false):
 	var daily_decay = {"food":8,"water":10,"power":4,"health":3,"education":2,"safety":2,"leisure":4,"sanitation":3}
 	# Give new cities enough time to build their first services, then ramp difficulty in gradually.
 	var city_day = int(state.get("day", 1))
-	var beginner_period = apply_beginner_support and city_day <= 28
 	var decay_multiplier = 1.0
 	var recovery_multiplier = 0.12
 	if apply_beginner_support:
