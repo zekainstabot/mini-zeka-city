@@ -141,16 +141,24 @@ static func build(owner, city_state):
 
 	_add_map_header(owner, map_body, districts.size(), _count_all_buildings(owner))
 	_add_road_network_summary(owner, map_body, int(owner.game.state.get("road_level", 1)), _count_all_buildings(owner))
-	if bool(owner.get("road_placement_mode")):
+	if bool(owner.get("road_placement_mode")) or str(owner.get("selected_building_placement_id")) != "":
 		var road_mode_row = HBoxContainer.new()
 		var road_mode_label = Label.new()
-		road_mode_label.text = "🛣️ حالت ساخت جاده فعال است؛ یک قطعه خالی و خریداری‌شده را انتخاب کن. هزینه هر قطعه: ۱۸۰ سکه."
+		var placing_building_id = str(owner.get("selected_building_placement_id"))
+		if placing_building_id != "":
+			var placing_name = str(owner.game.get_building_definitions().get(placing_building_id, {}).get("name", "ساختمان"))
+			road_mode_label.text = "🏗️ محل ساخت %s را در یکی از قطعه‌های خالی انتخاب کن." % placing_name
+		else:
+			road_mode_label.text = "🛣️ حالت ساخت جاده فعال است؛ یک قطعه خالی و خریداری‌شده را انتخاب کن. هزینه هر قطعه: ۱۸۰ سکه."
 		road_mode_label.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		road_mode_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 		road_mode_row.add_child(road_mode_label)
 		var cancel_road_button = Button.new()
 		cancel_road_button.text = "لغو"
-		cancel_road_button.pressed.connect(Callable(owner, "cancel_road_placement"))
+		if str(owner.get("selected_building_placement_id")) != "":
+			cancel_road_button.pressed.connect(Callable(owner, "cancel_building_placement"))
+		else:
+			cancel_road_button.pressed.connect(Callable(owner, "cancel_road_placement"))
 		road_mode_row.add_child(cancel_road_button)
 		map_body.add_child(road_mode_row)
 	
@@ -381,13 +389,17 @@ static func _make_district_block(owner, district, index):
 				tile.pressed.connect(func(): _purchase_district_parcel(owner))
 		elif cell.is_empty():
 			tile.name = "VacantParcel_%s_%02d" % [district_id, cell_index]
-			tile.text = "🛣️" if bool(owner.get("road_placement_mode")) else "＋"
-			tile.tooltip_text = "ساخت جاده در این قطعه" if bool(owner.get("road_placement_mode")) else "قطعه خریداری‌شده و خالی؛ برای ساخت انتخاب کن"
-			tile_style.bg_color = Color("#64747a") if bool(owner.get("road_placement_mode")) else Color("#47734f")
-			tile_style.border_color = Color("#a8b4bc") if bool(owner.get("road_placement_mode")) else Color("#83b88a")
-			tile.add_theme_color_override("font_color", Color("#ffffff") if bool(owner.get("road_placement_mode")) else Color("#d9f99d"))
+			var placing_building_id = str(owner.get("selected_building_placement_id"))
+			var is_placing_building = placing_building_id != ""
+			tile.text = "🛣️" if bool(owner.get("road_placement_mode")) else ("🏗️" if is_placing_building else "＋")
+			tile.tooltip_text = "ساخت جاده در این قطعه" if bool(owner.get("road_placement_mode")) else ("ساخت ساختمان انتخاب‌شده در این محله" if is_placing_building else "قطعه خریداری‌شده و خالی؛ برای ساخت انتخاب کن")
+			tile_style.bg_color = Color("#64747a") if bool(owner.get("road_placement_mode")) else (Color("#365f83") if is_placing_building else Color("#47734f"))
+			tile_style.border_color = Color("#a8b4bc") if bool(owner.get("road_placement_mode")) else (Color("#93c5fd") if is_placing_building else Color("#83b88a"))
+			tile.add_theme_color_override("font_color", Color("#ffffff") if bool(owner.get("road_placement_mode")) or is_placing_building else Color("#d9f99d"))
 			if bool(owner.get("road_placement_mode")):
 				tile.pressed.connect(Callable(owner, "build_road_on_plot").bind(district_id, cell_index))
+			elif is_placing_building:
+				tile.pressed.connect(Callable(owner, "place_selected_building").bind(district_id))
 			else:
 				tile.pressed.connect(Callable(owner, "show_page").bind("buildings"))
 			if not first_empty_named:
@@ -914,18 +926,28 @@ static func _add_empty_city(owner, parent):
 	style.set_corner_radius_all(10)
 	empty.add_theme_stylebox_override("panel", style)
 	city_row.add_child(empty)
-	var label = Label.new()
-	label.text = owner.PersianText.reshaper("🌱
-
-زمین شهر آماده توسعه است
-
-با ساخت اولین ساختمان، نقطه‌های رنگی روی نقشه ظاهر می‌شوند.")
-	label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	label.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
-	label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	owner._apply_font(label, 13)
-	label.add_theme_color_override("font_color", Color("#d1fae5"))
-	empty.add_child(label)
+	if str(owner.get("selected_building_placement_id")) != "":
+		var first_build_button = Button.new()
+		var first_build_id = str(owner.get("selected_building_placement_id"))
+		var first_build_name = str(owner.game.get_building_definitions().get(first_build_id, {}).get("name", "ساختمان"))
+		first_build_button.text = owner.PersianText.reshaper("🏗️ ساخت %s در شهر" % first_build_name)
+		first_build_button.custom_minimum_size = Vector2(0, 76)
+		first_build_button.pressed.connect(Callable(owner, "place_selected_building").bind(""))
+		owner._apply_font(first_build_button, 15)
+		empty.add_child(first_build_button)
+	else:
+		var label = Label.new()
+		label.text = owner.PersianText.reshaper("🌱
+	
+	زمین شهر آماده توسعه است
+	
+	با ساخت اولین ساختمان، نقطه‌های رنگی روی نقشه ظاهر می‌شوند.")
+		label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+		label.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+		label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+		owner._apply_font(label, 13)
+		label.add_theme_color_override("font_color", Color("#d1fae5"))
+		empty.add_child(label)
 	city_row.add_child(_make_vertical_road(owner, 0))
 
 
