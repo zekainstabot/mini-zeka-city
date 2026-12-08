@@ -200,15 +200,8 @@ func new_game():
 		"achievements": {},
 		"zeka_coins": 0,
 		"achievement_zeka_coin_rewards_claimed": {},
-		"city_records": {},
-		"long_term_project_claimed": [],
 		"weekly_challenge": {},
 		"rival_cities": [],
-		"mystery_active": {},
-		"mystery_completed": [],
-		"mystery_next_day": 4,
-		"landmark_project": {},
-		"landmark_projects_completed": [],
 		"pending_city_decision": {},
 		"next_city_decision_day": 6,
 		"weekly_city_event": {},
@@ -396,9 +389,6 @@ func resolve_resident_request(request_id, accepted):
 	return {"ok":false,"message":"درخواست شهروند پیدا نشد."}
 
 const ACHIEVEMENT_DEFINITIONS = GameData.ACHIEVEMENT_DEFINITIONS
-func _update_city_records():
-	return CityProgressSystem._update_city_records(self)
-
 
 func _update_achievements():
 	return CityProgressSystem._update_achievements(self)
@@ -407,9 +397,6 @@ func _update_achievements():
 func get_achievements():
 	return CityProgressSystem.get_achievements(self)
 
-
-func get_city_records():
-	return CityProgressSystem.get_city_records(self)
 
 
 func get_populated_district_count():
@@ -464,28 +451,10 @@ func resolve_city_decision(option_id):
 	return CityProgressSystem.resolve_city_decision(self, option_id)
 
 
-func get_landmark_project_definitions():
-	return CityProgressSystem.get_landmark_project_definitions(self)
 
 
-func get_landmark_project_status():
-	return CityProgressSystem.get_landmark_project_status(self)
 
 
-func start_landmark_project(project_id):
-	return CityProgressSystem.start_landmark_project(self, project_id)
-
-
-func invest_landmark_stage():
-	return CityProgressSystem.invest_landmark_stage(self)
-
-
-func get_long_term_projects():
-	return CityProgressSystem.get_long_term_projects(self)
-
-
-func claim_long_term_project(project_id):
-	return CityProgressSystem.claim_long_term_project(self, project_id)
 
 
 func register_login_today():
@@ -817,23 +786,13 @@ func _normalize_state():
 	if typeof(state.get("achievement_zeka_coin_rewards_claimed", null)) != TYPE_DICTIONARY:
 		state["achievement_zeka_coin_rewards_claimed"] = state.get("achievement_gem_rewards_claimed", {}) if typeof(state.get("achievement_gem_rewards_claimed", null)) == TYPE_DICTIONARY else {}
 	state.erase("achievement_gem_rewards_claimed")
-	if typeof(state.get("city_records", null)) != TYPE_DICTIONARY:
-		state["city_records"] = {}
-	if typeof(state.get("long_term_project_claimed", null)) != TYPE_ARRAY:
-		state["long_term_project_claimed"] = []
+	# Remove state left behind by retired city systems while preserving existing saves.
+	for obsolete_key in ["city_records", "long_term_project_claimed", "mystery_active", "mystery_completed", "mystery_next_day", "randi_mystery_roll", "landmark_project", "landmark_projects_completed"]:
+		state.erase(obsolete_key)
 	if typeof(state.get("weekly_challenge", null)) != TYPE_DICTIONARY:
 		state["weekly_challenge"] = {}
 	if typeof(state.get("rival_cities", null)) != TYPE_ARRAY or state.get("rival_cities", []).is_empty():
 		state["rival_cities"] = _default_rival_cities()
-	if typeof(state.get("mystery_active", null)) != TYPE_DICTIONARY:
-		state["mystery_active"] = {}
-	if typeof(state.get("mystery_completed", null)) != TYPE_ARRAY:
-		state["mystery_completed"] = []
-	state["mystery_next_day"] = max(int(state.get("day", 1)) + 1, int(state.get("mystery_next_day", 4)))
-	if typeof(state.get("landmark_project", null)) != TYPE_DICTIONARY:
-		state["landmark_project"] = {}
-	if typeof(state.get("landmark_projects_completed", null)) != TYPE_ARRAY:
-		state["landmark_projects_completed"] = []
 	if typeof(state.get("pending_city_decision", null)) != TYPE_DICTIONARY:
 		state["pending_city_decision"] = {}
 	if typeof(state.get("weekly_city_event", null)) != TYPE_DICTIONARY:
