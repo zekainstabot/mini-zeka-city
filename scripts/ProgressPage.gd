@@ -105,17 +105,3 @@ static func build(owner, s):
 				owner._add_label("✓ این سازه در شهر افتتاح شده است",15)
 			else:
 				owner._add_button("آغاز پروژه "+str(landmark.title),owner,"start_landmark_project",[str(landmark.id)])
-
-	owner._add_label("🏆 افتخارات و رکوردهای شهر",23)
-	var weekly = game.get_weekly_challenge()
-	owner._add_label("🏁 چالش این هفته: "+str(weekly.title),19)
-	owner._add_label(str(weekly.description),15)
-	owner._add_label("پیشرفت این هفته: %d از %d\nجایزه: %d سکه و %d تجربه" % [int(weekly.progress),int(weekly.goal),int(weekly.reward),int(weekly.xp)],16)
-	if bool(weekly.claimed):
-		owner._add_label("✓ جایزه چالش این هفته را دریافت کرده‌ای.",15)
-	elif int(weekly.progress) >= int(weekly.goal):
-		owner._add_button("🏆 دریافت جایزه رقابت هفتگی",owner,"claim_weekly_challenge")
-	var records = game.get_city_records()
-	owner._add_label("📊 رکوردهای ثبت‌شده شهر",19)
-	owner._add_label("بیشترین جمعیت ثبت‌شده: %d نفر\nبیشترین موجودی خزانه: %d سکه" % [int(records.get("peak_population",0)),int(records.get("peak_money",0))],16)
-	owner._add_label("بالاترین سطح شهر: %d\nبیشترین رضایت ثبت‌شده: %d از ۱۰۰\nبیشترین تعداد ساختمان: %d" % [int(records.get("peak_level",1)),int(records.get("peak_satisfaction",0)),int(records.get("most_buildings",0))],16)
