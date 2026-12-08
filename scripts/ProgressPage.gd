@@ -84,24 +84,3 @@ static func build(owner, s):
 				completed_label.add_theme_color_override("font_color", Color("#86efac"))
 			var claim_button = owner._add_button("🎁 دریافت جایزه",owner,"claim_long_term_project",[str(project.id)])
 			_style_project_claim_button(claim_button)
-
-	owner._add_label("🏛️ پروژه‌های بزرگ شهری",23)
-	var landmark_status = game.get_landmark_project_status()
-	if bool(landmark_status.get("active",false)):
-		var stage_data = landmark_status.get("stage_data",{})
-		owner._add_label("پروژه در حال اجرا: %s\nمرحله %d از %d" % [str(landmark_status.get("title","")),int(landmark_status.get("stage",1)),int(landmark_status.get("stage_total",1))],18)
-		owner._add_label("کار این مرحله: %s\nهزینه تکمیل: %d سکه" % [str(stage_data.get("title","")),int(stage_data.get("cost",0))],16)
-		owner._add_label("برای انجام این مرحله لازم است: سطح شهر %d، جمعیت %d نفر و دست‌کم %d ساختمان داشته باشی." % [int(stage_data.get("level",1)),int(stage_data.get("population",0)),int(stage_data.get("buildings",0))],15)
-		var stage_button = owner._add_button("🏗️ سرمایه‌گذاری و تکمیل این مرحله",owner,"invest_landmark_stage")
-		stage_button.disabled = not bool(landmark_status.get("requirements_met",false)) or game.get_available_money() < int(stage_data.get("cost",0))
-	else:
-		owner._add_label("در هر زمان فقط یک پروژه بزرگ را می‌توانی دنبال کنی. هر پروژه چند مرحله دارد و برای عبور از هر مرحله باید شرط‌های آن را فراهم کنی و هزینه‌اش را بپردازی.",15)
-		for landmark in game.get_landmark_project_definitions():
-			var completed_landmarks = landmark_status.get("completed",[])
-			var is_completed_landmark = str(landmark.id) in completed_landmarks
-			owner._add_label("%s\nجایزه پس از افتتاح: %d سکه و %d تجربه" % [str(landmark.title),int(landmark.reward),int(landmark.xp)],17)
-			owner._add_label(str(landmark.description),14)
-			if is_completed_landmark:
-				owner._add_label("✓ این سازه در شهر افتتاح شده است",15)
-			else:
-				owner._add_button("آغاز پروژه "+str(landmark.title),owner,"start_landmark_project",[str(landmark.id)])
