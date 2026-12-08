@@ -41,7 +41,6 @@ static func build(owner, s):
 		}
 		var group_title = "اقتصادی و تولید" if owner.selected_building_group == "اقتصادی" else ("خدمات و امکانات عمومی" if owner.selected_building_group == "عمومی" else "حمل‌ونقل شهری")
 		owner._add_label(group_title, 22)
-		if owner.selected_building_group != "حمل‌ونقل":
 		if owner.selected_building_group == "حمل‌ونقل":
 			owner._add_label("ایستگاه‌ها در قطعه‌های محله ساخته می‌شوند؛ جاده را هم روی قطعه خالی نقشه بساز.", 14)
 			owner._add_button("🛣️ ساخت قطعه جاده | ۱۸۰ سکه", owner, "start_road_placement")
