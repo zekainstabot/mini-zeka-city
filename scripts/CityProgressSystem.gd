@@ -1,6 +1,6 @@
 extends RefCounted
 
-# City events, rival AI, achievements, weekly challenges, decisions, and long-term projects.
+# City events, achievements, weekly challenges, and decisions.
 
 static func _process_city_event(engine, report):
 	var state = engine.state
@@ -139,19 +139,9 @@ static func _process_resident_requests(engine, report):
 	state["next_resident_request_day"] = int(state.get("day", 1)) + 3 + int(randi() % 3)
 	report.append("درخواست تازه شهروندان ثبت شد: ساخت %s." % str(selected.name))
 
-static func _update_city_records(engine):
-	var state = engine.state
-	var records = state.get("city_records", {})
-	records["peak_population"] = max(int(records.get("peak_population", 0)), int(state.get("population", 0)))
-	records["peak_money"] = max(int(records.get("peak_money", 0)), int(state.get("money", 0)))
-	records["peak_level"] = max(int(records.get("peak_level", 1)), int(state.get("level", 1)))
-	records["peak_satisfaction"] = max(int(records.get("peak_satisfaction", 0)), int(state.get("satisfaction", 0)))
-	records["most_buildings"] = max(int(records.get("most_buildings", 0)), state.get("buildings", []).size())
-	state["city_records"] = records
 
 static func _update_achievements(engine):
 	var state = engine.state
-	engine._update_city_records()
 	var populated_district_count = get_populated_district_count(engine)
 	var unlocked = state.get("achievements", {})
 	for achievement in engine.ACHIEVEMENT_DEFINITIONS:
@@ -182,7 +172,7 @@ static func _update_achievements(engine):
 			"level_20":
 				done = int(state.get("level", 1)) >= 20
 			"treasury_20000":
-				done = int(state.get("city_records", {}).get("peak_money", state.get("money", 0))) >= 20000
+				done = int(state.get("money", 0)) >= 20000
 			"treasury_50000":
 				done = int(state.get("city_records", {}).get("peak_money", state.get("money", 0))) >= 50000
 			"treasury_100000":
@@ -255,10 +245,6 @@ static func get_populated_district_count(engine):
 	return populated.size()
 
 
-static func get_city_records(engine):
-	var state = engine.state
-	engine._update_city_records()
-	return state.get("city_records", {}).duplicate(true)
 
 static func get_weekly_city_event(engine):
 	var state = engine.state
@@ -565,75 +551,8 @@ static func _sort_rival_standings(engine, a, b):
 	var state = engine.state
 	return engine.GameRanking.sort_standings(a, b)
 
-static func _process_mystery_discovery(engine, report):
-	var state = engine.state
-	if not state.get("mystery_active", {}).is_empty():
-		return
-	if int(state.get("day", 1)) < int(state.get("mystery_next_day", 4)):
-		return
-	if int(state.get("randi_mystery_roll", -1)) == int(state.get("day", 1)):
-		return
-	state["randi_mystery_roll"] = int(state.get("day", 1))
-	if int(randi() % 100) >= 42:
-		state["mystery_next_day"] = int(state.get("day", 1)) + 2
-		return
-	var completed = state.get("mystery_completed", [])
-	var candidates = [
-		{"id":"lost_blueprint","min_level":1,"title":"نقشه گمشده معمار","clue":"یک شهروند سالخورده نقشه‌ای قدیمی پیدا کرده؛ می‌گوید شهر باید به ۵ ساختمان برسد تا راز آن روشن شود.","objective":"تعداد ساختمان‌های شهر را به ۵ برسان.","kind":"buildings","goal":5,"reward":500,"xp":40},
-		{"id":"merchant_letter","min_level":2,"title":"نامه بازرگان ناشناس","clue":"نامه‌ای از تاجری ناشناس رسیده؛ او می‌خواهد توان تجارت شهر را بسنجد.","objective":"در مجموع ۵ واحد کالا صادر کن.","kind":"exports","goal":5,"reward":650,"xp":50},
-		{"id":"green_secret","min_level":2,"title":"راز باغبان پیر","clue":"باغبان قدیمی شهر از یک راز برای شاد کردن مردم حرف می‌زند.","objective":"رضایت شهر را به ۷۵ برسان.","kind":"satisfaction","goal":75,"reward":700,"xp":55},
-		{"id":"founder_diary","min_level":3,"title":"دفترچه بنیان‌گذار","clue":"دفترچه‌ای مهروموم‌شده پیدا شده؛ تنها شهردار باتجربه می‌تواند نوشته‌هایش را بخواند.","objective":"شهر را به سطح ۴ برسان.","kind":"level","goal":4,"reward":900,"xp":70}
-	]
-	var available = []
-	for candidate in candidates:
-		if str(candidate.id) in completed or int(state.get("level", 1)) < int(candidate.min_level):
-			continue
-		available.append(candidate)
-	if available.is_empty():
-		return
-	var selected = available[int(randi() % available.size())].duplicate(true)
-	state["mystery_active"] = selected
-	report.append("🔎 کشف راز مخفی: %s. سرنخی تازه در بخش پیشرفت شهر منتظر توست." % str(selected.title))
 
-static func get_mystery_status(engine):
-	var state = engine.state
-	var mystery = state.get("mystery_active", {}).duplicate(true)
-	if mystery.is_empty():
-		return {"active":false,"completed":state.get("mystery_completed", []).size(),"next_day":int(state.get("mystery_next_day", 4))}
-	var progress = 0
-	match str(mystery.get("kind", "")):
-		"buildings":
-			progress = state.get("buildings", []).size()
-		"exports":
-			progress = int(state.get("trade_exported_units_total", 0))
-		"satisfaction":
-			progress = int(state.get("satisfaction", 0))
-		"level":
-			progress = int(state.get("level", 1))
-	mystery["progress"] = min(int(mystery.get("goal", 1)), progress)
-	mystery["active"] = true
-	return mystery
 
-static func claim_mystery_reward(engine):
-	var state = engine.state
-	var mystery = engine.get_mystery_status()
-	if not bool(mystery.get("active", false)):
-		return {"ok":false,"message":"فعلاً راز مخفی تازه‌ای کشف نشده است."}
-	if int(mystery.get("progress", 0)) < int(mystery.get("goal", 1)):
-		return {"ok":false,"message":"هنوز سرنخ را کامل نکرده‌ای؛ شرط راز مخفی باقی مانده است."}
-	var reward = int(mystery.get("reward", 0))
-	if engine.get_treasury_capacity() - int(state.get("money", 0)) < reward:
-		return {"ok":false,"message":"برای دریافت جایزه راز مخفی، ابتدا ظرفیت خزانه را خالی کن."}
-	engine._add_money(reward)
-	var xp = int(mystery.get("xp", 0))
-	var xp_message = engine._award_xp(xp)
-	var completed = state.get("mystery_completed", [])
-	completed.append(str(mystery.get("id", "")))
-	state["mystery_completed"] = completed
-	state["mystery_active"] = {}
-	state["mystery_next_day"] = int(state.get("day", 1)) + 2
-	engine.save_game()
-	return {"ok":true,"message":"راز مخفی کشف شد! %d سکه و %d تجربه گرفتی. %s" % [reward,xp,xp_message]}
 
 static func _maybe_create_city_decision(engine, report):
 	var state = engine.state
@@ -729,110 +648,9 @@ static func resolve_city_decision(engine, option_id):
 	engine.save_game()
 	return {"ok":true,"message":"تصمیمت ثبت شد؛ پیامد آن در وضعیت شهر اعمال شد."}
 
-static func get_landmark_project_definitions(engine):
-	var state = engine.state
-	return [
-		{"id":"grand_tower","title":"برج بزرگ شهر","description":"نماد شهر و مقصد تازه گردشگران.","reward":1800,"xp":130,"stages":[{"title":"پی‌ریزی برج","cost":1200,"level":2,"population":12,"buildings":4},{"title":"اسکلت و سازه اصلی","cost":1900,"level":3,"population":20,"buildings":7},{"title":"افتتاح برج","cost":3000,"level":4,"population":30,"buildings":10}]},
-		{"id":"trade_center","title":"مرکز تجارت منطقه","description":"مرکز مبادله کالا و قراردادهای بین‌شهری.","reward":2200,"xp":160,"stages":[{"title":"تأمین زمین و مجوز","cost":1600,"level":3,"population":20,"buildings":6},{"title":"ساخت سالن‌های تجاری","cost":2600,"level":4,"population":35,"buildings":1,"building_id":"mineral_market"},{"title":"افتتاح مرکز تجارت","cost":3800,"level":5,"population":50,"exports":20}]},
-		{"id":"regional_airport","title":"فرودگاه منطقه‌ای","description":"پروژه‌ای بزرگ برای پیوند شهر با منطقه و رشد آینده.","reward":3000,"xp":220,"stages":[{"title":"مطالعات و مجوز فرودگاه","cost":2200,"level":4,"population":35,"buildings":8},{"title":"ساخت باند و پایانه","cost":4200,"level":5,"population":55,"building_id":"transport_depot","building_count":1},{"title":"آماده‌سازی و افتتاح","cost":6000,"level":6,"population":75,"exports":35}]}
-	]
 
-static func get_landmark_project_status(engine):
-	var state = engine.state
-	var active = state.get("landmark_project", {}).duplicate(true)
-	if active.is_empty():
-		return {"active":false,"completed":state.get("landmark_projects_completed", []).duplicate(true)}
-	var definition = {}
-	for project in engine.get_landmark_project_definitions():
-		if str(project.id) == str(active.get("id", "")):
-			definition = project
-			break
-	if definition.is_empty():
-		return {"active":false,"completed":state.get("landmark_projects_completed", []).duplicate(true)}
-	var stage_index = int(active.get("stage", 0))
-	if stage_index >= definition.stages.size():
-		return {"active":false,"completed":state.get("landmark_projects_completed", []).duplicate(true)}
-	var stage = definition.stages[stage_index].duplicate(true)
-	var requirements_met = int(state.get("level", 1)) >= int(stage.get("level", 1)) and int(state.get("population", 0)) >= int(stage.get("population", 0)) and state.get("buildings", []).size() >= int(stage.get("buildings", 0))
-	if str(stage.get("building_id", "")) != "":
-		requirements_met = requirements_met and engine.get_building_count(str(stage.building_id)) >= int(stage.get("building_count", 1))
-	if int(stage.get("exports", 0)) > 0:
-		requirements_met = requirements_met and int(state.get("trade_exported_units_total", 0)) >= int(stage.exports)
-	return {"active":true,"id":str(definition.id),"title":str(definition.title),"description":str(definition.description),"stage":stage_index+1,"stage_total":definition.stages.size(),"stage_data":stage,"requirements_met":requirements_met,"reward":int(definition.reward),"xp":int(definition.xp)}
 
-static func start_landmark_project(engine, project_id):
-	var state = engine.state
-	if not state.get("landmark_project", {}).is_empty():
-		return {"ok":false,"message":"ابتدا پروژه عظیم فعلی را به پایان برسان."}
-	if str(project_id) in state.get("landmark_projects_completed", []):
-		return {"ok":false,"message":"این سازه قبلاً در شهر افتتاح شده است."}
-	for project in engine.get_landmark_project_definitions():
-		if str(project.id) == str(project_id):
-			state["landmark_project"] = {"id":str(project_id),"stage":0}
-			engine.save_game()
-			return {"ok":true,"message":"پروژه %s آغاز شد؛ برای هر مرحله باید شرایط را فراهم و هزینه را پرداخت کنی." % str(project.title)}
-	return {"ok":false,"message":"پروژه پیدا نشد."}
 
-static func invest_landmark_stage(engine):
-	var state = engine.state
-	var status = engine.get_landmark_project_status()
-	if not bool(status.get("active", false)):
-		return {"ok":false,"message":"پروژه عظیمی برای ادامه وجود ندارد."}
-	if not bool(status.get("requirements_met", false)):
-		return {"ok":false,"message":"شرایط جمعیت، سطح یا ساختمان‌های این مرحله هنوز فراهم نیست."}
-	var stage = status.stage_data
-	var cost = int(stage.get("cost", 0))
-	if engine.get_available_money() < cost:
-		return {"ok":false,"message":"موجودی آزاد خزانه برای این مرحله کافی نیست."}
-	engine._spend_money(cost)
-	var active = state.get("landmark_project", {})
-	active["stage"] = int(active.get("stage", 0)) + 1
-	state["landmark_project"] = active
-	if int(active.stage) >= int(status.stage_total):
-		var project_id = str(status.id)
-		var completed = state.get("landmark_projects_completed", [])
-		completed.append(project_id)
-		state["landmark_projects_completed"] = completed
-		state["landmark_project"] = {}
-		engine._add_money(int(status.reward))
-		var xp_message = engine._award_xp(int(status.xp))
-		engine.save_game()
-		return {"ok":true,"message":"🎉 %s افتتاح شد! پاداش %d سکه و %d تجربه دریافت کردی. %s" % [str(status.title),int(status.reward),int(status.xp),xp_message]}
-	engine.save_game()
-	return {"ok":true,"message":"مرحله «%s» تکمیل شد؛ مرحله بعدی پروژه آماده پیگیری است." % str(stage.get("title", "پروژه"))}
 
-static func get_long_term_projects(engine):
-	var state = engine.state
-	var claimed = state.get("long_term_project_claimed", [])
-	var public_count = 0
-	for building_id in ["water_tower","power_station","school","clinic","police_station","fire_station","sewage_plant","waste_facility","small_park"]:
-		public_count += engine.get_building_count(building_id)
-	var industry_count = int(engine.get_building_count("woodcutter") > 0) + int(engine.get_building_count("sawmill") > 0) + int(engine.get_building_count("carpenter") > 0)
-	return [
-		{"id":"population_25","title":"شهر ۲۵ نفره","description":"جمعیت شهر را به ۲۵ نفر برسان.","progress":min(25,int(state.get("population",0))),"goal":25,"reward":1200,"xp":90,"claimed":"population_25" in claimed},
-		{"id":"public_services_5","title":"زیرساخت پایدار","description":"حداقل ۵ ساختمان خدمات عمومی بساز.","progress":min(5,public_count),"goal":5,"reward":1000,"xp":75,"claimed":"public_services_5" in claimed},
-		{"id":"industry_chain","title":"قطب تولیدی","description":"هر سه حلقه چوب‌بری، الوارسازی و کارگاه مبلمان را بساز.","progress":min(3,industry_count),"goal":3,"reward":1400,"xp":100,"claimed":"industry_chain" in claimed},
-		{"id":"level_8","title":"پایتخت منطقه","description":"شهر را به سطح ۸ برسان.","progress":min(8,int(state.get("level",1))),"goal":8,"reward":2000,"xp":150,"claimed":"level_8" in claimed},
-		{"id":"beloved_city","title":"شهر محبوب","description":"رضایت شهروندان را حداقل به ۸۰ برسان و جمعیت شهر را به ۱۰ نفر افزایش بده.","progress":int(int(state.get("satisfaction",0)) >= 80) + int(int(state.get("population",0)) >= 10),"goal":2,"reward":1100,"xp":85,"claimed":"beloved_city" in claimed}
-	]
 
-static func claim_long_term_project(engine, project_id):
-	var state = engine.state
-	for project in engine.get_long_term_projects():
-		if str(project.id) != str(project_id):
-			continue
-		if bool(project.claimed):
-			return {"ok":false,"message":"جایزه این پروژه قبلاً دریافت شده است."}
-		if int(project.progress) < int(project.goal):
-			return {"ok":false,"message":"این پروژه هنوز تکمیل نشده است."}
-		var reward = int(project.reward)
-		if engine.get_treasury_capacity() - int(state.get("money", 0)) < reward:
-			return {"ok":false,"message":"ظرفیت خالی خزانه برای دریافت جایزه کافی نیست."}
-		var claimed = state.get("long_term_project_claimed", [])
-		claimed.append(str(project_id))
-		state["long_term_project_claimed"] = claimed
-		engine._add_money(reward)
-		var xp_message = engine._award_xp(int(project.xp))
-		engine.save_game()
-		return {"ok":true,"message":"پروژه بلندمدت تکمیل شد: %d سکه و %d تجربه. %s" % [reward,int(project.xp),xp_message]}
-	return {"ok":false,"message":"پروژه پیدا نشد."}
+
