@@ -112,9 +112,9 @@ static func end_day(engine, is_offline=false, persist=true):
 	state.money = int(state.money) - maintenance_paid
 	if maintenance_paid < maintenance_due:
 		state.reputation = max(0, state.reputation - 1)
-		report.append("هزینه نگهداری ناوگان و جاده کامل پرداخت نشد: %d از %d سکه." % [maintenance_paid,maintenance_due])
+		report.append("هزینه هزینه نگهداری ناوگان کامل پرداخت نشد: %d از %d سکه." % [maintenance_paid,maintenance_due])
 	else:
-		report.append("نگهداری ناوگان و جاده: %d سکه." % maintenance_paid)
+		report.append("نگهداری ناوگان: %d سکه." % maintenance_paid)
 	if paid_wages < total_wages:
 		state.reputation = max(0, state.reputation - 3)
 		report.append("کسری حقوق: %d از %d سکه پرداخت شد." % [paid_wages,total_wages])
@@ -255,7 +255,7 @@ static func end_day(engine, is_offline=false, persist=true):
 		"wages_due": total_wages,
 		"wages_paid": paid_wages,
 		"fleet_maintenance": fleet_maintenance,
-		"road_maintenance": road_maintenance,
+		"road_maintenance": 0,
 		"maintenance_paid": maintenance_paid,
 		"bank_repayment": bank_repayment_paid,
 		"net_cashflow": accepted_income + development_support_paid - paid_wages - maintenance_paid - bank_repayment_paid
