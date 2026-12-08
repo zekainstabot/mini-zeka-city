@@ -39,6 +39,7 @@ static func _add_separator(owner):
 static func build(owner, s):
 	var game = owner.game
 	var previous_container = owner.active_section_container
+	var city_level = int(s.get("level", 1))
 	var population = int(s.get("population", 0))
 	var available_money = game.get_available_money()
 	var depot_count = game.get_building_count("transport_depot")
