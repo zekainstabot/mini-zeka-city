@@ -70,7 +70,7 @@ static func build(owner, s):
 		if category == "حمل‌ونقل":
 			owner._add_label("ایستگاه‌ها در قطعه‌های محله ساخته می‌شوند؛ جاده را هم روی قطعه خالی نقشه بساز.", 14)
 			owner._add_button("🛣️ ساخت قطعه جاده | ۱۸۰ سکه", owner, "start_road_placement")
-			owner._add_button("🚚 مدیریت ناوگان باربری و ارتقای جاده", owner, "show_page", ["transport"])
+			owner._add_button("🚚 مدیریت ناوگان باربری", owner, "show_page", ["transport"])
 	if owner.selected_building_category == "معادن":
 		owner._add_label("مدیریت معادن:", 18)
 		for mine_index in range(game.get_mines().size()):
