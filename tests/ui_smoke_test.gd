@@ -213,7 +213,7 @@ func _run_tests():
 	# A recommended transport facility must route to the transport category.
 	main._open_recommended_construction("bus_station")
 	assert(main.selected_building_group == "حمل‌ونقل")
-	assert(main.content.find_child("BuildingOption_bus_station", true, false) != null)
+	assert(main.content.find_child("MissionTargetBuilding", true, false) != null)
 	main.select_building_group("حمل‌ونقل")
 	main.start_road_placement()
 	assert(main.current_page == "map")
