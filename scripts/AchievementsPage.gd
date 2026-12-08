@@ -181,7 +181,7 @@ static func _get_achievement_progress(game, achievement_id):
 			current = int(state.get("level", 1))
 			goal = {"level_5":5, "level_10":10, "level_20":20}[achievement_id]
 		"treasury_20000", "treasury_50000", "treasury_100000":
-			current = int(state.get("city_records", {}).get("peak_money", state.get("money", 0)))
+			current = int(state.get("money", 0))
 			goal = {"treasury_20000":20000, "treasury_50000":50000, "treasury_100000":100000}[achievement_id]
 		"happy_city", "happiness_95":
 			current = int(state.get("satisfaction", 0))
