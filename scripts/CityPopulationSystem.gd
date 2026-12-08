@@ -475,7 +475,7 @@ static func _district_can_accept(engine, district, building_id):
 			return int(district.get("commercial_count", district.get("other_count", 0))) < engine.DISTRICT_COMMERCIAL_LIMIT
 	return false
 
-static func _assign_building_location(engine, building_id, preferred_district_id = "")
+static func _assign_building_location(engine, building_id, preferred_district_id = ""):
 	var state = engine.state
 	var id = str(building_id)
 	if id in engine.OUTSIDE_CITY_BUILDINGS:
