@@ -44,7 +44,7 @@ static func build(owner, s):
 		if owner.selected_building_group == "حمل‌ونقل":
 			owner._add_label("ایستگاه‌ها در قطعه‌های محله ساخته می‌شوند؛ جاده را هم روی قطعه خالی نقشه بساز.", 14)
 			owner._add_button("🛣️ ساخت قطعه جاده | ۱۸۰ سکه", owner, "start_road_placement")
-			owner._add_button("🚚 مدیریت ناوگان باربری و ارتقای جاده", owner, "show_page", ["transport"])
+			owner._add_button("🚚 مدیریت ناوگان باربری", owner, "show_page", ["transport"])
 		for category in direct_categories[owner.selected_building_group]:
 			owner._add_label("── " + category + " ──", 18)
 			owner._add_building_category_items(category)
