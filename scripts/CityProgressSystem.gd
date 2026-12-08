@@ -174,9 +174,9 @@ static func _update_achievements(engine):
 			"treasury_20000":
 				done = int(state.get("money", 0)) >= 20000
 			"treasury_50000":
-				done = int(state.get("city_records", {}).get("peak_money", state.get("money", 0))) >= 50000
+				done = int(state.get("money", 0)) >= 50000
 			"treasury_100000":
-				done = int(state.get("city_records", {}).get("peak_money", state.get("money", 0))) >= 100000
+				done = int(state.get("money", 0)) >= 100000
 			"happy_city":
 				done = int(state.get("satisfaction", 0)) >= 85
 			"happiness_95":
