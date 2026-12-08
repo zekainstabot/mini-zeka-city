@@ -250,7 +250,7 @@ func _init():
 	market_state.satisfaction = 80
 	assert(monopoly_market > low_satisfaction_market)
 
-	# Engagement systems: rival cities, weekly city events, secrets, civic choices and landmarks.
+	# Engagement systems: rival cities, weekly city events and civic choices.
 	var engagement_game = EngineScript.new()
 	engagement_game.new_game()
 	var standings = engagement_game.get_rival_standings()
