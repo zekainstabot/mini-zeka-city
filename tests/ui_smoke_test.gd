@@ -197,6 +197,24 @@ func _run_tests():
 	assert(main.current_page == "buildings")
 	assert(main.content.find_child("BuildingOption_bus_station", true, false) != null)
 	assert(main.content.find_child("BuildingOption_taxi_station", true, false) != null)
+	# Repeated taps must not clear the selected group and fall back to all buildings.
+	main.select_building_group("حمل‌ونقل")
+	assert(main.selected_building_group == "حمل‌ونقل")
+	assert(main.content.find_child("BuildingOption_bus_station", true, false) != null)
+	# Switching groups must show the newly requested group, not retain transport.
+	main.select_building_group("مسکونی")
+	assert(main.selected_building_group == "مسکونی")
+	assert(main.content.find_child("BuildingOption_small_house", true, false) != null)
+	# Mission shortcuts must clear stale construction filters.
+	main.select_building_group("حمل‌ونقل")
+	main.go_to_mission_target("daily_build")
+	assert(main.current_page == "buildings" and main.selected_building_group == "")
+	assert(main.content.find_child("BuildingOption_bus_station", true, false) != null)
+	# A recommended transport facility must route to the transport category.
+	main._open_recommended_construction("bus_station")
+	assert(main.selected_building_group == "حمل‌ونقل")
+	assert(main.content.find_child("BuildingOption_bus_station", true, false) != null)
+	main.select_building_group("حمل‌ونقل")
 	main.start_road_placement()
 	assert(main.current_page == "map")
 	assert(main.road_placement_mode)
