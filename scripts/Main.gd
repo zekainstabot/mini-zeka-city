@@ -4485,10 +4485,6 @@ func resolve_city_decision(option_id):
 	show_page("home")
 	_show_message(str(result.message))
 
-func claim_long_term_project(project_id):
-	var result = game.claim_long_term_project(str(project_id))
-	show_page("progress")
-	_show_message(str(result.message))
 
 func claim_weekly_challenge():
 	var result = game.claim_weekly_challenge()
