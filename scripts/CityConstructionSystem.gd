@@ -52,7 +52,7 @@ static func buy_land(engine, plots=1):
 	engine.save_game()
 	return {"ok":true,"message":"%d قطعه زمین به قیمت %d سکه خریداری شد. زمین آزاد: %d قطعه." % [amount,total,engine.get_land_free()]}
 
-static func build(engine, id):
+static func build(engine, id, preferred_district_id = "")
 	var state = engine.state
 	if str(id) == "fish_lake":
 		return {"ok":false,"message":"دریاچه بخشی از طبیعت شهر است و نیازی به ساخت ندارد؛ برای شروع صید، اسکله صیادی بساز."}
@@ -104,6 +104,14 @@ static func build(engine, id):
 			if current_road_level < required_road_level:
 				var next_district_number = districts.size() + 1
 				return {"ok":false,"message":"🔒 برای ایجاد محله %d، ابتدا شبکه جاده‌ای را به سطح %d از ۳ ارتقا بده. سطح فعلی جاده: %d از ۳. از بخش «توسعه شهر» جاده‌ها را ارتقا بده." % [next_district_number, required_road_level, current_road_level]}
+	if str(preferred_district_id) != "" and not id in engine.OUTSIDE_CITY_BUILDINGS:
+		var preferred_district_found = false
+		for district in state.get("districts", []):
+			if str(district.get("id", "")) == str(preferred_district_id) and engine._district_can_accept(district, id):
+				preferred_district_found = true
+				break
+		if not preferred_district_found:
+			return {"ok":false,"message":"این قطعه برای ساخت این ساختمان مناسب نیست یا ظرفیت محله تکمیل شده است."}
 	if engine.get_land_free() < required_land:
 		return {"ok":false,"message":"زمین کافی نداری؛ این ساختمان %d قطعه زمین می‌خواهد و فقط %d قطعه آزاد داری. ابتدا زمین بخر." % [required_land,engine.get_land_free()]}
 	if not engine._spend_money(int(data.cost)):
@@ -120,7 +128,9 @@ static func build(engine, id):
 		"central_bank":240,"factory":240,"hospital":240,"university":300,
 		"huge_warehouse":300,"shopping_mall":300,"cultural_center":300
 	}
-	var location = engine._assign_building_location(id)
+	var location = engine._assign_building_location(id, preferred_district_id)
+	if location.is_empty():
+		return {"ok":false,"message":"محل مناسبی برای ساخت این ساختمان پیدا نشد."}
 	var location_label = str(location.get("district_name", "منطقه صنعتی خارج شهر"))
 	var earned_xp = engine._building_xp_reward(data)
 	var xp_message = engine._award_xp(earned_xp)
