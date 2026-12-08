@@ -52,7 +52,7 @@ static func buy_land(engine, plots=1):
 	engine.save_game()
 	return {"ok":true,"message":"%d قطعه زمین به قیمت %d سکه خریداری شد. زمین آزاد: %d قطعه." % [amount,total,engine.get_land_free()]}
 
-static func build(engine, id, preferred_district_id = "")
+static func build(engine, id, preferred_district_id = ""):
 	var state = engine.state
 	if str(id) == "fish_lake":
 		return {"ok":false,"message":"دریاچه بخشی از طبیعت شهر است و نیازی به ساخت ندارد؛ برای شروع صید، اسکله صیادی بساز."}
