@@ -525,7 +525,7 @@ static func _make_small_road(owner):
 	var road = ColorRect.new()
 	road.name = "SmallRoadBetweenBuildings"
 	road.color = Color("#64747a")
-	road.custom_minimum_size = Vector2(18 + 0, 5)
+	road.custom_minimum_size = Vector2(18, 5)
 	road.tooltip_text = "کوچه دسترسی ساختمان‌ها"
 	road.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
 	road.size_flags_vertical = Control.SIZE_SHRINK_CENTER
