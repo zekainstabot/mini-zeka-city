@@ -183,7 +183,6 @@ func new_game():
 		"business_profit_collections_total": 0,
 		"profitable_day_streak": 0,
 		"high_satisfaction_day_streak": 0,
-		"road_level": 1,
 		"district_road_cells": {},
 		"transport_used_today": 0,
 		"needs": {"food":65,"water":70,"power":70,"health":70,"education":50,"safety":70,"leisure":50,"sanitation":70},
@@ -758,8 +757,6 @@ func _normalize_state():
 		state["daily_trade_city_day"] = 0
 	if not state.has("daily_trade_city_level"):
 		state["daily_trade_city_level"] = 0
-	if not state.has("road_level"):
-		state["road_level"] = 1
 	if typeof(state.get("district_road_cells", null)) != TYPE_DICTIONARY:
 		state["district_road_cells"] = {}
 	for district_id in state.district_road_cells.keys():
@@ -1024,7 +1021,7 @@ func get_transport_truck_count():
 	return min(get_building_count("transport_depot") * 2, int(floor(float(staffed_workers) / 2.0)))
 
 func get_transport_daily_capacity():
-	return get_transport_truck_count() * (8 + int(state.get("road_level",1)) * 2)
+	return get_transport_truck_count() * 10
 
 func get_transport_capacity_remaining():
 	return max(0, get_transport_daily_capacity() - int(state.get("transport_used_today",0)))
@@ -1032,25 +1029,8 @@ func get_transport_capacity_remaining():
 func get_fleet_maintenance():
 	return get_transport_truck_count() * 15
 
-func get_road_maintenance():
-	return int(state.get("road_level",1)) * 5
-
 func build_district_road(district_id, cell_index):
 	return CityConstructionSystem.build_district_road(self, str(district_id), int(cell_index))
-
-func upgrade_roads():
-	var level = int(state.get("road_level",1))
-	if level >= 3:
-		return {"ok":false,"message":"شبکه جاده‌ای شهر در بالاترین سطح است."}
-	var next_level = level + 1
-	var cost = 1500 if next_level == 2 else 3500
-	if int(state.level) < next_level:
-		return {"ok":false,"message":"برای ارتقای جاده به سطح %d باید سطح شهر هم به %d برسد." % [next_level,next_level]}
-	if not _spend_money(cost):
-		return {"ok":false,"message":"پول آزاد خزانه برای ارتقای جاده کافی نیست."}
-	state.road_level = next_level
-	save_game()
-	return {"ok":true,"message":"شبکه جاده‌ای به سطح %d ارتقا یافت؛ ظرفیت هر کامیون افزایش پیدا کرد." % next_level}
 
 func get_forest_tree_count():
 	return int(state.get("forest_trees", 0))
