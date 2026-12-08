@@ -453,18 +453,6 @@ func _sort_rival_standings(a, b):
 	return CityProgressSystem._sort_rival_standings(self, a, b)
 
 
-func _process_mystery_discovery(report):
-	return CityProgressSystem._process_mystery_discovery(self, report)
-
-
-func get_mystery_status():
-	return CityProgressSystem.get_mystery_status(self)
-
-
-func claim_mystery_reward():
-	return CityProgressSystem.claim_mystery_reward(self)
-
-
 func _maybe_create_city_decision(report):
 	return CityProgressSystem._maybe_create_city_decision(self, report)
 
@@ -531,7 +519,7 @@ func get_report_event_category(message):
 		return ""
 	# Keep only meaningful city events, citizen requests, financial problems,
 	# progress milestones, trade updates, and resource/service issues.
-	if text.find("🎲 رویداد شهر") >= 0 or text.find("🏙️ خبر رقبا") >= 0 or text.find("🔎 کشف راز مخفی") >= 0 or text.find("⚖️ تصمیم مهم شهر") >= 0:
+	if text.find("🎲 رویداد شهر") >= 0 or text.find("🏙️ خبر رقبا") >= 0 or text.find("⚖️ تصمیم مهم شهر") >= 0:
 		return "events"
 	if text.find("درخواست شهروندان") >= 0 or text.find("ساختمان درخواستی شهروندان") >= 0 or text.find("درخواست تازه شهروندان") >= 0 or text.find("درخواست جذب شهروند") >= 0 or text.find("شهروند جدید به‌صورت خودکار") >= 0 or text.find("شهروند شماره") >= 0:
 		return "citizens"
