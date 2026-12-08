@@ -75,8 +75,6 @@ static func build(engine, id, preferred_district_id = ""):
 	# reached the matching development level. The first neighborhood is free.
 	var required_land = engine.get_land_size(id)
 	if id in engine.OUTSIDE_CITY_BUILDINGS:
-		if int(state.get("road_level", 0)) < 1:
-			return {"ok":false,"message":"🔒 برای ساخت در منطقه صنعتی ابتدا باید جاده دسترسی آن به شبکه جاده‌ای شهر وصل باشد."}
 		var industrial_land_used = 0
 		for industrial_collection_name in ["buildings", "constructions", "private_businesses"]:
 			for industrial_item in state.get(industrial_collection_name, []):
@@ -98,12 +96,6 @@ static func build(engine, id, preferred_district_id = ""):
 				if engine._district_can_accept(district, id):
 					needs_new_district = false
 					break
-		if needs_new_district and not districts.is_empty():
-			var required_road_level = min(3, districts.size() + 1)
-			var current_road_level = int(state.get("road_level", 1))
-			if current_road_level < required_road_level:
-				var next_district_number = districts.size() + 1
-				return {"ok":false,"message":"🔒 برای ایجاد محله %d، ابتدا شبکه جاده‌ای را به سطح %d از ۳ ارتقا بده. سطح فعلی جاده: %d از ۳. از بخش «توسعه شهر» جاده‌ها را ارتقا بده." % [next_district_number, required_road_level, current_road_level]}
 	if str(preferred_district_id) != "" and not id in engine.OUTSIDE_CITY_BUILDINGS:
 		var preferred_district_found = false
 		for district in state.get("districts", []):
