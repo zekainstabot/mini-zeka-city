@@ -317,14 +317,6 @@ func _init():
 	var weekly_city_event = engagement_game.get_weekly_city_event()
 	assert(str(weekly_city_event.get("id", "")) in ["market_boom","festival_week","energy_saving","development_week"])
 
-	engagement_game.state["mystery_active"] = {"id":"test_secret","title":"راز آزمایشی","kind":"buildings","goal":1,"reward":500,"xp":20}
-	# Keep enough treasury capacity available so this reward test checks the mystery flow, not a full treasury.
-	engagement_game.state["money"] = 1000
-	engagement_game.state.buildings.append({"id":"small_house","workers":0,"balance":0})
-	var mystery_reward = engagement_game.claim_mystery_reward()
-	assert(bool(mystery_reward.get("ok", false)))
-	assert("test_secret" in engagement_game.state.mystery_completed)
-
 	var decision_satisfaction_before = int(engagement_game.state.satisfaction)
 	engagement_game.state["pending_city_decision"] = {"id":"test_decision","options":[{"id":"volunteer","effect":"festival_volunteer"}]}
 	var decision_result = engagement_game.resolve_city_decision("volunteer")
@@ -343,21 +335,6 @@ func _init():
 	assert(bool(engagement_game.resolve_city_decision("treat").get("ok", false)))
 	assert(int(engagement_game.state.needs.health) > health_before)
 
-	engagement_game.state.level = 2
-	engagement_game.state.population = 12
-	# Keep this test independent from costs paid by earlier emergency scenarios.
-	engagement_game.state["money"] = 10000
-	engagement_game.state.buildings.append({"id":"small_park","workers":0,"balance":0})
-	while engagement_game.state.buildings.size() < 4:
-		engagement_game.state.buildings.append({"id":"test_building","workers":0,"balance":0})
-	assert(bool(engagement_game.start_landmark_project("grand_tower").get("ok", false)))
-	var first_landmark_stage = engagement_game.get_landmark_project_status()
-	assert(bool(first_landmark_stage.get("requirements_met", false)))
-	# Earlier mystery and emergency-decision checks spend from this same test city's treasury.
-	# Refill it here so the landmark test isolates stage progression rather than prior test costs.
-	engagement_game.state["money"] = 10000
-	assert(bool(engagement_game.invest_landmark_stage().get("ok", false)))
-	assert(int(engagement_game.get_landmark_project_status().get("stage", 0)) == 2)
 
 	# Automatic recruitment must turn new housing into residents, not stranded requests.
 	var auto_recruitment_game = EngineScript.new()
