@@ -973,8 +973,8 @@ func _district_can_accept(district, building_id):
 	return CityPopulationSystem._district_can_accept(self, district, building_id)
 
 
-func _assign_building_location(building_id):
-	return CityPopulationSystem._assign_building_location(self, building_id)
+func _assign_building_location(building_id, preferred_district_id=""):
+	return CityPopulationSystem._assign_building_location(self, building_id, preferred_district_id)
 
 
 func _ensure_building_locations():
@@ -1130,8 +1130,8 @@ func buy_land(plots=1):
 	return CityConstructionSystem.buy_land(self, plots)
 
 
-func build(id):
-	return CityConstructionSystem.build(self, id)
+func build(id, preferred_district_id=""):
+	return CityConstructionSystem.build(self, id, preferred_district_id)
 
 
 func process_constructions():
