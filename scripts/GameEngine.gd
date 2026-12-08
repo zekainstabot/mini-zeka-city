@@ -221,7 +221,7 @@ func new_game():
 		"trade_shipments": [],
 		"last_import_report": "هنوز محموله‌ای سفارش داده نشده است.",
 		"citizens": [],
-		"last_economy": {"tax_income":0,"business_income":0,"resource_income":0,"gross_income":0,"accepted_income":0,"wages_due":0,"wages_paid":0,"fleet_maintenance":0,"road_maintenance":0,"maintenance_paid":0,"net_cashflow":0},
+		"last_economy": {"tax_income":0,"business_income":0,"resource_income":0,"gross_income":0,"accepted_income":0,"wages_due":0,"wages_paid":0,"fleet_maintenance":0,"maintenance_paid":0,"net_cashflow":0},
 		"last_report": "شهر جدید ساخته شد. به مینی زکا سیتی خوش آمدی.",
 		"active_service_report_keys": [],
 		"district_service_coverage": {},
@@ -748,8 +748,8 @@ func _normalize_state():
 	if not state.has("satisfaction"):
 		state["satisfaction"] = 50
 	if typeof(state.get("last_economy", null)) != TYPE_DICTIONARY:
-		state["last_economy"] = {"tax_income":0,"business_income":0,"resource_income":0,"gross_income":0,"accepted_income":0,"wages_due":0,"wages_paid":0,"fleet_maintenance":0,"road_maintenance":0,"maintenance_paid":0,"net_cashflow":0}
-	for ledger_key in ["fleet_maintenance","road_maintenance","maintenance_paid"]:
+		state["last_economy"] = {"tax_income":0,"business_income":0,"resource_income":0,"gross_income":0,"accepted_income":0,"wages_due":0,"wages_paid":0,"fleet_maintenance":0,"maintenance_paid":0,"net_cashflow":0}
+	for ledger_key in ["fleet_maintenance","maintenance_paid"]:
 		state.last_economy[ledger_key] = int(state.last_economy.get(ledger_key,0))
 	if typeof(state.get("services", null)) != TYPE_DICTIONARY:
 		state["services"] = {}
