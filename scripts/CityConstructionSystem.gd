@@ -71,8 +71,6 @@ static func build(engine, id, preferred_district_id = ""):
 		return {"ok":false,"message":"برای ساخت دوباره بانک مرکزی باید %d روز صبر کنی." % int(state.central_bank_rebuild_days_left)}
 	if id in ["fish_market","fish_processing_plant"] and engine.get_building_count("fishing_dock") <= 0:
 		return {"ok":false,"message":"برای راه‌اندازی بازار یا کارخانه فرآوری ماهی، ابتدا اسکله صیادی بساز."}
-	# A new neighborhood may only be opened when the road network has
-	# reached the matching development level. The first neighborhood is free.
 	var required_land = engine.get_land_size(id)
 	if id in engine.OUTSIDE_CITY_BUILDINGS:
 		var industrial_land_used = 0
