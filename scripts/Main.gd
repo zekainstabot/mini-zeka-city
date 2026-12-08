@@ -37,6 +37,7 @@ var report_filter_category = "all"
 var selected_map_district_id = ""
 var selected_map_building_data = {}
 var road_placement_mode = false
+var selected_building_placement_id = ""
 var message_label = null
 var content = null
 var header_label = null
@@ -3844,7 +3845,32 @@ func buy_land():
 	show_page("city_development")
 	_show_message(result.message)
 
-func build_building(id):
+func start_building_placement(id):
+	var building_id = str(id)
+	if not game.get_building_definitions().has(building_id):
+		return
+	selected_building_placement_id = building_id
+	road_placement_mode = false
+	selected_map_district_id = ""
+	selected_map_building_data = {}
+	show_page("map")
+	var building_name = str(game.get_building_definitions()[building_id].get("name", "ساختمان"))
+	_show_message("محل ساخت %s را روی یک قطعه خالی نقشه انتخاب کن." % building_name)
+
+func cancel_building_placement():
+	selected_building_placement_id = ""
+	show_page("map")
+
+func place_selected_building(district_id=""):
+	if selected_building_placement_id == "":
+		return
+	var building_id = selected_building_placement_id
+	var preferred_district = str(district_id)
+	if building_id in game.OUTSIDE_CITY_BUILDINGS:
+		preferred_district = ""
+	build_building(building_id, preferred_district)
+
+func build_building(id, preferred_district_id=""):
 	var data = game.get_building_definitions().get(str(id), {})
 	if data.is_empty():
 		return
@@ -3865,12 +3891,16 @@ func build_building(id):
 		_show_message("🔒 برای باز شدن %s: %s." % [str(data.get("name", "این ساختمان")), " و ".join(reasons)])
 		return
 	var previous_level = int(game.state.get("level", 1))
-	var result = game.build(id)
+	var result = game.build(id, str(preferred_district_id))
 	if bool(result.get("ok", false)):
 		audio_manager.play_sfx("construction")
 		if int(game.state.get("level", 1)) > previous_level:
 			audio_manager.play_sfx("level")
-	show_page("buildings")
+	if bool(result.get("ok", false)):
+		selected_building_placement_id = ""
+		show_page("map")
+	else:
+		show_page("map" if selected_building_placement_id != "" else "buildings")
 	_show_message(result.message)
 	if bool(result.get("ok", false)) and is_first_building_started:
 		_show_temporary_message("💡 برای دیدن جزئیات، به بخش «شهر من» برو.", 4.0)
@@ -4005,6 +4035,7 @@ func reassign_jobs():
 	_show_message("تخصیص شغل‌ها به‌روزرسانی شد.")
 
 func start_road_placement():
+	selected_building_placement_id = ""
 	road_placement_mode = true
 	show_page("map")
 	_show_message("یک قطعه خالی و خریداری‌شده را برای ساخت جاده انتخاب کن. هزینه هر قطعه ۱۸۰ سکه است.")
