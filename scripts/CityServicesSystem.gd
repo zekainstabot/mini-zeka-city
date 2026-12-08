@@ -233,6 +233,6 @@ static func _update_city_services(engine, report, apply_beginner_support=false):
 		report.append("📨 گزارش شورای شهروندان: مردم از این مشکلات خبر داده‌اند: " + "؛ ".join(citizen_problems) + ".")
 	else:
 		report.append("📨 گزارش شورای شهروندان: نیازهای اصلی شهر در وضعیت قابل‌قبول است؛ شکایت فوری ثبت نشده است.")
-	if beginner_period:
+	if apply_beginner_support:
 		report.append("حمایت شروع بازی فعال است: تا پایان روز هفتم، افت نیازها کمتر و بازیابی خدمات مؤثرتر است.")
 	report.append("رضایت میانگین: %d از ۱۰۰" % average)
