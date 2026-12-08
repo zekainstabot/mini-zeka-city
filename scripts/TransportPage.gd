@@ -39,8 +39,6 @@ static func _add_separator(owner):
 static func build(owner, s):
 	var game = owner.game
 	var previous_container = owner.active_section_container
-	var road_level = clampi(int(s.get("road_level", 1)), 1, 3)
-	var city_level = int(s.get("level", 1))
 	var population = int(s.get("population", 0))
 	var available_money = game.get_available_money()
 	var depot_count = game.get_building_count("transport_depot")
@@ -55,7 +53,6 @@ static func build(owner, s):
 	owner._add_label("وضعیت جاده‌ها، ایستگاه‌های شهری و ناوگان باربری را از اینجا مدیریت کن.", 15)
 
 	var overview = _add_card(owner, "نمای کلی شبکه حمل‌ونقل", "خلاصه وضعیت فعلی شهر")
-	owner._add_label("🛣️ سطح شبکه جاده‌ای: %d از ۳" % road_level, 16)
 	owner._add_label("🚏 ایستگاه اتوبوس: %d    |    🚕 ایستگاه تاکسی: %d" % [bus_count, taxi_count], 15)
 	owner._add_label("🚚 پایانه باربری: %d    |    کامیون فعال: %d" % [depot_count, truck_count], 15)
 	if depot_count > 0:
@@ -63,27 +60,6 @@ static func build(owner, s):
 	else:
 		owner._add_label("ناوگان باربری هنوز فعال نیست؛ برای شروع، یک پایانه حمل‌ونقل بساز.", 15)
 	_finish_card(owner, overview)
-
-	_add_separator(owner)
-	var roads = _add_card(owner, "🛣️ جاده‌ها و مسیرهای بین‌شهری", "ارتقای شبکه جاده‌ای، ظرفیت جابه‌جایی هر کامیون را افزایش می‌دهد.")
-	if road_level < 3:
-		var next_level = road_level + 1
-		var next_cost = 1500 if next_level == 2 else 3500
-		var road_locked = city_level < next_level
-		var can_afford_road = available_money >= next_cost
-		owner._add_label("سطح فعلی: %d    ←    سطح بعدی: %d" % [road_level, next_level], 15)
-		owner._add_label("هزینه ارتقا: %d سکه    |    سطح شهر لازم: %d" % [next_cost, next_level], 15)
-		if road_locked:
-			owner._add_label("🔒 با رسیدن شهر به سطح %d این ارتقا باز می‌شود." % next_level, 14)
-		elif not can_afford_road:
-			owner._add_label("برای ارتقا، %d سکه دیگر در خزانه آزاد لازم است." % (next_cost - available_money), 14)
-		var road_button = owner._add_button(("ارتقای شبکه جاده‌ای به سطح %d" % next_level) + (" 🔒" if road_locked else ""), owner, "upgrade_road")
-		# Locked actions stay in the shared button style; the lock is part of the caption.
-		road_button.disabled = not can_afford_road
-	else:
-		owner._add_label("شبکه جاده‌ای به حداکثر سطح رسیده است.", 15)
-	owner._add_label("هزینه نگهداری روزانه جاده: %d سکه" % game.get_road_maintenance(), 14)
-	_finish_card(owner, roads)
 
 	_add_separator(owner)
 	var passenger = _add_card(owner, "🚏 حمل‌ونقل شهری", "ایستگاه‌ها روی قطعه‌های نقشه و از مسیر ساخت‌وساز ساخته می‌شوند.")
