@@ -862,12 +862,20 @@ static func _add_industrial_zone(owner, parent, industrial):
 				tile.pressed.connect(func(): _purchase_industrial_parcel(owner))
 		elif cell.is_empty():
 			tile.name = "VacantIndustrialParcel_%02d" % cell_index
-			tile.text = "＋"
-			tile.tooltip_text = "قطعه صنعتی خریداری‌شده و خالی"
-			tile_style.bg_color = Color("#47734f")
-			tile_style.border_color = Color("#83b88a")
-			tile.add_theme_color_override("font_color", Color("#d9f99d"))
-			tile.pressed.connect(Callable(owner, "show_page").bind("buildings"))
+			if str(owner.get("selected_building_placement_id")) != "":
+				tile.text = "🏗️"
+				tile.tooltip_text = "ساخت ساختمان صنعتی انتخاب‌شده در این قطعه"
+				tile_style.bg_color = Color("#365f83")
+				tile_style.border_color = Color("#93c5fd")
+				tile.add_theme_color_override("font_color", Color("#ffffff"))
+				tile.pressed.connect(Callable(owner, "place_selected_building").bind(""))
+			else:
+				tile.text = "＋"
+				tile.tooltip_text = "قطعه صنعتی خریداری‌شده و خالی"
+				tile_style.bg_color = Color("#47734f")
+				tile_style.border_color = Color("#83b88a")
+				tile.add_theme_color_override("font_color", Color("#d9f99d"))
+				tile.pressed.connect(Callable(owner, "show_page").bind("buildings"))
 			if not first_empty_named:
 				tile.name = "BuildOnVacantIndustrialParcel"
 				first_empty_named = true
