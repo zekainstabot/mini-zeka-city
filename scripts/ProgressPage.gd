@@ -85,18 +85,6 @@ static func build(owner, s):
 			var claim_button = owner._add_button("🎁 دریافت جایزه",owner,"claim_long_term_project",[str(project.id)])
 			_style_project_claim_button(claim_button)
 
-	owner._add_label("🔎 رازها و کشفیات",23)
-	var mystery = game.get_mystery_status()
-	if bool(mystery.get("active",false)):
-		owner._add_label("سرنخ تازه: "+str(mystery.get("title","راز مخفی")),18)
-		owner._add_label(str(mystery.get("clue","")),15)
-		owner._add_label(str(mystery.get("objective","")),16)
-		owner._add_label("پیشرفت سرنخ: %d از %d\nپاداش کشف: %d سکه و %d تجربه" % [int(mystery.get("progress",0)),int(mystery.get("goal",1)),int(mystery.get("reward",0)),int(mystery.get("xp",0))],16)
-		if int(mystery.get("progress",0)) >= int(mystery.get("goal",1)):
-			owner._add_button("🗝️ باز کردن راز و دریافت جایزه",owner,"claim_mystery_reward")
-	else:
-		owner._add_label("فعلاً سرنخ تازه‌ای پیدا نکرده‌ای. با پیشرفت شهر و گذشت روزها، ممکن است راز تازه‌ای کشف شود.",15)
-		owner._add_label("تعداد رازهای کشف‌شده: %d" % int(mystery.get("completed",0)),15)
 	owner._add_label("🏛️ پروژه‌های بزرگ شهری",23)
 	var landmark_status = game.get_landmark_project_status()
 	if bool(landmark_status.get("active",false)):
