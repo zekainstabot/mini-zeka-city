@@ -3730,8 +3730,10 @@ func _open_all_buildings():
 
 
 func select_building_group(group_name):
-	var requested = str(group_name)
-	selected_building_group = "" if selected_building_group == requested else requested
+	# Selecting a construction group is a navigation action, not a toggle.
+	# Repeated taps must keep the requested group instead of clearing it and
+	# unexpectedly showing every building category.
+	selected_building_group = str(group_name)
 	selected_building_category = ""
 	show_page("buildings")
 
