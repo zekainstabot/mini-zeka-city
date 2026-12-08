@@ -26,7 +26,7 @@ static func build(owner, s):
 		var loan_interest = int(ceil(float(loan_amount * loan_rate) / 100.0))
 		var estimated_installment = int(ceil(float(loan_amount + loan_interest) / float(loan_days)))
 		var loan_locked = not game.has_central_bank() or game.get_bank_loan_limit() < loan_amount or player_active_loans >= 2
-		var loan_text = "%s سکه\\n%d روز | سود %d٪%s" % [str(loan_amount),loan_days,loan_rate," 🔒" if loan_locked else ""]
+		var loan_text = "%s سکه\n%d روز | سود %d٪%s" % [str(loan_amount),loan_days,loan_rate," 🔒" if loan_locked else ""]
 		var loan_button = _add_option_button(owner,loan_row,loan_text,"request_bank_loan",[loan_amount,loan_days])
 		loan_button.tooltip_text = "قسط روزانه حدود %d سکه" % estimated_installment
 		loan_button.disabled = false
@@ -50,7 +50,7 @@ static func build(owner, s):
 		var deposit_amount = int(deposit_option.amount)
 		var deposit_days = int(deposit_option.days)
 		var deposit_locked = game.get_building_count("municipal_bank") <= 0 or game.get_available_money() < deposit_amount
-		var deposit_text = "%s سکه\\n%d روز | سود %d٪%s" % [str(deposit_amount),deposit_days,int(deposit_option.rate)," 🔒" if deposit_locked else ""]
+		var deposit_text = "%s سکه\n%d روز | سود %d٪%s" % [str(deposit_amount),deposit_days,int(deposit_option.rate)," 🔒" if deposit_locked else ""]
 		var deposit_button = _add_option_button(owner,deposit_row,deposit_text,"open_bank_deposit",[deposit_amount,deposit_days])
 		deposit_button.disabled = false
 	for deposit_index in range(s.get("bank_deposits",[]).size()):
