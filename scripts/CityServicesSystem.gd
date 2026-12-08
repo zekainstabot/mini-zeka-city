@@ -151,11 +151,19 @@ static func _update_city_services(engine, report, apply_beginner_support=false):
 	var needs = state.get("needs", {})
 	var need_ids = ["food","water","power","health","education","safety","leisure","sanitation"]
 	var daily_decay = {"food":8,"water":10,"power":4,"health":3,"education":2,"safety":2,"leisure":4,"sanitation":3}
-	# Beginner grace period: new cities get their first seven game days to establish services.
+	# Give new cities enough time to build their first services, then ramp difficulty in gradually.
 	var city_day = int(state.get("day", 1))
-	var beginner_period = apply_beginner_support and city_day <= 7
-	var decay_multiplier = 0.35 if beginner_period else 1.0
-	var recovery_multiplier = 0.15 if beginner_period else 0.12
+	var beginner_period = apply_beginner_support and city_day <= 28
+	var decay_multiplier = 1.0
+	var recovery_multiplier = 0.12
+	if apply_beginner_support:
+		if city_day <= 14:
+			decay_multiplier = 0.15
+			recovery_multiplier = 0.20
+		elif city_day <= 28:
+			var ramp = float(city_day - 14) / 14.0
+			decay_multiplier = lerp(0.15, 1.0, ramp)
+			recovery_multiplier = lerp(0.20, 0.12, ramp)
 	var total_need = 0
 	for district in state.get("districts", []):
 		var district_id = str(district.get("id", ""))
@@ -184,11 +192,9 @@ static func _update_city_services(engine, report, apply_beginner_support=false):
 			district_status[district_id]["services"][need_id] = {"served":district_served,"capacity":residents,"coverage":district_coverage}
 		var current = int(needs.get(need_id, 60))
 		var base_decay = int(daily_decay.get(need_id, 2))
-		# Keep the established safety/patrol balance unchanged; beginner protection eases the other service needs.
-		var need_decay_multiplier = decay_multiplier if need_id != "safety" else 1.0
-		var need_recovery_multiplier = recovery_multiplier if need_id != "safety" else 0.12
-		var decay = int(round(float(base_decay) * need_decay_multiplier))
-		var recovery = int(round(float(coverage) * need_recovery_multiplier))
+		# Apply beginner protection consistently to every service, including safety.
+		var decay = int(round(float(base_decay) * decay_multiplier))
+		var recovery = int(round(float(coverage) * recovery_multiplier))
 		needs[need_id] = int(clamp(current - decay + recovery, 0, 100))
 	# A staffed police station provides a modest night-patrol safety benefit.
 	var night_patrol_active = false
