@@ -1,10 +1,10 @@
 extends RefCounted
 class_name CityRoadNetwork
 
-# District plots are a 10 x 5 grid (50 plots total).
+# District plots match the 5-column by 10-row layout rendered in MapPage (50 plots total).
 # Cell coordinates are stored as plain dictionaries so they survive JSON saves.
-const DISTRICT_WIDTH := 10
-const DISTRICT_HEIGHT := 5
+const DISTRICT_WIDTH := 5
+const DISTRICT_HEIGHT := 10
 const DISTRICT_PLOT_LIMIT := 50
 const NEIGHBOURS := [Vector2i.LEFT, Vector2i.RIGHT, Vector2i.UP, Vector2i.DOWN]
 
