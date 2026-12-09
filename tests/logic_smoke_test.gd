@@ -692,6 +692,25 @@ func _init():
 	assert(int(hospital_coverage.coverage.get("A1", 0)) == 100)
 	assert(int(hospital_coverage.coverage.get("A2", 0)) == 100)
 
+	# Shared service capacity is distributed by unmet demand, with stable ID-based tie breaking.
+	var allocation_game = EngineScript.new()
+	allocation_game.new_game()
+	allocation_game.state.districts = [{"id":"A1"},{"id":"A2"},{"id":"A3"}]
+	var equal_demand = {"A1":10,"A2":10,"A3":10}
+	var equal_served = {"A1":0,"A2":0,"A3":0}
+	var allocation_left = CityServicesSystemScript._allocate_service_capacity_to_districts(allocation_game, [0, 1, 2], 5, equal_demand, equal_served)
+	assert(allocation_left == 0)
+	assert(int(equal_served.A1) == 2 and int(equal_served.A2) == 2 and int(equal_served.A3) == 1, "Equal remainders must use stable district IDs, not district array order")
+	allocation_game.state.districts = [{"id":"A3"},{"id":"A2"},{"id":"A1"}]
+	var reordered_served = {"A1":0,"A2":0,"A3":0}
+	CityServicesSystemScript._allocate_service_capacity_to_districts(allocation_game, [0, 1, 2], 5, equal_demand, reordered_served)
+	assert(reordered_served == equal_served, "Reordering districts must not change proportional allocation")
+	var weighted_served = {"A1":0,"A2":0,"A3":0}
+	CityServicesSystemScript._allocate_service_capacity_to_districts(allocation_game, [0, 1, 2], 12, {"A1":10,"A2":20,"A3":30}, weighted_served)
+	assert(int(weighted_served.A1) == 2 and int(weighted_served.A2) == 4 and int(weighted_served.A3) == 6, "Shared service must follow each district's unmet population demand")
+	var capped_served = {"A1":9,"A2":0,"A3":0}
+	CityServicesSystemScript._allocate_service_capacity_to_districts(allocation_game, [0, 1, 2], 8, {"A1":10,"A2":10,"A3":10}, capped_served)
+	assert(int(capped_served.A1) == 10 and int(capped_served.A2) == 4 and int(capped_served.A3) == 3, "Allocation must respect each district's remaining demand")
 	# Citizen service requests are district-based, persistent, and do not flood the inbox.
 	var district_report_game = EngineScript.new()
 	district_report_game.new_game()
