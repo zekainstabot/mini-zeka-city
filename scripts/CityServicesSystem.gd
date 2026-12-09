@@ -211,7 +211,10 @@ static func _update_city_services(engine, report, apply_beginner_support=false):
 	state.services = service_state
 	state["district_service_coverage"] = district_status
 	var average = int(round(float(total_need) / float(need_ids.size())))
-	state.satisfaction = average
+	# A city is too small to produce a meaningful satisfaction score before it has 15 residents.
+	# Keep the starting value stable during the tutorial phase; service needs may still evolve.
+	if int(state.get("population", 0)) >= 15:
+		state.satisfaction = average
 	if average < 30:
 		state.reputation = max(0, int(state.reputation) - 2)
 	elif average < 45:
