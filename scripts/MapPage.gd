@@ -360,16 +360,34 @@ static func _make_district_block(owner, district, index):
 			tile.name = "VacantParcel_%s_%02d" % [district_id, cell_index]
 			var placing_building_id = str(owner.get("selected_building_placement_id"))
 			var is_placing_building = placing_building_id != ""
-			tile.text = "🛣️" if bool(owner.get("road_placement_mode")) else ("🏗️" if is_placing_building else "＋")
-			tile.tooltip_text = "ساخت جاده در این قطعه" if bool(owner.get("road_placement_mode")) else ("ساخت ساختمان انتخاب‌شده در این محله" if is_placing_building else "قطعه خریداری‌شده و خالی؛ برای ساخت انتخاب کن")
-			tile_style.bg_color = Color("#64747a") if bool(owner.get("road_placement_mode")) else (Color("#365f83") if is_placing_building else Color("#47734f"))
-			tile_style.border_color = Color("#a8b4bc") if bool(owner.get("road_placement_mode")) else (Color("#93c5fd") if is_placing_building else Color("#83b88a"))
-			tile.add_theme_color_override("font_color", Color("#ffffff") if bool(owner.get("road_placement_mode")) or is_placing_building else Color("#d9f99d"))
+			var can_place_selected = is_placing_building and _can_fit_building_at_plot(occupied_cells, cell_index, _building_footprint(owner, {"id":placing_building_id}), purchased_parcels)
 			if bool(owner.get("road_placement_mode")):
+				tile.text = "🛣️"
+				tile.tooltip_text = "ساخت جاده در این قطعه"
+				tile_style.bg_color = Color("#64747a")
+				tile_style.border_color = Color("#a8b4bc")
+				tile.add_theme_color_override("font_color", Color("#ffffff"))
 				tile.pressed.connect(Callable(owner, "build_road_on_plot").bind(district_id, cell_index))
-			elif is_placing_building:
+			elif is_placing_building and can_place_selected:
+				tile.text = "🏗️"
+				tile.tooltip_text = "فضای کافی است؛ ساخت ساختمان انتخاب‌شده"
+				tile_style.bg_color = Color("#365f83")
+				tile_style.border_color = Color("#93c5fd")
+				tile.add_theme_color_override("font_color", Color("#ffffff"))
 				tile.pressed.connect(Callable(owner, "place_selected_building").bind(district_id, cell_index))
+			elif is_placing_building:
+				tile.text = "×"
+				tile.tooltip_text = "فضای کافی برای کل ساختمان در این قطعه وجود ندارد"
+				tile.disabled = true
+				tile_style.bg_color = Color("#3b4148")
+				tile_style.border_color = Color("#66717d")
+				tile.add_theme_color_override("font_color", Color("#aab2bd"))
 			else:
+				tile.text = "＋"
+				tile.tooltip_text = "قطعه خریداری‌شده و خالی؛ برای ساخت انتخاب کن"
+				tile_style.bg_color = Color("#47734f")
+				tile_style.border_color = Color("#83b88a")
+				tile.add_theme_color_override("font_color", Color("#d9f99d"))
 				tile.pressed.connect(Callable(owner, "show_page").bind("buildings"))
 			if not first_empty_named:
 				tile.name = "BuildOnVacantPlot_" + district_id
@@ -453,6 +471,22 @@ static func _building_footprint(owner, building):
 		4: return Vector2i(2, 2)
 		5: return Vector2i(3, 2)
 		_: return Vector2i(min(5, area), int(ceil(float(area) / 5.0)))
+
+
+static func _can_fit_building_at_plot(cells, plot_index, footprint, purchased_parcels):
+	var index = int(plot_index)
+	if index < 0 or index >= int(purchased_parcels) or index >= 50:
+		return false
+	var x = index % 5
+	var y = int(index / 5)
+	if x + footprint.x > 5 or y + footprint.y > 10:
+		return false
+	for dy in range(footprint.y):
+		for dx in range(footprint.x):
+			var cell_index = (y + dy) * 5 + x + dx
+			if cell_index >= int(purchased_parcels) or not cells[cell_index].is_empty():
+				return false
+	return true
 
 
 static func _pack_district_buildings(owner, buildings, purchased_parcels = 50, road_indices = []):
