@@ -52,12 +52,8 @@ var level_status_bar = null
 var xp_progress_bar = null
 var level_status_label = null
 var xp_progress_label = null
-var selected_home_building_id = ""
 var selected_building_category = ""
 var selected_building_group = ""
-var selected_demolish_quantity = 1
-var demolish_panel_expanded = false
-var home_buildings_expanded = false
 var home_city_details_expanded = false
 var clock_cycle_seconds = 0.0
 var ambient_background = null
@@ -3916,29 +3912,8 @@ func toggle_home_city_details():
 	var was_expanded = home_city_details_expanded
 	home_city_details_expanded = not was_expanded
 	if not was_expanded:
-		home_buildings_expanded = false
-		demolish_panel_expanded = false
 	show_page("home")
 	call_deferred("_scroll_to_home_expanded_section")
-
-func toggle_home_buildings():
-	var was_expanded = home_buildings_expanded
-	home_buildings_expanded = not was_expanded
-	if not was_expanded:
-		home_city_details_expanded = false
-		demolish_panel_expanded = false
-	show_page("home")
-	call_deferred("_scroll_to_home_expanded_section")
-
-func toggle_demolish_panel():
-	var was_expanded = demolish_panel_expanded
-	demolish_panel_expanded = not was_expanded
-	if not was_expanded:
-		home_city_details_expanded = false
-		home_buildings_expanded = false
-	show_page("home")
-	call_deferred("_scroll_to_home_expanded_section")
-
 
 func _scroll_to_home_expanded_section():
 	if game_scroll_container == null or not is_instance_valid(game_scroll_container):
@@ -3946,10 +3921,6 @@ func _scroll_to_home_expanded_section():
 	var target_name = ""
 	if home_city_details_expanded:
 		target_name = "HomeCityServicesPanel"
-	elif home_buildings_expanded:
-		target_name = "HomeBuildingsSectionStart"
-	elif demolish_panel_expanded:
-		target_name = "HomeDemolishSectionStart"
 	if target_name == "":
 		return
 	# This method is already called deferred, after show_page has rebuilt the
@@ -3969,44 +3940,6 @@ func _scroll_to_home_expanded_section():
 	elif target_rect.end.y > viewport_rect.end.y - 12.0:
 		desired_scroll += target_rect.position.y - viewport_rect.position.y - 12.0
 	game_scroll_container.scroll_vertical = int(clamp(desired_scroll, 0.0, max_scroll))
-
-func select_home_building(id):
-	selected_home_building_id = str(id)
-	demolish_panel_expanded = true
-	home_city_details_expanded = false
-	home_buildings_expanded = false
-	selected_demolish_quantity = 1
-	show_page("home")
-
-func adjust_demolish_quantity(delta):
-	if selected_home_building_id == "":
-		return
-	var available = game.get_building_count(selected_home_building_id)
-	selected_demolish_quantity = int(clamp(selected_demolish_quantity + int(delta), 1, max(1,available)))
-	show_page("home")
-
-func demolish_selected_buildings():
-	if selected_home_building_id == "":
-		return
-	var remaining_to_remove = min(selected_demolish_quantity, game.get_building_count(selected_home_building_id))
-	var removed = 0
-	for i in range(game.state.buildings.size() - 1, -1, -1):
-		if remaining_to_remove <= 0:
-			break
-		if str(game.state.buildings[i].get("id","")) != selected_home_building_id:
-			continue
-		var result = game.demolish(i)
-		if bool(result.get("ok",false)):
-			removed += 1
-			remaining_to_remove -= 1
-		else:
-			_show_message(result.message)
-			break
-	if game.get_building_count(selected_home_building_id) <= 0:
-		selected_home_building_id = ""
-	selected_demolish_quantity = 1
-	show_page("home")
-	_show_message("%d ساختمان تخریب شد." % removed if removed > 0 else "ساختمانی تخریب نشد.")
 
 func demolish_building(index):
 	var result = game.demolish(index)
