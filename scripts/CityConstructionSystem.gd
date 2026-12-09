@@ -52,7 +52,7 @@ static func buy_land(engine, plots=1):
 	engine.save_game()
 	return {"ok":true,"message":"%d قطعه زمین به قیمت %d سکه خریداری شد. زمین آزاد: %d قطعه." % [amount,total,engine.get_land_free()]}
 
-static func build(engine, id, preferred_district_id = ""):
+static func build(engine, id, preferred_district_id = "", preferred_plot_index = -1):
 	var state = engine.state
 	if str(id) == "fish_lake":
 		return {"ok":false,"message":"دریاچه بخشی از طبیعت شهر است و نیازی به ساخت ندارد؛ برای شروع صید، اسکله صیادی بساز."}
@@ -126,12 +126,12 @@ static func build(engine, id, preferred_district_id = ""):
 	var xp_message = engine._award_xp(earned_xp)
 	if construction_times.has(id):
 		var seconds = int(construction_times[id])
-		state.constructions.append({"id":id,"finish_at":Time.get_unix_time_from_system()+seconds,"zone":location.zone,"district_id":location.district_id,"district_name":location.district_name})
+		state.constructions.append({"id":id,"finish_at":Time.get_unix_time_from_system()+seconds,"zone":location.zone,"district_id":location.district_id,"district_name":location.district_name,"plot_index":int(preferred_plot_index)})
 		engine.save_game()
 		return {"ok":true,"message":data.name+" شروع شد؛ زمان ساخت: %d دقیقه. محل ساخت: %s. هزینه پرداخت شد. +%d تجربه. %s" % [int(ceil(float(seconds)/60.0)),location_label,earned_xp,xp_message]}
 	if id == "central_bank":
 		state.central_bank_rebuild_days_left = 0
-	state.buildings.append({"id":id,"workers":0,"balance":0,"zone":location.zone,"district_id":location.district_id,"district_name":location.district_name})
+	state.buildings.append({"id":id,"workers":0,"balance":0,"zone":location.zone,"district_id":location.district_id,"district_name":location.district_name,"plot_index":int(preferred_plot_index)})
 	var new_index = state.buildings.size() - 1
 	if id in ["stone_mine", "iron_mine"]:
 		engine._register_mine(new_index, id)
@@ -160,7 +160,7 @@ static func process_constructions(engine):
 			continue
 		var id = str(construction.get("id", ""))
 		if engine.BUILDINGS.has(id):
-			state.buildings.append({"id":id,"workers":0,"balance":0,"zone":str(construction.get("zone","district")),"district_id":str(construction.get("district_id","")),"district_name":str(construction.get("district_name",""))})
+			state.buildings.append({"id":id,"workers":0,"balance":0,"zone":str(construction.get("zone","district")),"district_id":str(construction.get("district_id","")),"district_name":str(construction.get("district_name","")),"plot_index":int(construction.get("plot_index",-1))})
 			var new_index = state.buildings.size() - 1
 			if id in ["stone_mine", "iron_mine"]:
 				engine._register_mine(new_index, id)
