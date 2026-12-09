@@ -369,6 +369,8 @@ func _process_resident_requests(report):
 
 
 func resolve_resident_request(request_id, accepted):
+	if int(state.get("population", 0)) < 15:
+		return {"ok":false,"message":"درخواست‌های شهروندان از جمعیت ۱۵ نفر به بعد فعال می‌شوند."}
 	var requests = state.get("resident_requests", [])
 	for index in range(requests.size()):
 		if int(requests[index].get("id", 0)) != int(request_id):
