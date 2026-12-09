@@ -6,6 +6,7 @@ static func build(owner, s):
 	owner._add_label("وضعیت کلی شهر", 22)
 	owner._show_welcome_mission_hint()
 	_add_city_overview_panel(owner, s)
+	_add_city_activity_panel(owner, s)
 	var swipe_guide = owner._add_label("برای دیدن نقشه به راست بکشید و برای برگشت به منوی اصلی به چپ بکشید", 20)
 	swipe_guide.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	swipe_guide.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
@@ -330,3 +331,51 @@ static func _add_municipal_income_metric(owner, parent, economy, total):
 	)
 	parent.add_child(button)
 	return button
+
+
+static func _add_city_activity_panel(owner, city_state):
+	var panel = PanelContainer.new()
+	panel.name = "HomeCityActivityPanel"
+	panel.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	var panel_style = StyleBoxFlat.new()
+	panel_style.bg_color = Color("#172b40")
+	panel_style.border_color = Color("#3b607d")
+	panel_style.set_border_width_all(1)
+	panel_style.set_corner_radius_all(14)
+	panel_style.content_margin_left = 10
+	panel_style.content_margin_right = 10
+	panel_style.content_margin_top = 10
+	panel_style.content_margin_bottom = 10
+	panel.add_theme_stylebox_override("panel", panel_style)
+	owner.content.add_child(panel)
+
+	var body = VBoxContainer.new()
+	body.add_theme_constant_override("separation", 8)
+	panel.add_child(body)
+	var heading = Label.new()
+	heading.text = owner.PersianText.reshaper("📊 فعالیت شهر")
+	heading.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
+	owner._apply_font(heading, 18)
+	body.add_child(heading)
+
+	var buildings = city_state.get("buildings", [])
+	var constructions = city_state.get("constructions", [])
+	var requests = city_state.get("resident_requests", city_state.get("citizen_requests", []))
+	var road_cells = city_state.get("district_road_cells", {})
+	var road_count = 0
+	if typeof(road_cells) == TYPE_DICTIONARY:
+		for district_roads in road_cells.values():
+			if typeof(district_roads) == TYPE_ARRAY:
+				road_count += district_roads.size()
+
+	var grid = GridContainer.new()
+	grid.name = "CityActivityGrid"
+	grid.columns = 2
+	grid.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	grid.add_theme_constant_override("h_separation", 8)
+	grid.add_theme_constant_override("v_separation", 8)
+	body.add_child(grid)
+	_add_overview_metric(owner, grid, "🏘️ ساختمان‌های ساخته‌شده", "%d ساختمان" % buildings.size(), Color("#bfdbfe"))
+	_add_overview_metric(owner, grid, "🚧 ساخت‌وسازهای در حال انجام", "%d پروژه" % constructions.size(), Color("#fcd34d"))
+	_add_overview_metric(owner, grid, "🗣️ درخواست‌های شهروندان", "%d درخواست" % requests.size(), Color("#c4b5fd"))
+	_add_overview_metric(owner, grid, "🛣️ قطعات جاده", "%d قطعه" % road_count, Color("#86efac"))
