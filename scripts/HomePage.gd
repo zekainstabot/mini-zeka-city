@@ -6,7 +6,7 @@ static func build(owner, s):
 	owner._add_label("وضعیت کلی شهر", 22)
 	owner._show_welcome_mission_hint()
 	_add_city_overview_panel(owner, s)
-	_add_city_activity_panel(owner, s)
+	_add_city_story_panel(owner, s)
 	var swipe_guide = owner._add_label("برای دیدن نقشه به راست بکشید و برای برگشت به منوی اصلی به چپ بکشید", 20)
 	swipe_guide.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	swipe_guide.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
@@ -333,49 +333,87 @@ static func _add_municipal_income_metric(owner, parent, economy, total):
 	return button
 
 
-static func _add_city_activity_panel(owner, city_state):
+static func _add_city_story_panel(owner, city_state):
 	var panel = PanelContainer.new()
-	panel.name = "HomeCityActivityPanel"
+	panel.name = "HomeCityStoryPanel"
 	panel.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	panel.custom_minimum_size = Vector2(0, 220)
 	var panel_style = StyleBoxFlat.new()
 	panel_style.bg_color = Color("#172b40")
 	panel_style.border_color = Color("#3b607d")
 	panel_style.set_border_width_all(1)
 	panel_style.set_corner_radius_all(14)
-	panel_style.content_margin_left = 10
-	panel_style.content_margin_right = 10
-	panel_style.content_margin_top = 10
-	panel_style.content_margin_bottom = 10
+	panel_style.content_margin_left = 12
+	panel_style.content_margin_right = 12
+	panel_style.content_margin_top = 12
+	panel_style.content_margin_bottom = 12
 	panel.add_theme_stylebox_override("panel", panel_style)
 	owner.content.add_child(panel)
 
 	var body = VBoxContainer.new()
 	body.add_theme_constant_override("separation", 8)
 	panel.add_child(body)
+
 	var heading = Label.new()
-	heading.text = owner.PersianText.reshaper("📊 فعالیت شهر")
+	heading.text = owner.PersianText.reshaper("📖 داستان شهر من")
 	heading.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
-	owner._apply_font(heading, 18)
+	owner._apply_font(heading, 19)
+	heading.add_theme_color_override("font_color", Color("#f8fafc"))
 	body.add_child(heading)
 
-	var buildings = city_state.get("buildings", [])
-	var constructions = city_state.get("constructions", [])
-	var requests = city_state.get("resident_requests", city_state.get("citizen_requests", []))
-	var road_cells = city_state.get("district_road_cells", {})
-	var road_count = 0
-	if typeof(road_cells) == TYPE_DICTIONARY:
-		for district_roads in road_cells.values():
-			if typeof(district_roads) == TYPE_ARRAY:
-				road_count += district_roads.size()
+	var day_label = Label.new()
+	day_label.text = owner.PersianText.reshaper("روایت روز %d" % int(city_state.get("day", 1)))
+	day_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
+	owner._apply_font(day_label, 13)
+	day_label.add_theme_color_override("font_color", Color("#93c5fd"))
+	body.add_child(day_label)
 
-	var grid = GridContainer.new()
-	grid.name = "CityActivityGrid"
-	grid.columns = 2
-	grid.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	grid.add_theme_constant_override("h_separation", 8)
-	grid.add_theme_constant_override("v_separation", 8)
-	body.add_child(grid)
-	_add_overview_metric(owner, grid, "🏘️ ساختمان‌های ساخته‌شده", "%d ساختمان" % buildings.size(), Color("#bfdbfe"))
-	_add_overview_metric(owner, grid, "🚧 ساخت‌وسازهای در حال انجام", "%d پروژه" % constructions.size(), Color("#fcd34d"))
-	_add_overview_metric(owner, grid, "🗣️ درخواست‌های شهروندان", "%d درخواست" % requests.size(), Color("#c4b5fd"))
-	_add_overview_metric(owner, grid, "🛣️ قطعات جاده", "%d قطعه" % road_count, Color("#86efac"))
+	var population = int(city_state.get("population", 0))
+	var buildings = city_state.get("buildings", [])
+	var story_text = ""
+	var history = city_state.get("city_event_history", [])
+	if not history.is_empty():
+		var latest = history[history.size() - 1]
+		var event_title = str(latest.get("title", "اتفاق تازه"))
+		var event_message = str(latest.get("message", latest.get("description", "")))
+		story_text = "%s\n%s" % [event_title, event_message]
+	else:
+		if population <= 0 and buildings.is_empty():
+			story_text = "امروز آغاز راه ماست. هنوز کسی در این شهر زندگی نمی‌کند و زمینی خالی پیش روی ماست. اولین تصمیم‌های شهردار، آینده این شهر را می‌سازند."
+		elif population < 15:
+			story_text = "شهر آرام‌آرام جان می‌گیرد. %d نفر در اینجا زندگی می‌کنند و %d ساختمان ساخته شده است. با فراهم کردن امکانات اولیه، راه برای ورود خانواده‌های بیشتر باز می‌شود." % [population, buildings.size()]
+		else:
+			story_text = "شهر در حال رشد است؛ %d نفر اینجا زندگی می‌کنند و تاکنون %d ساختمان ساخته شده است. تصمیم‌های امروز شهردار، مسیر فردای شهر را مشخص می‌کند." % [population, buildings.size()]
+
+	var narrative = Label.new()
+	narrative.name = "CityStoryNarrative"
+	narrative.text = owner.PersianText.reshaper(story_text)
+	narrative.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
+	narrative.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	narrative.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	owner._apply_font(narrative, 15)
+	narrative.add_theme_color_override("font_color", Color("#e2e8f0"))
+	body.add_child(narrative)
+
+	var requests = city_state.get("resident_requests", [])
+	if not requests.is_empty():
+		var request = requests[0]
+		var request_label = Label.new()
+		request_label.name = "CityStoryCitizenRequest"
+		request_label.text = owner.PersianText.reshaper("🗣️ صدای شهروندان: %s" % str(request.get("title", request.get("description", "درخواستی ثبت شده است."))))
+		request_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
+		request_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+		owner._apply_font(request_label, 14)
+		request_label.add_theme_color_override("font_color", Color("#fcd34d"))
+		body.add_child(request_label)
+
+	if history.size() > 1:
+		var previous = history[history.size() - 2]
+		var previous_label = Label.new()
+		previous_label.name = "CityStoryPreviousEvent"
+		previous_label.text = owner.PersianText.reshaper("خبر قبلی | روز %d: %s" % [int(previous.get("day", 1)), str(previous.get("title", "رویداد شهر"))])
+		previous_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
+		previous_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+		owner._apply_font(previous_label, 12)
+		previous_label.add_theme_color_override("font_color", Color("#94a3b8"))
+		body.add_child(previous_label)
