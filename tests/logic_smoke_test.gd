@@ -88,7 +88,7 @@ func _init():
 	assert(not bool(mission_game.state.missions[1].unlocked))
 	assert(bool(mission_game.state.missions[20].unlocked))
 	mission_game.state.land_owned = 11
-	mission_game.state.money = 9000
+	mission_game.state.money = 8000
 	mission_game._update_missions()
 	assert(bool(mission_game.state.missions[0].completed))
 	var mission_money_before = int(mission_game.state.money)
