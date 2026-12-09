@@ -464,7 +464,13 @@ static func _pack_district_buildings(owner, buildings, purchased_parcels = 50, r
 		if road_cell_index >= 0 and road_cell_index < purchased_parcels and road_cell_index < 50:
 			cells[road_cell_index] = {"road":true}
 	var overflow = 0
-	for building in buildings:
+	var ordered_buildings = []
+	for placement_pass in range(2):
+		for building in buildings:
+			var has_saved_plot = int(building.get("plot_index", -1)) >= 0
+			if (placement_pass == 0 and has_saved_plot) or (placement_pass == 1 and not has_saved_plot):
+				ordered_buildings.append(building)
+	for building in ordered_buildings:
 		var footprint = _building_footprint(owner, building)
 		var placed = false
 		var saved_plot_index = int(building.get("plot_index", -1))
@@ -672,7 +678,8 @@ static func _make_map_record(map_key, building_id, building_name, category, dist
 		"workers": workers,
 		"balance": balance,
 		"jobs": int(source.get("jobs", 0)),
-		"finish_at": int(source.get("finish_at", 0))
+		"finish_at": int(source.get("finish_at", 0)),
+		"plot_index": int(source.get("plot_index", -1))
 	}
 
 
