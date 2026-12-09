@@ -260,7 +260,9 @@ static func _add_satisfaction_metric(owner, parent, satisfaction):
 	button.name = "SatisfactionDetailsButton"
 	button.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	button.custom_minimum_size = Vector2(0, 76)
-	button.text = owner._display_text("😊 رضایت شهروندان\n%d از ۱۰۰\nدلیل نارضایتی را ببین 🔍" % int(satisfaction))
+	var has_residents = int(owner.game.state.get("population", 0)) > 0
+	button.text = owner._display_text("😊 رضایت شهروندان\n%d از ۱۰۰\nدلیل نارضایتی را ببین 🔍" % int(satisfaction) if has_residents else "😊 رضایت شهروندان\nهنوز جمعیتی در شهر نیست")
+	button.disabled = not has_residents
 	button.alignment = HORIZONTAL_ALIGNMENT_CENTER
 	button.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	owner._apply_font(button, 14)
