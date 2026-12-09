@@ -2737,8 +2737,6 @@ func _restart_city():
 	game.state["clock_last_unix"] = Time.get_unix_time_from_system()
 	game.state["clock_cycle_seconds"] = 0
 	game.save_game()
-	selected_home_building_id = ""
-	selected_demolish_quantity = 1
 	_open_city_name_setup(true)
 
 func _update_progress_hud():
