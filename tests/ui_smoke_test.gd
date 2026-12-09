@@ -211,6 +211,12 @@ func _run_tests():
 	assert(main.selected_building_group == "حمل‌ونقل")
 	assert(main.mission_target_building_id == "transport_depot")
 	assert(main.content.find_child("MissionTargetBuilding", true, false) != null)
+	# The warehouse mission must open construction and highlight the exact medium warehouse card.
+	main.go_to_mission_target("main_storage")
+	assert(main.current_page == "buildings")
+	assert(main.selected_building_group == "انبارها")
+	assert(main.mission_target_building_id == "medium_warehouse")
+	assert(main.content.find_child("MissionTargetBuilding", true, false) != null)
 	# Mission shortcuts must clear stale construction filters.
 	main.select_building_group("حمل‌ونقل")
 	main.go_to_mission_target("daily_build")
