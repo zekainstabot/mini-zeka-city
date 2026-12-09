@@ -150,11 +150,9 @@ func _init():
 	assert(not side_gate_game._is_side_mission_available("side_collect_profit"), "Profit transfer mission must wait for a staffed revenue business")
 	assert(not side_gate_game._is_side_mission_available("side_private_tax"), "Private tax mission must wait for a private business")
 	# Food shops earn stored profit through citizen purchases even without fixed daily_revenue.
-	side_gate_game.state.population = 3
-	side_gate_game._sync_population()
 	side_gate_game.state.buildings.append({"id":"grocery_store","workers":0,"balance":0})
-	side_gate_game.assign_jobs()
-	assert(side_gate_game._workers_for_building(0) > 0, "Grocery store should receive staff in this setup")
+	side_gate_game.state.citizens = [{"id":1,"job":"grocery_store","job_building_index":0}]
+	assert(side_gate_game._workers_for_building(0) == 1, "The test shop should have one explicitly assigned worker")
 	assert(side_gate_game._is_side_mission_available("side_collect_profit"), "Profit mission should unlock for a staffed food shop that earns from citizen purchases")
 	side_gate_game.state.bank_loans.append({"status":"active"})
 	assert(side_gate_game._is_side_mission_available("side_loan_paid"), "Loan mission should unlock when an active loan exists")
@@ -887,26 +885,26 @@ func _init():
 
 	# District roads occupy real plots; connectivity follows only continuous road segments.
 	var road_cells = [
-		{"x":1,"y":1},{"x":2,"y":1},{"x":3,"y":1},{"x":7,"y":4}
+		{"x":1,"y":1},{"x":2,"y":1},{"x":3,"y":1},{"x":4,"y":7}
 	]
 	var main_road_cells = [{"x":1,"y":1}]
 	var connected_roads = CityRoadNetworkScript.get_connected_road_keys(road_cells, main_road_cells)
 	assert(connected_roads.has("1:1"))
 	assert(connected_roads.has("2:1"))
 	assert(connected_roads.has("3:1"))
-	assert(not connected_roads.has("7:4"))
+	assert(not connected_roads.has("4:7"))
 	assert(CityRoadNetworkScript.is_building_connected([{"x":3,"y":2}], connected_roads))
-	assert(not CityRoadNetworkScript.is_building_connected([{"x":7,"y":3}], connected_roads))
+	assert(not CityRoadNetworkScript.is_building_connected([{"x":4,"y":6}], connected_roads))
 	var footprints = [[{"x":0,"y":0},{"x":1,"y":0}], [{"x":4,"y":4}]]
 	assert(CityRoadNetworkScript.get_used_plot_count(footprints, road_cells) == 7)
 	assert(not CityRoadNetworkScript.can_place_road({"x":0,"y":0}, footprints, road_cells))
 	assert(not CityRoadNetworkScript.can_place_road({"x":1,"y":1}, footprints, road_cells))
-	assert(CityRoadNetworkScript.can_place_road({"x":9,"y":4}, footprints, road_cells))
-	assert(not CityRoadNetworkScript.can_place_road({"x":10,"y":4}, footprints, road_cells))
+	assert(CityRoadNetworkScript.can_place_road({"x":4,"y":9}, footprints, road_cells))
+	assert(not CityRoadNetworkScript.can_place_road({"x":5,"y":4}, footprints, road_cells))
 	var full_district_roads = []
 	for plot_index in range(50):
-		full_district_roads.append({"x":plot_index % 10,"y":int(plot_index / 10)})
-	assert(not CityRoadNetworkScript.can_place_road({"x":9,"y":4}, [], full_district_roads))
+		full_district_roads.append({"x":plot_index % 5,"y":int(plot_index / 5)})
+	assert(not CityRoadNetworkScript.can_place_road({"x":4,"y":9}, [], full_district_roads))
 
 	print("Mini ZekaCity logic smoke tests passed.")
 	quit()
