@@ -328,7 +328,7 @@ static func end_day(engine, is_offline=false, persist=true):
 		state["profitable_day_streak"] = int(state.get("profitable_day_streak", 0)) + 1
 	else:
 		state["profitable_day_streak"] = 0
-	if int(state.get("satisfaction", 0)) >= 75:
+	if int(state.get("population", 0)) >= 15 and int(state.get("satisfaction", 0)) >= 75:
 		state["high_satisfaction_day_streak"] = int(state.get("high_satisfaction_day_streak", 0)) + 1
 	else:
 		state["high_satisfaction_day_streak"] = 0
