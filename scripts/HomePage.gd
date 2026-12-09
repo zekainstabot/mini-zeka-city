@@ -282,7 +282,7 @@ static func _add_municipal_income_metric(owner, parent, economy, total):
 	button.name = "MunicipalDailyIncomeDetails"
 	button.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	button.custom_minimum_size = Vector2(0, 76)
-	button.text = owner.PersianText.reshaper("💰 درآمد روزانه شهرداری\n%d سکه\nبرای مشاهده منابع درآمد کلیک کن" % int(total))
+	button.text = owner.PersianText.reshaper("💰 درآمد روزانه شهرداری\n%d سکه" % int(total))
 	button.alignment = HORIZONTAL_ALIGNMENT_CENTER
 	button.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	owner._apply_font(button, 14)
