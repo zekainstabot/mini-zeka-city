@@ -198,7 +198,7 @@ static func end_day(engine, is_offline=false, persist=true):
 		var weekly_business_bonus = int(round(float(business_income_total) * 0.10))
 		income += weekly_business_bonus
 		report.append("هفته رونق بازار: %d سکه درآمد اضافه از کسب‌وکارها." % weekly_business_bonus)
-	if str(weekly_event.get("id", "")) == "festival_week":
+	if str(weekly_event.get("id", "")) == "festival_week" and int(state.get("population", 0)) >= 15:
 		state["satisfaction"] = int(clamp(int(state.get("satisfaction", 50)) + 1, 0, 100))
 	# Warehouse stock is changed only by player actions and normal production.
 	# No automatic buy/sell thresholds run at day end.
@@ -434,9 +434,10 @@ static func _process_citizen_purchases(engine, report):
 	if requested_food_units > 0 and shortage_ratio > 0.0:
 		var food_penalty = max(1, int(ceil(shortage_ratio * 6.0)))
 		state.needs.food = int(clamp(food_need - food_penalty, 0, 100))
-		var satisfaction_penalty = max(1, int(ceil(shortage_ratio * 2.0)))
-		state.satisfaction = int(clamp(int(state.get("satisfaction", 50)) - satisfaction_penalty, 0, 100))
-		report.append("کمبود خوراک: %d از %d واحد تقاضای روزانه تأمین نشد؛ رضایت و شاخص خوراک کاهش یافت." % [unmet_food_units, requested_food_units])
+		if int(state.get("population", 0)) >= 15:
+			var satisfaction_penalty = max(1, int(ceil(shortage_ratio * 2.0)))
+			state.satisfaction = int(clamp(int(state.get("satisfaction", 50)) - satisfaction_penalty, 0, 100))
+		report.append("کمبود خوراک: %d از %d واحد تقاضای روزانه تأمین نشد؛ شاخص خوراک کاهش یافت." % [unmet_food_units, requested_food_units])
 	elif requested_food_units > 0 and food_units >= requested_food_units:
 		state.needs.food = int(clamp(food_need + 1, 0, 100))
 	if buyers > 0:
