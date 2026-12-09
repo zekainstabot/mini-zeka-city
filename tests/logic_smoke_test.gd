@@ -159,7 +159,7 @@ func _init():
 	# Side missions are available independently while main missions keep their sequence.
 	mission_game._update_missions()
 	assert(bool(mission_game.state.missions[20].unlocked))
-	assert(bool(mission_game.state.missions[21].unlocked))
+	assert(not bool(mission_game.state.missions[21].unlocked), "Reserve mission must remain hidden before treasury capacity is expanded")
 	assert(bool(mission_game.state.missions[2].unlocked), "Farm mission remains available after reaching its population requirement")
 	mission_game.state.population = 12
 	mission_game.state.buildings.append({"id":"water_tower","workers":0,"balance":0})
@@ -177,7 +177,10 @@ func _init():
 	assert(int(mission_game.state.xp) == xp_before_side_claim + expected_side_xp, "Side mission should award its configured XP exactly once")
 	assert(int(mission_game.state.money) == mission_money_before + 1300)
 	assert(not bool(mission_game.claim_mission(20).ok))
-	assert(bool(mission_game.state.missions[21].unlocked))
+	assert(not bool(mission_game.state.missions[21].unlocked))
+	mission_game.state.buildings.append({"id":"municipal_bank","workers":0,"balance":0})
+	mission_game._update_missions()
+	assert(bool(mission_game.state.missions[21].unlocked), "Reserve mission should unlock after a municipal bank expands capacity")
 	var mission_ids = []
 	for mission_definition in mission_game.MISSION_DEFINITIONS:
 		mission_ids.append(str(mission_definition.id))
