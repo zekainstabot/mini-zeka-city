@@ -93,7 +93,7 @@ func _run_tests():
 	assert(home_report_action is Button, "Reports and problems action must be available from My City")
 	assert(home_municipality_action is Button, "Municipality and city services action must be available from My City")
 	assert(home_private_economy_action is Button, "Private economy action must be available from My City")
-	for action_name in ["toggle_home_city_details","toggle_home_buildings","toggle_demolish_panel"]:
+	for action_name in ["toggle_home_city_details"]:
 		var home_action = main.content.find_child("HomeAction_" + action_name, true, false)
 		assert(home_action is Button, "My City management action %s must use a matching action card" % action_name)
 		assert(home_action.custom_minimum_size.y == 82, "My City action cards must share the same height")
@@ -271,32 +271,15 @@ func _run_tests():
 	var overview_panel = main.content.find_child("HomeOverviewPanel", true, false)
 	assert(overview_panel is PanelContainer, "Home page city overview panel is missing")
 	var overview_grid = overview_panel.find_child("CityOverviewGrid", true, false)
-	assert(overview_grid is GridContainer and overview_grid.get_child_count() == 12, "Home overview must show five metrics, six action cards, and the weekly event card")
+	assert(overview_grid is GridContainer and overview_grid.get_child_count() == 10, "Home overview must show five metrics, four action cards, and the weekly event card")
 	# Expanded My City panels must automatically scroll into view after their action cards are tapped.
 	main.home_city_details_expanded = false
-	main.home_buildings_expanded = false
-	main.demolish_panel_expanded = false
 	main.toggle_home_city_details()
 	await process_frame
 	await process_frame
 	var city_services_panel = main.content.find_child("HomeCityServicesPanel", true, false)
 	assert(city_services_panel is PanelContainer, "My City services card did not open its details panel")
 	assert(city_services_panel.get_global_rect().position.y < main.game_scroll_container.get_global_rect().end.y, "My City services details did not scroll into view")
-	main.toggle_home_buildings()
-	await process_frame
-	await process_frame
-	var home_buildings_start = main.content.find_child("HomeBuildingsSectionStart", true, false)
-	assert(home_buildings_start is Label, "My City buildings card did not show its details")
-	assert(home_buildings_start.get_global_rect().position.y < main.game_scroll_container.get_global_rect().end.y, "My City buildings details did not scroll into view")
-	main.toggle_demolish_panel()
-	await process_frame
-	await process_frame
-	var home_demolish_start = main.content.find_child("HomeDemolishSectionStart", true, false)
-	assert(home_demolish_start is Label, "My City demolish card did not show its details")
-	assert(home_demolish_start.get_global_rect().position.y < main.game_scroll_container.get_global_rect().end.y, "My City demolish details did not scroll into view")
-	main.home_city_details_expanded = false
-	main.home_buildings_expanded = false
-	main.demolish_panel_expanded = false
 	main.show_page("home")
 
 	main.game.state["constructions"] = [{"id":"small_house","finish_at":int(Time.get_unix_time_from_system()) + 125,"district_name":"محله آزمایشی"}]
