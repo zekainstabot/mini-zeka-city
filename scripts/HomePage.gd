@@ -282,10 +282,25 @@ static func _add_municipal_income_metric(owner, parent, economy, total):
 	button.name = "MunicipalDailyIncomeDetails"
 	button.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	button.custom_minimum_size = Vector2(0, 76)
-	button.text = owner.PersianText.reshaper("💰 درآمد روزانه شهرداری\n%d سکه" % int(total))
-	button.alignment = HORIZONTAL_ALIGNMENT_CENTER
-	button.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	owner._apply_font(button, 14)
+	button.text = ""
+	var income_stack = VBoxContainer.new()
+	income_stack.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	income_stack.alignment = BoxContainer.ALIGNMENT_CENTER
+	income_stack.add_theme_constant_override("separation", 2)
+	income_stack.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	button.add_child(income_stack)
+	var income_title = Label.new()
+	income_title.text = owner.PersianText.reshaper("💰 درآمد روزانه شهرداری")
+	income_title.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	income_title.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	owner._apply_font(income_title, 13)
+	income_stack.add_child(income_title)
+	var income_amount = Label.new()
+	income_amount.text = owner.PersianText.reshaper("%d سکه" % int(total))
+	income_amount.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	income_amount.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	owner._apply_font(income_amount, 15)
+	income_stack.add_child(income_amount)
 	owner._style_button(button, false)
 	var style = owner._button_style(Color("#223b53"), Color("#3b526a"))
 	button.add_theme_stylebox_override("normal", style)
