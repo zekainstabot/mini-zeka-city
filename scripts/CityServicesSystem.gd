@@ -45,6 +45,46 @@ static func _get_effective_service_capacity(service_data, workers):
 	return int(round(float(nominal_capacity) * staffing_ratio))
 
 
+static func _allocate_service_capacity_to_districts(engine, candidate_indices, capacity, district_population, served):
+	var entries = []
+	var total_unserved = 0
+	for district_index in candidate_indices:
+		if district_index < 0 or district_index >= engine.state.get("districts", []).size():
+			continue
+		var district_id = str(engine.state.districts[district_index].get("id", ""))
+		var demand = max(0, int(district_population.get(district_id, 0)) - int(served.get(district_id, 0)))
+		if demand <= 0:
+			continue
+		entries.append({"id":district_id,"demand":demand,"remainder":0.0})
+		total_unserved += demand
+	if total_unserved <= 0 or int(capacity) <= 0:
+		return max(0, int(capacity))
+	var remaining = int(capacity)
+	for entry in entries:
+		var exact_share = float(capacity) * float(entry.demand) / float(total_unserved)
+		var share = min(int(entry.demand), int(floor(exact_share)))
+		entry.remainder = exact_share - floor(exact_share)
+		served[entry.id] = int(served.get(entry.id, 0)) + share
+		remaining -= share
+	entries.sort_custom(func(a, b):
+		if not is_equal_approx(float(a.remainder), float(b.remainder)):
+			return float(a.remainder) > float(b.remainder)
+		return str(a.id) < str(b.id)
+	)
+	while remaining > 0:
+		var allocated_any = false
+		for entry in entries:
+			if remaining <= 0:
+				break
+			if int(served.get(entry.id, 0)) >= int(district_population.get(entry.id, 0)):
+				continue
+			served[entry.id] = int(served.get(entry.id, 0)) + 1
+			remaining -= 1
+			allocated_any = true
+		if not allocated_any:
+			break
+	return remaining
+
 static func _calculate_district_service_coverage(engine, need_id, cached_population=null):
 	var state = engine.state
 	var district_population = cached_population if typeof(cached_population) == TYPE_DICTIONARY else engine._get_district_population()
@@ -90,32 +130,23 @@ static func _calculate_district_service_coverage(engine, need_id, cached_populat
 		var origin_index = engine._find_district_index(str(business.get("district_id", "")))
 		if capacity > 0 and origin_index >= 0:
 			providers.append({"origin":origin_index,"capacity":capacity,"radius":engine._get_service_radius(building_id)})
+	# Resolve local facilities before wider-area providers, independent of placement order.
+	providers.sort_custom(func(a, b):
+		if int(a.radius) != int(b.radius):
+			return int(a.radius) < int(b.radius)
+		if bool(a.get("global", false)) != bool(b.get("global", false)):
+			return not bool(a.get("global", false))
+		if int(a.origin) != int(b.origin):
+			return int(a.origin) < int(b.origin)
+		return int(a.capacity) > int(b.capacity)
+	)
 	for provider in providers:
 		var remaining_capacity = int(provider.capacity)
 		if bool(provider.get("global", false)):
-			var total_unserved = 0
-			for district_id in served.keys():
-				total_unserved += max(0, int(district_population.get(district_id, 0)) - int(served.get(district_id, 0)))
-			if total_unserved > 0:
-				for district in state.get("districts", []):
-					var district_id = str(district.get("id", ""))
-					var demand = max(0, int(district_population.get(district_id, 0)) - int(served.get(district_id, 0)))
-					var share = min(demand, int(floor(float(provider.capacity) * float(demand) / float(total_unserved))))
-					served[district_id] = int(served.get(district_id, 0)) + share
-					remaining_capacity -= share
-				while remaining_capacity > 0:
-					var allocated_any = false
-					for district in state.get("districts", []):
-						if remaining_capacity <= 0:
-							break
-						var district_id = str(district.get("id", ""))
-						if int(served.get(district_id, 0)) >= int(district_population.get(district_id, 0)):
-							continue
-						served[district_id] = int(served.get(district_id, 0)) + 1
-						remaining_capacity -= 1
-						allocated_any = true
-					if not allocated_any:
-						break
+			var all_district_indices = []
+			for district_index in range(state.get("districts", []).size()):
+				all_district_indices.append(district_index)
+			_allocate_service_capacity_to_districts(engine, all_district_indices, remaining_capacity, district_population, served)
 			continue
 		var origin = int(provider.origin)
 		var radius = int(provider.radius)
@@ -126,19 +157,7 @@ static func _calculate_district_service_coverage(engine, need_id, cached_populat
 			else:
 				candidate_indices.append(origin - distance)
 				candidate_indices.append(origin + distance)
-			for district_index in candidate_indices:
-				if remaining_capacity <= 0:
-					break
-				if district_index < 0 or district_index >= state.districts.size():
-					continue
-				var district_id = str(state.districts[district_index].get("id", ""))
-				var district_need = int(district_population.get(district_id, 0))
-				var available_need = max(0, district_need - int(served.get(district_id, 0)))
-				if available_need <= 0:
-					continue
-				var allocated = min(remaining_capacity, available_need)
-				served[district_id] = int(served.get(district_id, 0)) + allocated
-				remaining_capacity -= allocated
+			remaining_capacity = _allocate_service_capacity_to_districts(engine, candidate_indices, remaining_capacity, district_population, served)
 	for district in state.get("districts", []):
 		var district_id = str(district.get("id", ""))
 		var residents = int(district_population.get(district_id, 0))
