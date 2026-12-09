@@ -956,8 +956,10 @@ func _init():
 	road_build_game.state.citizens = [{"job_building_index":0}]
 	road_build_game.state.district_road_cells = {"A1":[0, 1, 2]}
 	assert(CityConstructionSystemScript._workers_for_building(road_build_game, 0) == 0)
+	assert(road_build_game.get_job_capacity() == 0, "Disconnected buildings must not inflate active job capacity")
 	road_build_game.state.district_road_cells = {"A1":[4, 9, 14]}
 	assert(CityConstructionSystemScript._workers_for_building(road_build_game, 0) == 1)
+	assert(road_build_game.get_job_capacity() == int(road_build_game.BUILDINGS.farm.jobs), "Road-connected buildings must restore their available jobs")
 	var legacy_house = {"id":"small_house","zone":"district","district_id":"A1","plot_index":-1}
 	assert(CityRoadNetworkScript.is_building_connected_to_district_roads(legacy_house, 0, [], 1))
 	assert(CityRoadNetworkScript.is_building_connected([{"x":3,"y":2}], connected_roads))

@@ -1027,10 +1027,14 @@ func get_unemployed_count():
 
 func get_job_capacity():
 	var total = 0
-	for building in state.buildings:
+	for building_index in range(state.buildings.size()):
+		var building = state.buildings[building_index]
 		if int(building.get("rented_to", 0)) > 0:
 			continue
-		total += int(BUILDINGS.get(building.id, {}).get("jobs", 0))
+		# Disconnected buildings cannot offer active jobs until they reach the road network.
+		if not CityConstructionSystem._is_building_road_connected(self, building_index):
+			continue
+		total += int(BUILDINGS.get(str(building.get("id", "")), {}).get("jobs", 0))
 	for business in state.get("private_businesses", []):
 		total += int(business.get("jobs", 0))
 	return total
