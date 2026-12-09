@@ -3892,9 +3892,11 @@ func place_selected_building(district_id="", plot_index=-1):
 		return
 	var building_id = selected_building_placement_id
 	var preferred_district = str(district_id)
+	var preferred_plot = int(plot_index)
 	if building_id in game.OUTSIDE_CITY_BUILDINGS:
 		preferred_district = ""
-	build_building(building_id, preferred_district, int(plot_index))
+		preferred_plot = -1
+	build_building(building_id, preferred_district, preferred_plot)
 
 func build_building(id, preferred_district_id="", preferred_plot_index=-1):
 	var data = game.get_building_definitions().get(str(id), {})
