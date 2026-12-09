@@ -52,6 +52,107 @@ static func buy_land(engine, plots=1):
 	engine.save_game()
 	return {"ok":true,"message":"%d قطعه زمین به قیمت %d سکه خریداری شد. زمین آزاد: %d قطعه." % [amount,total,engine.get_land_free()]}
 
+
+static func _district_footprint(engine, building_id):
+	var area = int(engine.get_land_size(str(building_id)))
+	match area:
+		1: return Vector2i(1, 1)
+		2: return Vector2i(2, 1)
+		3: return Vector2i(3, 1)
+		4: return Vector2i(2, 2)
+		5: return Vector2i(3, 2)
+		_: return Vector2i(min(5, area), int(ceil(float(area) / 5.0)))
+
+
+static func _try_reserve_district_plot(engine, cells, plot_index, building_id, purchased_parcels):
+	var index = int(plot_index)
+	if index < 0 or index >= 50 or index >= int(purchased_parcels):
+		return false
+	var footprint = _district_footprint(engine, building_id)
+	var x = index % 5
+	var y = int(index / 5)
+	if x + footprint.x > 5 or y + footprint.y > 10:
+		return false
+	for dy in range(footprint.y):
+		for dx in range(footprint.x):
+			var cell_index = (y + dy) * 5 + x + dx
+			if cell_index >= int(purchased_parcels) or bool(cells[cell_index]):
+				return false
+	var required_area = int(engine.get_land_size(str(building_id)))
+	var occupied = 0
+	for dy in range(footprint.y):
+		for dx in range(footprint.x):
+			if occupied >= required_area:
+				continue
+			cells[(y + dy) * 5 + x + dx] = true
+			occupied += 1
+	return true
+
+
+static func _reserve_legacy_district_plot(engine, cells, building_id, purchased_parcels):
+	var footprint = _district_footprint(engine, building_id)
+	for y in range(10 - footprint.y + 1):
+		for x in range(5 - footprint.x + 1):
+			var fits = true
+			for dy in range(footprint.y):
+				for dx in range(footprint.x):
+					var cell_index = (y + dy) * 5 + x + dx
+					if cell_index >= int(purchased_parcels) or bool(cells[cell_index]):
+						fits = false
+			if not fits:
+				continue
+			var required_area = int(engine.get_land_size(str(building_id)))
+			var occupied = 0
+			for dy in range(footprint.y):
+				for dx in range(footprint.x):
+					if occupied >= required_area:
+						continue
+					cells[(y + dy) * 5 + x + dx] = true
+					occupied += 1
+			return true
+	return false
+
+
+static func _validate_district_plot(engine, district_id, building_id, plot_index):
+	var state = engine.state
+	var district_number = -1
+	for i in range(state.get("districts", []).size()):
+		if str(state.districts[i].get("id", "")) == str(district_id):
+			district_number = i
+			break
+	if district_number < 0:
+		return {"ok":false,"message":"این محله دیگر در دسترس نیست؛ نقشه را تازه‌سازی کن."}
+	var purchased = clampi(int(state.get("land_owned", 10)) - int(state.get("industrial_land_owned", 0)) - district_number * 50, 0, 50)
+	var cells = []
+	for i in range(50):
+		cells.append(false)
+	for road_index in state.get("district_road_cells", {}).get(str(district_id), []):
+		var road_cell = int(road_index)
+		if road_cell >= 0 and road_cell < purchased and road_cell < 50:
+			cells[road_cell] = true
+	var records = []
+	for collection_name in ["buildings", "constructions", "private_businesses"]:
+		for item in state.get(collection_name, []):
+			if bool(item.get("rented_municipal", false)):
+				continue
+			if str(item.get("district_id", "")) != str(district_id):
+				continue
+			var item_id = str(item.get("building_id", item.get("id", "")))
+			if item_id != "":
+				records.append({"id":item_id,"plot_index":int(item.get("plot_index", -1))})
+	# Fixed placements are reserved first, matching the map's pinned-placement priority.
+	for record in records:
+		if int(record.plot_index) >= 0:
+			_try_reserve_district_plot(engine, cells, int(record.plot_index), str(record.id), purchased)
+	for record in records:
+		if int(record.plot_index) < 0:
+			_reserve_legacy_district_plot(engine, cells, str(record.id), purchased)
+	var requested_cells = cells.duplicate()
+	if not _try_reserve_district_plot(engine, requested_cells, int(plot_index), str(building_id), purchased):
+		return {"ok":false,"message":"فضای کافی برای کل این ساختمان در این قطعه وجود ندارد؛ یک قطعه خالی دیگر انتخاب کن."}
+	return {"ok":true}
+
+
 static func build(engine, id, preferred_district_id = "", preferred_plot_index = -1):
 	var state = engine.state
 	if str(id) == "fish_lake":
@@ -102,6 +203,10 @@ static func build(engine, id, preferred_district_id = "", preferred_plot_index =
 				break
 		if not preferred_district_found:
 			return {"ok":false,"message":"این قطعه برای ساخت این ساختمان مناسب نیست یا ظرفیت محله تکمیل شده است."}
+	if str(preferred_district_id) != "" and not id in engine.OUTSIDE_CITY_BUILDINGS and int(preferred_plot_index) >= 0:
+		var plot_validation = _validate_district_plot(engine, str(preferred_district_id), str(id), int(preferred_plot_index))
+		if not bool(plot_validation.get("ok", false)):
+			return plot_validation
 	if engine.get_land_free() < required_land:
 		return {"ok":false,"message":"زمین کافی نداری؛ این ساختمان %d قطعه زمین می‌خواهد و فقط %d قطعه آزاد داری. ابتدا زمین بخر." % [required_land,engine.get_land_free()]}
 	if not engine._spend_money(int(data.cost)):
