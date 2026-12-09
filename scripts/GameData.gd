@@ -97,7 +97,7 @@ const BUILDINGS = {
 	"transport_depot": {"name":"پایانه حمل‌ونقل","category":"حمل‌ونقل","cost":1800,"unlock":15,"jobs":4,"wage":40,"level_unlock":2},
 	"taxi_station": {"name":"ایستگاه تاکسی","category":"حمل‌ونقل","cost":650,"unlock":5,"jobs":2,"wage":28},
 	"bus_station": {"name":"ایستگاه اتوبوس","category":"حمل‌ونقل","cost":900,"unlock":10,"jobs":3,"wage":32},
-	"farm": {"name":"مزرعه","category":"کشاورزی","cost":1200,"unlock":8,"jobs":5,"wage":35,"output":"food","amount":10,"level_unlock":1},
+	"farm": {"name":"مزرعه","category":"کشاورزی","cost":1200,"unlock":2,"jobs":5,"wage":35,"output":"food","amount":10,"level_unlock":1},
 	"fish_lake": {"name":"دریاچه ماهیگیری","category":"کشاورزی","cost":3200,"unlock":12,"jobs":6,"wage":42,"output":"fish","amount":8,"level_unlock":2},
 	"fishing_dock": {"name":"اسکله صیادی","category":"کشاورزی","cost":1800,"unlock":15,"jobs":4,"wage":38,"output":"fish","amount":5,"level_unlock":2},
 	"shopping_mall": {"name":"مرکز خرید","category":"کسب‌وکارها","cost":8000,"unlock":150,"jobs":30,"wage":65,"daily_revenue":2600,"level_unlock":6},
