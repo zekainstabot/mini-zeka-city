@@ -87,7 +87,7 @@ static func _add_city_overview_panel(owner, city_state):
 	event_button.name = "HomeWeeklyCityEvent"
 	event_button.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	event_button.custom_minimum_size = Vector2(0, 82)
-	event_button.text = owner.PersianText.reshaper("🌟 %s\\n%s | ⏳ %s" % [event_title, event_effect, event_countdown_text])
+	event_button.text = owner.PersianText.reshaper("🌟 %s\n%s | ⏳ %s" % [event_title, event_effect, event_countdown_text])
 	event_button.alignment = HORIZONTAL_ALIGNMENT_CENTER
 	event_button.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	owner._apply_font(event_button, 14)
@@ -106,7 +106,7 @@ static func _add_city_overview_panel(owner, city_state):
 		var details_dialog = AcceptDialog.new()
 		details_dialog.name = "WeeklyCityEventDetails"
 		details_dialog.title = owner.PersianText.reshaper("🌟 جزئیات رویداد هفته")
-		details_dialog.dialog_text = owner.PersianText.reshaper("%s\\n\\nشرح رویداد: %s\\n\\nاثر رویداد: %s\\n\\n%s" % [
+		details_dialog.dialog_text = owner.PersianText.reshaper("%s\n\nشرح رویداد: %s\n\nاثر رویداد: %s\n\n%s" % [
 			event_title, event_description, event_effect, event_countdown_text
 		])
 		owner.add_child(details_dialog)
@@ -227,7 +227,7 @@ static func _add_reputation_metric(owner, parent, reputation):
 	button.name = "MunicipalReputationDetails"
 	button.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	button.custom_minimum_size = Vector2(0, 76)
-	button.text = owner.PersianText.reshaper("🏛️ اعتبار شهرداری\\n%d از ۱۰۰\\nبرای مشاهده دلیل امتیاز کلیک کن" % int(reputation))
+	button.text = owner.PersianText.reshaper("🏛️ اعتبار شهرداری\n%d از ۱۰۰\nبرای مشاهده دلیل امتیاز کلیک کن" % int(reputation))
 	button.alignment = HORIZONTAL_ALIGNMENT_CENTER
 	button.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	owner._apply_font(button, 14)
@@ -282,7 +282,7 @@ static func _add_municipal_income_metric(owner, parent, economy, total):
 	button.name = "MunicipalDailyIncomeDetails"
 	button.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	button.custom_minimum_size = Vector2(0, 76)
-	button.text = owner.PersianText.reshaper("💰 درآمد روزانه شهرداری\\n%d سکه\\nبرای مشاهده منابع درآمد کلیک کن" % int(total))
+	button.text = owner.PersianText.reshaper("💰 درآمد روزانه شهرداری\n%d سکه\nبرای مشاهده منابع درآمد کلیک کن" % int(total))
 	button.alignment = HORIZONTAL_ALIGNMENT_CENTER
 	button.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	owner._apply_font(button, 14)
@@ -307,7 +307,7 @@ static func _add_municipal_income_metric(owner, parent, economy, total):
 		var dialog = AcceptDialog.new()
 		dialog.name = "MunicipalDailyIncomeBreakdown"
 		dialog.title = owner.PersianText.reshaper("💰 منابع درآمد روزانه شهرداری")
-		dialog.dialog_text = owner.PersianText.reshaper("درآمد ثبت‌شده امروز: %d سکه\\n\\n%s\\n\\nاین مبالغ از مالیات‌ها، فعالیت کسب‌وکارها، حمل‌ونقل و کمک‌هزینه‌های شهری تأمین می‌شوند." % [int(total), "\\n".join(details)])
+		dialog.dialog_text = owner.PersianText.reshaper("درآمد ثبت‌شده امروز: %d سکه\n\n%s\n\nاین مبالغ از مالیات‌ها، فعالیت کسب‌وکارها، حمل‌ونقل و کمک‌هزینه‌های شهری تأمین می‌شوند." % [int(total), "\n".join(details)])
 		owner.add_child(dialog)
 		dialog.confirmed.connect(dialog.queue_free)
 		dialog.close_requested.connect(dialog.queue_free)
