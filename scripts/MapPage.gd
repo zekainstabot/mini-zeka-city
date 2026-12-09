@@ -1205,12 +1205,20 @@ static func _add_building_details(owner, building):
 	actions.alignment = BoxContainer.ALIGNMENT_CENTER
 	actions.add_theme_constant_override("separation", 8)
 	body.add_child(actions)
-	var manage = Button.new()
-	manage.text = owner.PersianText.reshaper("مدیریت ساختمان‌ها")
-	manage.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	manage.pressed.connect(Callable(owner, "show_page").bind("buildings"))
-	owner._apply_font(manage, 11)
-	actions.add_child(manage)
+	var map_key = str(building.get("map_key", ""))
+	var building_index = -1
+	if status == "ساخته‌شده" and map_key.begins_with("building_"):
+		building_index = int(map_key.trim_prefix("building_"))
+	elif status == "ساخته‌شده" and map_key.begins_with("industrial_"):
+		building_index = int(map_key.trim_prefix("industrial_"))
+	if building_index >= 0:
+		var demolish = Button.new()
+		demolish.text = owner.PersianText.reshaper("🧱 تخریب")
+		demolish.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		demolish.pressed.connect(Callable(owner, "demolish_building").bind(building_index))
+		owner._apply_font(demolish, 12)
+		owner._style_button(demolish, false)
+		body.add_child(demolish)
 
 	var close = Button.new()
 	close.text = owner.PersianText.reshaper("بستن")
