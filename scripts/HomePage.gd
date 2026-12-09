@@ -141,38 +141,46 @@ static func _add_city_overview_panel(owner, city_state):
 	_add_overview_action(owner, grid, "🏗️ ساختمان‌های ساخته‌شده", "فهرست ساختمان‌های فعال شهر", "toggle_home_buildings", Color("#a5b4fc"))
 	_add_overview_action(owner, grid, "🧱 مدیریت تخریب ساختمان‌ها", "انتخاب و تخریب ساختمان‌های شهر", "toggle_demolish_panel", Color("#fca5a5"))
 
-	# Weekly event occupies one regular cell in the same two-column overview grid.
+	# Keep only the key weekly-event facts in the dashboard card; open the full details on tap.
 	var weekly_event = owner.game.get_weekly_city_event()
 	var event_days_left = int(weekly_event.get("days_remaining", 7))
-	var event_countdown_text = "امروز آخرین روز رویداد است" if event_days_left == 1 else "%d روز تا پایان" % event_days_left
-	var event_card = PanelContainer.new()
-	event_card.name = "HomeWeeklyCityEvent"
-	event_card.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	event_card.custom_minimum_size = Vector2(0, 82)
-	var event_style = StyleBoxFlat.new()
-	event_style.bg_color = Color("#223b53")
-	event_style.border_color = Color("#3b526a")
-	event_style.set_border_width_all(1)
-	event_style.set_corner_radius_all(10)
-	event_style.content_margin_left = 9
-	event_style.content_margin_right = 9
-	event_style.content_margin_top = 9
-	event_style.content_margin_bottom = 9
-	event_card.add_theme_stylebox_override("panel", event_style)
-	grid.add_child(event_card)
-	var event_text = Label.new()
-	event_text.text = owner.PersianText.reshaper("🌟 رویداد هفته: %s\\n%s | اثر: %s | ⏳ %s" % [
-		str(weekly_event.get("title", "")),
-		str(weekly_event.get("description", "")),
-		str(weekly_event.get("effect", "")),
-		event_countdown_text
-	])
-	event_text.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	event_text.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
-	event_text.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	owner._apply_font(event_text, 14)
-	event_text.add_theme_color_override("font_color", Color("#f8fafc"))
-	event_card.add_child(event_text)
+	var event_countdown_text = "امروز آخرین روز" if event_days_left == 1 else "%d روز باقی‌مانده" % event_days_left
+	var event_title = str(weekly_event.get("title", ""))
+	var event_description = str(weekly_event.get("description", ""))
+	var event_effect = str(weekly_event.get("effect", ""))
+	var event_button = Button.new()
+	event_button.name = "HomeWeeklyCityEvent"
+	event_button.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	event_button.custom_minimum_size = Vector2(0, 82)
+	event_button.text = owner.PersianText.reshaper("🌟 %s\\n%s | ⏳ %s" % [event_title, event_effect, event_countdown_text])
+	event_button.alignment = HORIZONTAL_ALIGNMENT_CENTER
+	event_button.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	owner._apply_font(event_button, 14)
+	owner._style_button(event_button, false)
+	var event_button_style = StyleBoxFlat.new()
+	event_button_style.bg_color = Color("#223b53")
+	event_button_style.border_color = Color("#3b526a")
+	event_button_style.set_border_width_all(1)
+	event_button_style.set_corner_radius_all(10)
+	event_button.add_theme_stylebox_override("normal", event_button_style)
+	var event_hover_style = event_button_style.duplicate()
+	event_hover_style.bg_color = Color("#2d4b68")
+	event_button.add_theme_stylebox_override("hover", event_hover_style)
+	event_button.add_theme_stylebox_override("focus", event_hover_style)
+	event_button.pressed.connect(func():
+		var details_dialog = AcceptDialog.new()
+		details_dialog.name = "WeeklyCityEventDetails"
+		details_dialog.title = owner.PersianText.reshaper("🌟 جزئیات رویداد هفته")
+		details_dialog.dialog_text = owner.PersianText.reshaper("%s\\n\\nشرح رویداد: %s\\n\\nاثر رویداد: %s\\n\\n%s" % [
+			event_title, event_description, event_effect, event_countdown_text
+		])
+		details_dialog.dialog_text = details_dialog.dialog_text
+		owner.add_child(details_dialog)
+		details_dialog.confirmed.connect(details_dialog.queue_free)
+		details_dialog.canceled.connect(details_dialog.queue_free)
+		details_dialog.popup_centered(Vector2i(440, 300))
+	)
+	grid.add_child(event_button)
 
 static func _add_overview_action(owner, parent, title_text, description_text, target_page, accent_color):
 	var button = Button.new()
