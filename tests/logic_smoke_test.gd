@@ -145,7 +145,7 @@ func _init():
 	mission_game._update_missions()
 	assert(bool(mission_game.state.missions[20].unlocked))
 	assert(bool(mission_game.state.missions[21].unlocked))
-	assert(not bool(mission_game.state.missions[2].unlocked))
+	assert(bool(mission_game.state.missions[2].unlocked), "Farm mission remains available after reaching its population requirement")
 	mission_game.state.population = 12
 	mission_game.state.buildings.append({"id":"water_tower","workers":0,"balance":0})
 	mission_game._update_missions()
