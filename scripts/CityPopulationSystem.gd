@@ -323,32 +323,6 @@ static func reject_citizen_request(engine, request_index):
 	engine.save_game()
 	return {"ok":true,"message":"درخواست متقاضی شماره %d رد شد." % int(request.get("id",0))}
 
-static func _process_citizen_recruitment(engine, report):
-	var state = engine.state
-	if str(state.get("citizen_recruitment_mode", "auto")) == "auto":
-		var accepted_pending = engine._accept_pending_citizen_requests_automatically()
-		if accepted_pending > 0:
-			report.append("%d متقاضی قبلی به‌صورت خودکار پذیرفته شدند." % accepted_pending)
-	var housing = engine.get_housing_capacity()
-	var pending_requests = state.citizen_requests.size()
-	var available_slots = max(0, housing - int(state.population) - pending_requests)
-	# A city receives 5 to 10 potential residents per game day, limited by free housing.
-	if available_slots <= 0 or int(state.reputation) < 25:
-		return
-	var daily_target = 5 + int(randi() % 6)
-	var arrivals = min(daily_target, available_slots)
-	if str(state.get("citizen_recruitment_mode", "auto")) == "manual":
-		for request_number in range(arrivals):
-			var request_id = engine._next_citizen_request_id()
-			state.citizen_requests.append({"id":request_id,"day":int(state.day)})
-		report.append("%d درخواست جذب شهروند ثبت شد؛ از بخش شهروندان بررسی‌شان کن." % arrivals)
-		return
-	for arrival_number in range(arrivals):
-		state.population += 1
-		state.citizens.append({"id":engine._next_citizen_id(),"job":"","job_building_index":-1,"wallet":100})
-	report.append("%d شهروند جدید به‌صورت خودکار به شهر مهاجرت کردند." % arrivals)
-	engine.assign_jobs()
-
 static func process_citizen_recruitment_interval(engine, delta):
 	var state = engine.state
 	if delta <= 0.0:
