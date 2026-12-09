@@ -3909,9 +3909,9 @@ func _show_temporary_message(text, seconds=4.0):
 func toggle_home_city_details():
 	var was_expanded = home_city_details_expanded
 	home_city_details_expanded = not was_expanded
-	if not was_expanded:
 	show_page("home")
-	call_deferred("_scroll_to_home_expanded_section")
+	if not was_expanded:
+		call_deferred("_scroll_to_home_expanded_section")
 
 func _scroll_to_home_expanded_section():
 	if game_scroll_container == null or not is_instance_valid(game_scroll_container):
