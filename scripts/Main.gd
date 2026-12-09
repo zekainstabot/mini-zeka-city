@@ -4319,7 +4319,8 @@ func go_to_mission_target(mission_id):
 
 	# مأموریت‌های ساخت‌وساز را به کارت دقیق همان ساختمان هدایت کن.
 	match str(mission_id):
-		"transport_tutorial": mission_target_building_id = "transport_depot"
+		"build_house_tutorial": mission_target_building_id = "small_house"
+		"main_storage": mission_target_building_id = "medium_warehouse"
 		"transport_tutorial": mission_target_building_id = "transport_depot"
 		"build_farm_tutorial": mission_target_building_id = "farm"
 		"market_tutorial": mission_target_building_id = "mineral_market"
