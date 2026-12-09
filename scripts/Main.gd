@@ -4271,7 +4271,7 @@ func go_to_mission_target(mission_id):
 		"build_house_tutorial":
 			target_page = "buildings"
 			selected_building_category = "خانه‌ها"
-		"build_farm_tutorial", "side_fish_lake", "side_fishing_dock":
+		"build_farm_tutorial", "side_fishing_dock":
 			target_page = "buildings"
 			selected_building_category = "کشاورزی"
 		"hire_worker_tutorial", "population_tutorial", "side_population":
@@ -4300,7 +4300,8 @@ func go_to_mission_target(mission_id):
 		"side_expand_districts":
 			target_page = "buildings"
 		"main_storage":
-			target_page = "storage"
+			target_page = "buildings"
+			selected_building_category = "انبارها"
 		"main_water", "main_power", "main_school", "main_clinic", "side_water", "side_power", "side_school", "side_clinic", "side_sewage", "side_waste", "side_hospital", "side_police", "side_fire":
 			target_page = "buildings"
 			selected_building_category = "خدمات شهری"
@@ -4318,7 +4319,7 @@ func go_to_mission_target(mission_id):
 
 	# مأموریت‌های ساخت‌وساز را به کارت دقیق همان ساختمان هدایت کن.
 	match str(mission_id):
-		"build_house_tutorial": mission_target_building_id = "small_house"
+		"transport_tutorial": mission_target_building_id = "transport_depot"
 		"transport_tutorial": mission_target_building_id = "transport_depot"
 		"build_farm_tutorial": mission_target_building_id = "farm"
 		"market_tutorial": mission_target_building_id = "mineral_market"
@@ -4343,7 +4344,7 @@ func go_to_mission_target(mission_id):
 		"side_university": mission_target_building_id = "university"
 		"side_cultural": mission_target_building_id = "cultural_center"
 		"side_iron_mine": mission_target_building_id = "iron_mine"
-		"side_fish_lake", "side_fishing_dock": mission_target_building_id = "fishing_dock"
+		"side_fishing_dock": mission_target_building_id = "fishing_dock"
 		"side_fish_market": mission_target_building_id = "fish_market"
 		"side_fish_processing": mission_target_building_id = "fish_processing_plant"
 		"side_grocery": mission_target_building_id = "grocery_store"
