@@ -38,6 +38,9 @@ func _init():
 	var fixed_plot_with_road = MapPageScript._pack_district_buildings(map_owner, [{"id":"small_house","plot_index":7}], 10, [7])
 	assert(fixed_plot_with_road.cells[7].get("road", false) == true)
 	assert(int(fixed_plot_with_road.overflow) == 1)
+	assert(not MapPageScript._can_fit_building_at_plot(fixed_plot.cells, 9, Vector2i(2, 2), 10))
+	assert(not MapPageScript._can_fit_building_at_plot(fixed_plot_with_road.cells, 7, Vector2i(1, 1), 10))
+	assert(MapPageScript._can_fit_building_at_plot(fixed_plot.cells, 8, Vector2i(2, 1), 10))
 	# Placement validation rejects roads, occupied anchors, and footprints crossing the purchased edge.
 	road_build_game.state.districts = [{"id":"A1","name":"آزمایش","residential_count":0,"service_count":0,"commercial_count":0}]
 	var blocked_road_plot = CityConstructionSystemScript._validate_district_plot(road_build_game, "A1", "small_house", 3)
