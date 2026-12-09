@@ -691,7 +691,7 @@ func _init():
 	assert(int(atomic_trade_game.state.money) == atomic_trade_money_before)
 	assert(int(atomic_trade_game.state.resources.wood) == atomic_trade_stock_before)
 
-	# Food shortages must affect the city's food index and citizen satisfaction.
+	# Below 15 residents, food shortages affect the food index but not satisfaction.
 	var food_shortage_game = EngineScript.new()
 	food_shortage_game.new_game()
 	food_shortage_game.state.population = 2
@@ -710,7 +710,7 @@ func _init():
 	assert(int(shortage_result.food_units) == 1)
 	assert(int(shortage_result.food_shortage) == 1)
 	assert(int(food_shortage_game.state.needs.food) < 60)
-	assert(int(food_shortage_game.state.satisfaction) < 70)
+	assert(int(food_shortage_game.state.satisfaction) == 70)
 	assert(not shortage_report.is_empty())
 
 	# Even with food in storage, having no staffed food shop leaves citizens underserved.
