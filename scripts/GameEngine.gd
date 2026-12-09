@@ -883,10 +883,6 @@ func reject_citizen_request(request_index):
 	return CityPopulationSystem.reject_citizen_request(self, request_index)
 
 
-func _process_citizen_recruitment(report):
-	return CityPopulationSystem._process_citizen_recruitment(self, report)
-
-
 func process_citizen_recruitment_interval(delta):
 	return CityPopulationSystem.process_citizen_recruitment_interval(self, delta)
 
