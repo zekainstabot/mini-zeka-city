@@ -69,7 +69,7 @@ static func _add_city_overview_panel(owner, city_state):
 	_add_overview_metric(owner, grid, "👥 جمعیت", "%d نفر" % int(city_state.get("population", 0)), Color("#bfdbfe"))
 	_add_workforce_metric(owner, grid, employed, unemployed)
 	_add_satisfaction_metric(owner, grid, satisfaction)
-	_add_overview_metric(owner, grid, "🏛️ اعتبار شهرداری", "%d از ۱۰۰" % int(city_state.get("reputation", 50)), Color("#fcd34d"))
+	_add_reputation_metric(owner, grid, int(city_state.get("reputation", 50)))
 	_add_municipal_income_metric(owner, grid, city_state.get("last_economy", {}), municipal_daily_total)
 	_add_overview_action(owner, grid, "📋 گزارش‌ها و مشکلات شهر", "مشاهده گزارش‌ها و رسیدگی به مشکلات", "report", Color("#93c5fd"))
 	_add_overview_action(owner, grid, "🏛️ شهرداری", "مدیریت خدمات و امور شهرداری", "municipality", Color("#fcd34d"))
@@ -221,6 +221,28 @@ static func _add_satisfaction_metric(owner, parent, satisfaction):
 	button.pressed.connect(Callable(owner, "show_satisfaction_details"))
 	parent.add_child(button)
 	return button
+
+static func _add_reputation_metric(owner, parent, reputation):
+	var button = Button.new()
+	button.name = "MunicipalReputationDetails"
+	button.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	button.custom_minimum_size = Vector2(0, 76)
+	button.text = owner.PersianText.reshaper("🏛️ اعتبار شهرداری\\n%d از ۱۰۰\\nبرای مشاهده دلیل امتیاز کلیک کن" % int(reputation))
+	button.alignment = HORIZONTAL_ALIGNMENT_CENTER
+	button.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	owner._apply_font(button, 14)
+	owner._style_button(button, false)
+	var style = owner._button_style(Color("#223b53"), Color("#3b526a"))
+	button.add_theme_stylebox_override("normal", style)
+	var hover_style = style.duplicate()
+	hover_style.bg_color = Color("#2D4B65")
+	button.add_theme_stylebox_override("hover", hover_style)
+	button.add_theme_stylebox_override("focus", hover_style)
+	button.add_theme_color_override("font_color", Color("#fcd34d"))
+	button.pressed.connect(Callable(owner, "show_reputation_details"))
+	parent.add_child(button)
+	return button
+
 
 static func _add_overview_metric(owner, parent, caption, value, value_color):
 	var card = PanelContainer.new()
