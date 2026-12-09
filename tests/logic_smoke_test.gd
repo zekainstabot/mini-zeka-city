@@ -111,6 +111,9 @@ func _init():
 	assert(int(mission_game._get_mission_progress("build_house_tutorial")) == 0)
 	mission_game.state.buildings.append({"id":"small_house","workers":0,"balance":0})
 	assert(int(mission_game._get_mission_progress("build_house_tutorial")) == 1)
+	mission_game._update_missions()
+	assert(bool(mission_game.state.missions[1].completed))
+	assert(bool(mission_game.claim_mission(1).ok), "Claiming the house mission should advance the main tutorial chain")
 	assert(not bool(mission_game.state.missions[2].unlocked))
 	mission_game.state.population = 1
 	mission_game._update_missions()
@@ -149,8 +152,8 @@ func _init():
 	assert(bool(mission_game.state.missions[20].completed))
 	var side_claim = mission_game.claim_mission(20)
 	assert(bool(side_claim.ok))
-	assert(int(mission_game.state.xp) == 70)
-	assert(int(mission_game.state.money) == mission_money_before + 900)
+	assert(int(mission_game.state.xp) == 100)
+	assert(int(mission_game.state.money) == mission_money_before + 1300)
 	assert(not bool(mission_game.claim_mission(20).ok))
 	assert(bool(mission_game.state.missions[21].unlocked))
 	var mission_ids = []
