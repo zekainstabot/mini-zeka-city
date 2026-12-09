@@ -388,6 +388,8 @@ static func assign_jobs(engine):
 	for i in range(state.buildings.size()):
 		if int(state.buildings[i].get("rented_to", 0)) > 0:
 			continue
+		if not _is_building_road_connected(engine, i):
+			continue
 		var data = engine.BUILDINGS.get(str(state.buildings[i].get("id", "")), {})
 		for slot in range(int(data.get("jobs", 0))):
 			workplaces.append(i)
@@ -431,8 +433,32 @@ static func assign_jobs(engine):
 		state.citizens[citizen_index] = citizen
 		workplaces.remove_at(best_slot)
 
+static func _is_building_road_connected(engine, building_index):
+	var state = engine.state
+	if building_index < 0 or building_index >= state.get("buildings", []).size():
+		return false
+	var building = state.buildings[building_index]
+	var district_id = str(building.get("district_id", ""))
+	if district_id == "" or str(building.get("zone", "")) == "industrial":
+		return true
+	var district_index = -1
+	for i in range(state.get("districts", []).size()):
+		if str(state.districts[i].get("id", "")) == district_id:
+			district_index = i
+			break
+	if district_index < 0:
+		return false
+	var roads = state.get("district_road_cells", {}).get(district_id, [])
+	return CityRoadNetwork.is_building_connected_to_district_roads(
+		building, district_index, roads,
+		engine.get_land_size(str(building.get("id", "")))
+	)
+
+
 static func _workers_for_building(engine, building_index):
 	var state = engine.state
+	if not _is_building_road_connected(engine, building_index):
+		return 0
 	var count = 0
 	for citizen in state.citizens:
 		if int(citizen.get("job_building_index", -1)) == building_index:
