@@ -42,10 +42,16 @@ func _init():
 		{"plot_index":6}, 0, [], [6], 10, 1
 	)
 	assert(guidance_path == [7, 8, 9], "Road guidance should return the shortest free path from the building to the main road edge")
-	var blocked_guidance = CityRoadNetworkScript.get_building_road_guidance_path(
+	var detour_guidance = CityRoadNetworkScript.get_building_road_guidance_path(
 		{"plot_index":6}, 0, [], [6, 7, 8, 9], 10, 1
 	)
-	assert(blocked_guidance.is_empty(), "Road guidance must not route through occupied building plots")
+	assert(not detour_guidance.is_empty(), "Road guidance should find a valid detour around occupied plots when one exists")
+	for guided_plot in detour_guidance:
+		assert(not [6, 7, 8, 9].has(guided_plot), "Road guidance must not route through occupied building plots")
+	var blocked_guidance = CityRoadNetworkScript.get_building_road_guidance_path(
+		{"plot_index":6}, 0, [], [0, 1, 2, 3, 4, 5, 6, 7, 8, 9], 10, 1
+	)
+	assert(blocked_guidance.is_empty(), "Road guidance must report when all purchased routes are blocked")
 	var guidance_building = {"id":"small_house","building_id":"small_house","plot_index":6,"status":"ساخته‌شده"}
 	MapPageScript._apply_district_road_status(map_owner, [guidance_building], 0, [], 10)
 	assert(not bool(guidance_building.get("road_connected", true)), "Disconnected building should be marked as not road-connected")
