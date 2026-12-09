@@ -133,7 +133,7 @@ static func _add_city_overview_panel(owner, city_state):
 	_add_workforce_metric(owner, grid, employed, unemployed)
 	_add_satisfaction_metric(owner, grid, satisfaction)
 	_add_overview_metric(owner, grid, "🏛️ اعتبار شهرداری", "%d از ۱۰۰" % int(city_state.get("reputation", 50)), Color("#fcd34d"))
-	_add_overview_metric(owner, grid, "💰 درآمد روزانه شهرداری", "%d سکه" % municipal_daily_total, Color("#86efac"))
+	_add_municipal_income_metric(owner, grid, city_state.get("last_economy", {}), municipal_daily_total)
 	_add_overview_action(owner, grid, "📋 گزارش‌ها و مشکلات شهر", "مشاهده گزارش‌ها و رسیدگی به مشکلات", "report", Color("#93c5fd"))
 	_add_overview_action(owner, grid, "🏛️ شهرداری", "مدیریت خدمات و امور شهرداری", "municipality", Color("#fcd34d"))
 	_add_overview_action(owner, grid, "🏢 اقتصاد خصوصی", "کسب‌وکارها و مشارکت شهروندان", "private_economy", Color("#86efac"))
@@ -318,3 +318,43 @@ static func _add_overview_metric(owner, parent, caption, value, value_color):
 	owner._apply_font(amount, 15)
 	amount.add_theme_color_override("font_color", value_color)
 	stack.add_child(amount)
+
+
+static func _add_municipal_income_metric(owner, parent, economy, total):
+	var button = Button.new()
+	button.name = "MunicipalDailyIncomeDetails"
+	button.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	button.custom_minimum_size = Vector2(0, 76)
+	button.text = owner.PersianText.reshaper("💰 درآمد روزانه شهرداری\\n%d سکه\\nبرای مشاهده منابع درآمد کلیک کن" % int(total))
+	button.alignment = HORIZONTAL_ALIGNMENT_CENTER
+	button.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	owner._apply_font(button, 14)
+	owner._style_button(button, false)
+	var style = owner._button_style(Color("#223b53"), Color("#3b526a"))
+	button.add_theme_stylebox_override("normal", style)
+	var hover_style = style.duplicate()
+	hover_style.bg_color = Color("#2D4B65")
+	button.add_theme_stylebox_override("hover", hover_style)
+	button.add_theme_stylebox_override("focus", hover_style)
+	button.add_theme_color_override("font_color", Color("#86efac"))
+	button.pressed.connect(func():
+		var details = [
+			"مالیات شهروندان: %d سکه" % int(economy.get("tax_income", 0)),
+			"مالیات خرید شهروندان: %d سکه" % int(economy.get("consumer_tax_income", 0)),
+			"درآمد کسب‌وکارهای شهری: %d سکه" % int(economy.get("business_income", 0)),
+			"سود منتقل‌شده از حساب کسب‌وکارها: %d سکه" % int(economy.get("automatic_business_profit", 0)),
+			"درآمد ایستگاه‌های حمل‌ونقل: %d سکه" % int(economy.get("station_income", 0)),
+			"درآمد جاده‌ها: %d سکه" % int(economy.get("road_income", 0)),
+			"کمک‌هزینه توسعه: %d سکه" % int(economy.get("development_support", 0))
+		]
+		var dialog = AcceptDialog.new()
+		dialog.name = "MunicipalDailyIncomeBreakdown"
+		dialog.title = owner.PersianText.reshaper("💰 منابع درآمد روزانه شهرداری")
+		dialog.dialog_text = owner.PersianText.reshaper("درآمد ثبت‌شده امروز: %d سکه\\n\\n%s\\n\\nاین مبالغ از مالیات‌ها، فعالیت کسب‌وکارها، حمل‌ونقل و کمک‌هزینه‌های شهری تأمین می‌شوند." % [int(total), "\\n".join(details)])
+		owner.add_child(dialog)
+		dialog.confirmed.connect(dialog.queue_free)
+		dialog.close_requested.connect(dialog.queue_free)
+		dialog.popup_centered(Vector2i(460, 360))
+	)
+	parent.add_child(button)
+	return button
