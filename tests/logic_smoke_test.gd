@@ -134,7 +134,7 @@ func _init():
 	# Building missions must respect both population and level unlock requirements.
 	var mission_gate_game = EngineScript.new()
 	mission_gate_game.new_game()
-	mission_gate_game.state.level = 7
+	mission_gate_game.state.level = 5
 	mission_gate_game.state.population = 99
 	assert(not mission_gate_game._is_side_mission_available("side_hospital"), "Hospital mission must wait for 100 residents")
 	mission_gate_game.state.population = 100
