@@ -7,6 +7,7 @@ const TradeSystemScript = preload("res://scripts/TradeSystem.gd")
 const CityEconomySystemScript = preload("res://scripts/CityEconomySystem.gd")
 const CityRoadNetworkScript = preload("res://scripts/CityRoadNetwork.gd")
 const MapPageScript = preload("res://scripts/MapPage.gd")
+const CityConstructionSystemScript = preload("res://scripts/CityConstructionSystem.gd")
 
 class DummyMapOwner extends RefCounted:
 	var game
@@ -37,6 +38,17 @@ func _init():
 	var fixed_plot_with_road = MapPageScript._pack_district_buildings(map_owner, [{"id":"small_house","plot_index":7}], 10, [7])
 	assert(fixed_plot_with_road.cells[7].get("road", false) == true)
 	assert(int(fixed_plot_with_road.overflow) == 1)
+	# Placement validation rejects roads, occupied anchors, and footprints crossing the purchased edge.
+	road_build_game.state.districts = [{"id":"A1","name":"آزمایش","residential_count":0,"service_count":0,"commercial_count":0}]
+	var blocked_road_plot = CityConstructionSystemScript._validate_district_plot(road_build_game, "A1", "small_house", 3)
+	assert(not bool(blocked_road_plot.get("ok", false)))
+	road_build_game.state.buildings = [{"id":"small_house","workers":0,"balance":0,"zone":"district","district_id":"A1","plot_index":7}]
+	var blocked_building_plot = CityConstructionSystemScript._validate_district_plot(road_build_game, "A1", "small_house", 7)
+	assert(not bool(blocked_building_plot.get("ok", false)))
+	var open_plot = CityConstructionSystemScript._validate_district_plot(road_build_game, "A1", "small_house", 8)
+	assert(bool(open_plot.get("ok", false)))
+	var edge_plot = CityConstructionSystemScript._validate_district_plot(road_build_game, "A1", "high_apartment", 9)
+	assert(not bool(edge_plot.get("ok", false)))
 	assert(PersianTextScript.reshaper("بازی Godot").find("Godot") >= 0)
 	assert(PersianTextScript.reshaper("دانلود YouTube").find("YouTube") >= 0)
 
