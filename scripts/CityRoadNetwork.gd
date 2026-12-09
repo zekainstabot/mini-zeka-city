@@ -126,6 +126,76 @@ static func get_building_cells_for_plot(plot_index: int, land_size: int) -> Arra
 	return result
 
 
+static func get_building_road_guidance_path(building: Dictionary, district_index: int, road_indices: Array, occupied_plot_indices: Array, purchased_parcels: int, land_size: int) -> Array:
+	var result: Array = []
+	var plot_index := int(building.get("plot_index", -1))
+	var purchased := clampi(int(purchased_parcels), 0, DISTRICT_PLOT_LIMIT)
+	if plot_index < 0 or plot_index >= purchased:
+		return result
+	var building_cells := get_building_cells_for_plot(plot_index, land_size)
+	if building_cells.is_empty():
+		return result
+	var occupied := {}
+	for raw_index in occupied_plot_indices:
+		var occupied_index := int(raw_index)
+		if occupied_index >= 0 and occupied_index < DISTRICT_PLOT_LIMIT:
+			occupied[occupied_index] = true
+	var roads := {}
+	for raw_index in road_indices:
+		var road_index := int(raw_index)
+		if road_index >= 0 and road_index < purchased:
+			roads[road_index] = true
+	var connected_roads := get_district_connected_road_keys(road_indices, district_index)
+	var entry_x := DISTRICT_WIDTH - 1 if int(district_index) % 2 == 0 else 0
+	var queue: Array[Vector2i] = []
+	var parents := {}
+	for cell in building_cells:
+		var point := Vector2i(int(cell.get("x", -1)), int(cell.get("y", -1)))
+		for offset_value in NEIGHBOURS:
+			var offset: Vector2i = offset_value
+			var next := point + offset
+			if next.x < 0 or next.x >= DISTRICT_WIDTH or next.y < 0 or next.y >= DISTRICT_HEIGHT:
+				continue
+			var next_index := next.y * DISTRICT_WIDTH + next.x
+			if next_index >= purchased or (occupied.has(next_index) and not roads.has(next_index)):
+				continue
+			var key := "%d:%d" % [next.x, next.y]
+			if not parents.has(key):
+				parents[key] = ""
+				queue.append(next)
+	var target_key := ""
+	while not queue.is_empty():
+		var current: Vector2i = queue.pop_front()
+		var current_key := "%d:%d" % [current.x, current.y]
+		if current.x == entry_x or connected_roads.has(current_key):
+			target_key = current_key
+			break
+		for offset_value in NEIGHBOURS:
+			var offset: Vector2i = offset_value
+			var next := current + offset
+			if next.x < 0 or next.x >= DISTRICT_WIDTH or next.y < 0 or next.y >= DISTRICT_HEIGHT:
+				continue
+			var next_index := next.y * DISTRICT_WIDTH + next.x
+			if next_index >= purchased or (occupied.has(next_index) and not roads.has(next_index)):
+				continue
+			var next_key := "%d:%d" % [next.x, next.y]
+			if parents.has(next_key):
+				continue
+			parents[next_key] = current_key
+			queue.append(next)
+	if target_key == "":
+		return result
+	var cursor := target_key
+	while cursor != "":
+		var parts := cursor.split(":")
+		var index := int(parts[1]) * DISTRICT_WIDTH + int(parts[0])
+		if not roads.has(index):
+			result.append(index)
+		cursor = str(parents.get(cursor, ""))
+	result.reverse()
+	return result
+
+
 static func is_building_connected_to_district_roads(building: Dictionary, district_index: int, road_indices: Array, land_size: int) -> bool:
 	var plot_index := int(building.get("plot_index", -1))
 	# Older saves without a stable parcel anchor retain their previous activity

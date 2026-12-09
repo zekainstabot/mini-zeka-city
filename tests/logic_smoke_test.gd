@@ -38,6 +38,18 @@ func _init():
 	var fixed_plot_with_road = MapPageScript._pack_district_buildings(map_owner, [{"id":"small_house","plot_index":7}], 10, [7])
 	assert(fixed_plot_with_road.cells[7].get("road", false) == true)
 	assert(int(fixed_plot_with_road.overflow) == 1)
+	var guidance_path = CityRoadNetworkScript.get_building_road_guidance_path(
+		{"plot_index":6}, 0, [], [6], 10, 1
+	)
+	assert(guidance_path == [7, 8, 9], "Road guidance should return the shortest free path from the building to the main road edge")
+	var blocked_guidance = CityRoadNetworkScript.get_building_road_guidance_path(
+		{"plot_index":6}, 0, [], [6, 7, 8, 9], 10, 1
+	)
+	assert(blocked_guidance.is_empty(), "Road guidance must not route through occupied building plots")
+	var guidance_building = {"id":"small_house","building_id":"small_house","plot_index":6,"status":"ساخته‌شده"}
+	MapPageScript._apply_district_road_status(map_owner, [guidance_building], 0, [], 10)
+	assert(not bool(guidance_building.get("road_connected", true)), "Disconnected building should be marked as not road-connected")
+	assert(guidance_building.get("road_guidance_path", []) == [7, 8, 9], "Map status should attach the exact road guidance route to the building record")
 	assert(not MapPageScript._can_fit_building_at_plot(fixed_plot.cells, 9, Vector2i(2, 2), 10))
 	assert(not MapPageScript._can_fit_building_at_plot(fixed_plot_with_road.cells, 7, Vector2i(1, 1), 10))
 	assert(MapPageScript._can_fit_building_at_plot(fixed_plot.cells, 8, Vector2i(2, 1), 10))

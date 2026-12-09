@@ -4012,6 +4012,7 @@ func cancel_road_placement():
 
 func build_road_on_plot(district_id, cell_index):
 	var result = game.build_district_road(str(district_id), int(cell_index))
+	selected_map_building_data = {}
 	show_page("map")
 	_show_message(str(result.get("message", "ساخت جاده انجام نشد.")))
 

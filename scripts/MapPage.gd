@@ -309,7 +309,7 @@ static func _make_district_block(owner, district, index):
 	var industrial_land_owned = int(owner.game.state.get("industrial_land_owned", 0))
 	var purchased_parcels = clampi(land_owned - industrial_land_owned - district_number * 50, 0, 50)
 	var road_indices = owner.game.state.get("district_road_cells", {}).get(district_id, [])
-	_apply_district_road_status(owner, buildings, district_number, road_indices)
+	_apply_district_road_status(owner, buildings, district_number, road_indices, purchased_parcels)
 	var packing = _pack_district_buildings(owner, buildings, purchased_parcels, road_indices)
 	var occupied_cells = packing.cells
 	var used_cells = 0
@@ -364,12 +364,23 @@ static func _make_district_block(owner, district, index):
 			var placing_building_id = str(owner.get("selected_building_placement_id"))
 			var is_placing_building = placing_building_id != ""
 			var can_place_selected = is_placing_building and _can_fit_building_at_plot(occupied_cells, cell_index, _building_footprint(owner, {"id":placing_building_id}), purchased_parcels)
+			var guidance_data = owner.selected_map_building_data if owner.selected_map_building_data is Dictionary else {}
+			var guidance_path: Array = guidance_data.get("road_guidance_path", [])
+			var guidance_step := guidance_path.find(cell_index) if str(guidance_data.get("district_id", "")) == district_id else -1
 			if bool(owner.get("road_placement_mode")):
 				tile.text = "🛣️"
 				tile.tooltip_text = "ساخت جاده در این قطعه"
 				tile_style.bg_color = Color("#64747a")
 				tile_style.border_color = Color("#a8b4bc")
 				tile.add_theme_color_override("font_color", Color("#ffffff"))
+				tile.pressed.connect(Callable(owner, "build_road_on_plot").bind(district_id, cell_index))
+			elif guidance_step >= 0 and not is_placing_building:
+				tile.name = "RoadGuidanceParcel_%s_%02d" % [district_id, cell_index]
+				tile.text = str(guidance_step + 1)
+				tile.tooltip_text = "گام %d مسیر اتصال؛ برای ساخت این قطعه جاده بزن" % (guidance_step + 1)
+				tile_style.bg_color = Color("#a66a16")
+				tile_style.border_color = Color("#fde68a")
+				tile.add_theme_color_override("font_color", Color("#fff7d6"))
 				tile.pressed.connect(Callable(owner, "build_road_on_plot").bind(district_id, cell_index))
 			elif is_placing_building and can_place_selected:
 				tile.text = "🏗️"
@@ -494,13 +505,25 @@ static func _can_fit_building_at_plot(cells, plot_index, footprint, purchased_pa
 
 
 
-static func _apply_district_road_status(owner, buildings, district_index, road_indices):
+static func _apply_district_road_status(owner, buildings, district_index, road_indices, purchased_parcels):
+	var occupied_plot_indices: Array = []
+	for building in buildings:
+		var building_id := str(building.get("id", building.get("building_id", "")))
+		var land_size := int(owner.game.get_land_size(building_id))
+		var footprint := CityRoadNetworkScript.get_building_cells_for_plot(int(building.get("plot_index", -1)), land_size)
+		for cell in footprint:
+			occupied_plot_indices.append(int(cell.get("y", 0)) * 5 + int(cell.get("x", 0)))
 	for building in buildings:
 		var building_id := str(building.get("id", building.get("building_id", "")))
 		var land_size := int(owner.game.get_land_size(building_id))
 		building["road_connected"] = CityRoadNetworkScript.is_building_connected_to_district_roads(
 			building, int(district_index), road_indices, land_size
 		)
+		building["road_guidance_path"] = []
+		if not bool(building["road_connected"]) and str(building.get("status", "")) == "ساخته‌شده":
+			building["road_guidance_path"] = CityRoadNetworkScript.get_building_road_guidance_path(
+				building, int(district_index), road_indices, occupied_plot_indices, int(purchased_parcels), land_size
+			)
 
 
 static func _pack_district_buildings(owner, buildings, purchased_parcels = 50, road_indices = []):
@@ -1261,6 +1284,31 @@ static func _add_building_details(owner, building):
 			var resource_definition = owner.game.get_resource_definitions().get(output_id, {})
 			_add_detail_line(owner, body, "محصول", str(resource_definition.get("name", output_id)))
 
+	if status == "ساخته‌شده" and not bool(building.get("road_connected", true)):
+		var guidance_path: Array = building.get("road_guidance_path", [])
+		var guidance_panel = PanelContainer.new()
+		guidance_panel.name = "RoadConnectionGuidance"
+		var guidance_style = StyleBoxFlat.new()
+		guidance_style.bg_color = Color("#493718")
+		guidance_style.border_color = Color("#fbbf24")
+		guidance_style.set_border_width_all(1)
+		guidance_style.set_corner_radius_all(8)
+		guidance_panel.add_theme_stylebox_override("panel", guidance_style)
+		body.add_child(guidance_panel)
+		var guidance_body = VBoxContainer.new()
+		guidance_body.add_theme_constant_override("separation", 4)
+		guidance_panel.add_child(guidance_body)
+		var guidance_title = Label.new()
+		guidance_title.text = owner.PersianText.reshaper("🛣️ راهنمای اتصال به جاده اصلی")
+		guidance_title.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
+		owner._apply_font(guidance_title, 13)
+		guidance_title.add_theme_color_override("font_color", Color("#fde68a"))
+		guidance_body.add_child(guidance_title)
+		if guidance_path.is_empty():
+			_add_detail_line(owner, guidance_body, "وضعیت مسیر", "در قطعات خریداری‌شده مسیر آزادی تا خیابان اصلی پیدا نشد؛ ابتدا زمین‌های لازم را بخر یا مسیر ساختمان‌های دیگر را بررسی کن.")
+		else:
+			_add_detail_line(owner, guidance_body, "تعداد قطعات", str(guidance_path.size()))
+			_add_detail_line(owner, guidance_body, "راهنما", "خانه‌های شماره‌دار طلایی روی نقشه را به‌ترتیب از ۱ بساز؛ بعد دوباره ساختمان را انتخاب کن تا ادامه مسیر به‌روز شود.")
 	var actions = HBoxContainer.new()
 	actions.alignment = BoxContainer.ALIGNMENT_CENTER
 	actions.add_theme_constant_override("separation", 8)
