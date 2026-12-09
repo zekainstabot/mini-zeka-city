@@ -681,6 +681,12 @@ func _init():
 	assert(district_service_game.state.districts.size() == 2)
 	assert(int(district_population.get("A1", 0)) == 40)
 	assert(int(district_population.get("A2", 0)) == 2)
+	# Municipal service capacity scales with staffed positions, just like production.
+	var water_service_data = district_service_game.BUILDINGS.get("water_tower", {})
+	assert(CityServicesSystemScript._get_effective_service_capacity(water_service_data, 0) == 0, "Unstaffed water tower must provide no service")
+	assert(CityServicesSystemScript._get_effective_service_capacity(water_service_data, 1) == 18, "Half-staffed water tower must provide half capacity")
+	assert(CityServicesSystemScript._get_effective_service_capacity(water_service_data, 2) == 35, "Fully staffed water tower must provide nominal capacity")
+	assert(CityServicesSystemScript._get_effective_service_capacity(water_service_data, 3) == 35, "Extra workers must not exceed nominal service capacity")
 	var hospital_coverage = district_service_game._calculate_district_service_coverage("health")
 	assert(int(hospital_coverage.coverage.get("A1", 0)) == 100)
 	assert(int(hospital_coverage.coverage.get("A2", 0)) == 100)

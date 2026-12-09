@@ -32,6 +32,19 @@ static func _get_district_population(engine):
 		populations[fallback_id] = int(populations.get(fallback_id, 0)) + remaining
 	return populations
 
+static func _get_effective_service_capacity(service_data, workers):
+	var nominal_capacity = max(0, int(service_data.get("service_capacity", 0)))
+	var required_workers = max(0, int(service_data.get("jobs", 0)))
+	if nominal_capacity <= 0:
+		return 0
+	if required_workers <= 0:
+		return nominal_capacity
+	if int(workers) <= 0:
+		return 0
+	var staffing_ratio = min(1.0, float(workers) / float(required_workers))
+	return int(round(float(nominal_capacity) * staffing_ratio))
+
+
 static func _calculate_district_service_coverage(engine, need_id, cached_population=null):
 	var state = engine.state
 	var district_population = cached_population if typeof(cached_population) == TYPE_DICTIONARY else engine._get_district_population()
@@ -53,9 +66,7 @@ static func _calculate_district_service_coverage(engine, need_id, cached_populat
 			continue
 		var required_workers = int(data.get("jobs", 0))
 		var workers = engine._workers_for_building(building_index)
-		if required_workers > 0 and workers <= 0:
-			continue
-		var capacity = int(data.get("service_capacity", 0))
+		var capacity = _get_effective_service_capacity(data, workers)
 		var origin_index = engine._find_district_index(str(building.get("district_id", "")))
 		var radius = engine._get_service_radius(building_id)
 		var global_service = false
