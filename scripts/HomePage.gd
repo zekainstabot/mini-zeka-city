@@ -174,10 +174,9 @@ static func _add_city_overview_panel(owner, city_state):
 		details_dialog.dialog_text = owner.PersianText.reshaper("%s\\n\\nشرح رویداد: %s\\n\\nاثر رویداد: %s\\n\\n%s" % [
 			event_title, event_description, event_effect, event_countdown_text
 		])
-		details_dialog.dialog_text = details_dialog.dialog_text
 		owner.add_child(details_dialog)
 		details_dialog.confirmed.connect(details_dialog.queue_free)
-		details_dialog.canceled.connect(details_dialog.queue_free)
+		details_dialog.close_requested.connect(details_dialog.queue_free)
 		details_dialog.popup_centered(Vector2i(440, 300))
 	)
 	grid.add_child(event_button)
