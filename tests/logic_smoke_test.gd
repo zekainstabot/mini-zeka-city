@@ -921,6 +921,19 @@ func _init():
 	assert(connected_roads.has("2:1"))
 	assert(connected_roads.has("3:1"))
 	assert(not connected_roads.has("4:7"))
+	# A neighborhood road is live only when its chain reaches the central avenue.
+	var district_roads = [4, 9, 14]
+	var district_connected = CityRoadNetworkScript.get_district_connected_road_keys(district_roads, 0)
+	assert(district_connected.has("4:0"))
+	assert(district_connected.has("4:1"))
+	assert(district_connected.has("4:2"))
+	var isolated_roads = CityRoadNetworkScript.get_district_connected_road_keys([0, 1, 2], 0)
+	assert(isolated_roads.is_empty())
+	var connected_house = {"id":"small_house","zone":"district","district_id":"A1","plot_index":8}
+	assert(CityRoadNetworkScript.is_building_connected_to_district_roads(connected_house, 0, [4, 9, 14, 19], 1))
+	assert(not CityRoadNetworkScript.is_building_connected_to_district_roads(connected_house, 0, [0, 1, 2], 1))
+	var legacy_house = {"id":"small_house","zone":"district","district_id":"A1","plot_index":-1}
+	assert(CityRoadNetworkScript.is_building_connected_to_district_roads(legacy_house, 0, [], 1))
 	assert(CityRoadNetworkScript.is_building_connected([{"x":3,"y":2}], connected_roads))
 	assert(not CityRoadNetworkScript.is_building_connected([{"x":4,"y":6}], connected_roads))
 	var footprints = [[{"x":0,"y":0},{"x":1,"y":0}], [{"x":4,"y":4}]]
