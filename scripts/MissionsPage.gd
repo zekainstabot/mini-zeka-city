@@ -57,80 +57,6 @@ static func _style_mission_claim_button(owner, button):
 static func build(owner, s):
 	var game = owner.game
 	owner._add_progress_missions_tabs("missions")
-	owner._add_label("📅 مأموریت‌های روزانه", 23)
-	owner._add_label("هر روز سه هدف تازه برای توسعه شهر؛ پیشرفت و جایزه‌ها جدا از مأموریت‌های اصلی ذخیره می‌شوند.", 16)
-	var shown_daily_mission = false
-	for daily_mission in game.get_daily_missions():
-		if bool(daily_mission.get("claimed", false)):
-			continue
-		# Display only the first unclaimed daily mission, whether active or ready.
-		if shown_daily_mission:
-			continue
-		shown_daily_mission = true
-		var daily_card = PanelContainer.new()
-		daily_card.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-		var daily_style = StyleBoxFlat.new()
-		var daily_done = int(daily_mission.progress) >= int(daily_mission.goal)
-		daily_style.bg_color = Color("#493719") if daily_done and not bool(daily_mission.claimed) else Color("#202b3b")
-		daily_style.border_color = Color("#fbbf24") if daily_done and not bool(daily_mission.claimed) else Color("#64748b")
-		daily_style.set_border_width_all(2)
-		daily_style.set_corner_radius_all(10)
-		daily_style.content_margin_left = 12
-		daily_style.content_margin_right = 12
-		daily_style.content_margin_top = 10
-		daily_style.content_margin_bottom = 10
-		daily_card.add_theme_stylebox_override("panel", daily_style)
-		owner.content.add_child(daily_card)
-		var daily_body = VBoxContainer.new()
-		daily_body.add_theme_constant_override("separation", 5)
-		daily_card.add_child(daily_body)
-		var daily_title = Label.new()
-		daily_title.text = owner.PersianText.reshaper(str(daily_mission.title))
-		daily_title.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
-		daily_title.text_direction = Control.TEXT_DIRECTION_RTL
-		daily_title.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-		owner._apply_font(daily_title, 18)
-		daily_title.add_theme_color_override("font_color", Color("#fde68a") if daily_done else Color("#ffffff"))
-		daily_body.add_child(daily_title)
-		var daily_desc = Label.new()
-		daily_desc.text = owner.PersianText.reshaper(str(daily_mission.description))
-		daily_desc.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
-		daily_desc.text_direction = Control.TEXT_DIRECTION_RTL
-		daily_desc.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-		owner._apply_font(daily_desc, 16)
-		daily_desc.add_theme_color_override("font_color", Color("#dbeafe"))
-		daily_body.add_child(daily_desc)
-		var daily_progress = Label.new()
-		daily_progress.text = owner.PersianText.reshaper("پیشرفت: %d از %d  |  جایزه: %d سکه + %d تجربه" % [int(daily_mission.progress), int(daily_mission.goal), int(daily_mission.reward), int(daily_mission.xp)])
-		daily_progress.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
-		daily_progress.text_direction = Control.TEXT_DIRECTION_RTL
-		daily_progress.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-		owner._apply_font(daily_progress, 15)
-		daily_body.add_child(daily_progress)
-		if bool(daily_mission.claimed):
-			var daily_status = Label.new()
-			daily_status.text = owner.PersianText.reshaper("✓ جایزه امروز دریافت شده")
-			daily_status.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
-			owner._apply_font(daily_status, 16)
-			daily_status.add_theme_color_override("font_color", Color("#86efac"))
-			daily_body.add_child(daily_status)
-		elif daily_done:
-			owner._add_daily_claim_button(daily_body, str(daily_mission.id))
-		else:
-			var daily_go_button = Button.new()
-			daily_go_button.text = owner.PersianText.reshaper("رفتن به شهر ←")
-			daily_go_button.custom_minimum_size = Vector2(132 if owner.get_viewport_rect().size.x < 900 else 144, 42 if owner.get_viewport_rect().size.x < 900 else 38)
-			daily_go_button.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-			owner._apply_font(daily_go_button, 17)
-			_style_mission_action_button(owner, daily_go_button)
-			daily_go_button.connect("pressed", Callable(owner, "go_to_mission_target").bind(str(daily_mission.id)))
-			daily_body.add_child(daily_go_button)
-			var daily_waiting = Label.new()
-			daily_waiting.text = owner.PersianText.reshaper("● در حال انجام")
-			daily_waiting.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
-			owner._apply_font(daily_waiting, 15)
-			daily_waiting.add_theme_color_override("font_color", Color("#cbd5e1"))
-			daily_body.add_child(daily_waiting)
 	var mission_section_divider = HSeparator.new()
 	mission_section_divider.add_theme_constant_override("separation", 8)
 	owner.content.add_child(mission_section_divider)
@@ -413,3 +339,80 @@ static func build(owner, s):
 			card_body.add_child(go_button)
 	if visible_missions == 0:
 		owner._add_label("آموزش هنوز شروع نشده است؛ بازی را ادامه بده.", 17)
+
+	# Daily missions follow the main and side mission tracks.
+	owner._add_label("📅 مأموریت‌های روزانه", 23)
+	owner._add_label("هر روز سه هدف تازه برای توسعه شهر؛ پیشرفت و جایزه‌ها جدا از مأموریت‌های اصلی ذخیره می‌شوند.", 16)
+	var shown_daily_mission = false
+	for daily_mission in game.get_daily_missions():
+		if bool(daily_mission.get("claimed", false)):
+			continue
+		# Display only the first unclaimed daily mission, whether active or ready.
+		if shown_daily_mission:
+			continue
+		shown_daily_mission = true
+		var daily_card = PanelContainer.new()
+		daily_card.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		var daily_style = StyleBoxFlat.new()
+		var daily_done = int(daily_mission.progress) >= int(daily_mission.goal)
+		daily_style.bg_color = Color("#493719") if daily_done and not bool(daily_mission.claimed) else Color("#202b3b")
+		daily_style.border_color = Color("#fbbf24") if daily_done and not bool(daily_mission.claimed) else Color("#64748b")
+		daily_style.set_border_width_all(2)
+		daily_style.set_corner_radius_all(10)
+		daily_style.content_margin_left = 12
+		daily_style.content_margin_right = 12
+		daily_style.content_margin_top = 10
+		daily_style.content_margin_bottom = 10
+		daily_card.add_theme_stylebox_override("panel", daily_style)
+		owner.content.add_child(daily_card)
+		var daily_body = VBoxContainer.new()
+		daily_body.add_theme_constant_override("separation", 5)
+		daily_card.add_child(daily_body)
+		var daily_title = Label.new()
+		daily_title.text = owner.PersianText.reshaper(str(daily_mission.title))
+		daily_title.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
+		daily_title.text_direction = Control.TEXT_DIRECTION_RTL
+		daily_title.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+		owner._apply_font(daily_title, 18)
+		daily_title.add_theme_color_override("font_color", Color("#fde68a") if daily_done else Color("#ffffff"))
+		daily_body.add_child(daily_title)
+		var daily_desc = Label.new()
+		daily_desc.text = owner.PersianText.reshaper(str(daily_mission.description))
+		daily_desc.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
+		daily_desc.text_direction = Control.TEXT_DIRECTION_RTL
+		daily_desc.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+		owner._apply_font(daily_desc, 16)
+		daily_desc.add_theme_color_override("font_color", Color("#dbeafe"))
+		daily_body.add_child(daily_desc)
+		var daily_progress = Label.new()
+		daily_progress.text = owner.PersianText.reshaper("پیشرفت: %d از %d  |  جایزه: %d سکه + %d تجربه" % [int(daily_mission.progress), int(daily_mission.goal), int(daily_mission.reward), int(daily_mission.xp)])
+		daily_progress.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
+		daily_progress.text_direction = Control.TEXT_DIRECTION_RTL
+		daily_progress.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+		owner._apply_font(daily_progress, 15)
+		daily_body.add_child(daily_progress)
+		if bool(daily_mission.claimed):
+			var daily_status = Label.new()
+			daily_status.text = owner.PersianText.reshaper("✓ جایزه امروز دریافت شده")
+			daily_status.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
+			owner._apply_font(daily_status, 16)
+			daily_status.add_theme_color_override("font_color", Color("#86efac"))
+			daily_body.add_child(daily_status)
+		elif daily_done:
+			owner._add_daily_claim_button(daily_body, str(daily_mission.id))
+		else:
+			var daily_go_button = Button.new()
+			daily_go_button.text = owner.PersianText.reshaper("رفتن به شهر ←")
+			daily_go_button.custom_minimum_size = Vector2(132 if owner.get_viewport_rect().size.x < 900 else 144, 42 if owner.get_viewport_rect().size.x < 900 else 38)
+			daily_go_button.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+			owner._apply_font(daily_go_button, 17)
+			_style_mission_action_button(owner, daily_go_button)
+			daily_go_button.connect("pressed", Callable(owner, "go_to_mission_target").bind(str(daily_mission.id)))
+			daily_body.add_child(daily_go_button)
+			var daily_waiting = Label.new()
+			daily_waiting.text = owner.PersianText.reshaper("● در حال انجام")
+			daily_waiting.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
+			owner._apply_font(daily_waiting, 15)
+			daily_waiting.add_theme_color_override("font_color", Color("#cbd5e1"))
+			daily_body.add_child(daily_waiting)
+
