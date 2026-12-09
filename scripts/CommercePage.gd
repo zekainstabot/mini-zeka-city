@@ -108,7 +108,7 @@ static func _add_trade_proposal_card(owner, state, proposal, is_export, target_g
 	var unit_price = int(proposal.get("unit_price",0))
 	var total = amount * unit_price
 	var detail = VBoxContainer.new()
-	detail.add_theme_constant_override("separation", 3)
+	detail.add_theme_constant_override("separation", 6)
 	var heading = Label.new()
 	heading.text = "%s | %s" % [city.get("name","استان"), "صادرات" if is_export else "واردات"]
 	heading.add_theme_font_size_override("font_size", 16)
@@ -126,11 +126,12 @@ static func _add_trade_proposal_card(owner, state, proposal, is_export, target_g
 	var open_button = Button.new()
 	open_button.text = "مشاهده جزئیات و تصمیم‌گیری"
 	open_button.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	open_button.custom_minimum_size.y = 40
 	open_button.pressed.connect(owner.open_trade_proposal_detail.bind(int(proposal.get("id",0))))
 	detail.add_child(open_button)
 	var card = PanelContainer.new()
 	card.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	card.custom_minimum_size = Vector2(0, 156)
+	card.custom_minimum_size = Vector2(0, 176)
 	card.add_child(detail)
 	var parent = target_grid if target_grid != null else (owner.active_section_container if owner.active_section_container != null else owner.content)
 	parent.add_child(card)
@@ -139,7 +140,7 @@ static func _add_trade_proposal_card(owner, state, proposal, is_export, target_g
 static func _create_trade_offer_grid(owner, grid_name):
 	var grid = GridContainer.new()
 	grid.name = grid_name
-	grid.columns = 3
+	grid.columns = 2
 	grid.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	grid.add_theme_constant_override("h_separation", 8)
 	grid.add_theme_constant_override("v_separation", 8)
