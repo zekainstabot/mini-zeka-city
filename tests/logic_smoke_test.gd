@@ -141,6 +141,21 @@ func _init():
 	assert(not mission_gate_game._is_side_mission_available("side_hospital"), "Hospital mission must wait for level 6")
 	mission_gate_game.state.level = 6
 	assert(mission_gate_game._is_side_mission_available("side_hospital"), "Hospital mission should unlock at level 6 and 100 residents")
+	# Side missions should not appear before their economy systems can actually satisfy them.
+	var side_gate_game = EngineScript.new()
+	side_gate_game.new_game()
+	assert(not side_gate_game._is_side_mission_available("side_reserve"), "15,000 reserve mission must wait for treasury capacity")
+	assert(not side_gate_game._is_side_mission_available("side_loan_paid"), "Loan repayment mission must wait for an active loan")
+	assert(not side_gate_game._is_side_mission_available("side_export_eight"), "Export mission must wait for staffed transport capacity")
+	assert(not side_gate_game._is_side_mission_available("side_collect_profit"), "Profit transfer mission must wait for a staffed revenue business")
+	assert(not side_gate_game._is_side_mission_available("side_private_tax"), "Private tax mission must wait for a private business")
+	side_gate_game.state.bank_loans.append({"status":"active"})
+	assert(side_gate_game._is_side_mission_available("side_loan_paid"), "Loan mission should unlock when an active loan exists")
+	side_gate_game.state.bank_loans.clear()
+	side_gate_game.state.buildings.append({"id":"municipal_bank","workers":0,"balance":0})
+	assert(side_gate_game._is_side_mission_available("side_reserve"), "Reserve mission should unlock when the bank raises treasury capacity")
+	side_gate_game.state.private_businesses.append({"tax_paid_total":0})
+	assert(side_gate_game._is_side_mission_available("side_private_tax"), "Private tax mission should unlock after a private business exists")
 	# Side missions are available independently while main missions keep their sequence.
 	mission_game._update_missions()
 	assert(bool(mission_game.state.missions[20].unlocked))
