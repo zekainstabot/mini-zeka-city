@@ -3887,16 +3887,16 @@ func cancel_building_placement():
 	selected_building_placement_id = ""
 	show_page("map")
 
-func place_selected_building(district_id=""):
+func place_selected_building(district_id="", plot_index=-1):
 	if selected_building_placement_id == "":
 		return
 	var building_id = selected_building_placement_id
 	var preferred_district = str(district_id)
 	if building_id in game.OUTSIDE_CITY_BUILDINGS:
 		preferred_district = ""
-	build_building(building_id, preferred_district)
+	build_building(building_id, preferred_district, int(plot_index))
 
-func build_building(id, preferred_district_id=""):
+func build_building(id, preferred_district_id="", preferred_plot_index=-1):
 	var data = game.get_building_definitions().get(str(id), {})
 	if data.is_empty():
 		return
@@ -3917,7 +3917,7 @@ func build_building(id, preferred_district_id=""):
 		_show_message("🔒 برای باز شدن %s: %s." % [str(data.get("name", "این ساختمان")), " و ".join(reasons)])
 		return
 	var previous_level = int(game.state.get("level", 1))
-	var result = game.build(id, str(preferred_district_id))
+	var result = game.build(id, str(preferred_district_id), int(preferred_plot_index))
 	if bool(result.get("ok", false)):
 		audio_manager.play_sfx("construction")
 		if int(game.state.get("level", 1)) > previous_level:
