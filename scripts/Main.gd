@@ -3441,6 +3441,34 @@ func _add_service_metric_card(parent, title_text, coverage, need, building_count
 	return CityDashboardBuilder._add_service_metric_card(self, parent, title_text, coverage, need, building_count, compact, priority_tier, priority_label)
 
 
+func show_reputation_details():
+	if game == null:
+		return
+	var state = game.state
+	var needs = state.get("needs", {})
+	var need_ids = ["food", "water", "power", "health", "education", "safety", "leisure", "sanitation"]
+	var total = 0
+	for need_id in need_ids:
+		total += int(needs.get(need_id, 50))
+	var average_services = int(round(float(total) / float(need_ids.size())))
+	var service_effect = "میانگین خدمات فعلی %d است؛ در این محدوده اعتبار تغییر نمی‌کند." % average_services
+	if average_services < 30:
+		service_effect = "میانگین خدمات %d است؛ این وضعیت در هر محاسبه خدمات ۲ امتیاز از اعتبار کم می‌کند." % average_services
+	elif average_services < 45:
+		service_effect = "میانگین خدمات %d است؛ این وضعیت در هر محاسبه خدمات ۱ امتیاز از اعتبار کم می‌کند." % average_services
+	elif average_services >= 80:
+		service_effect = "میانگین خدمات %d است؛ این وضعیت در هر محاسبه خدمات ۱ امتیاز به اعتبار اضافه می‌کند." % average_services
+	var explanation = "اعتبار فعلی شهرداری: %d از ۱۰۰\\n\\n۵۰ امتیاز، مقدار پایه‌ای است که شهر در شروع بازی با آن آغاز می‌کند. اعتبار با عملکرد شهرداری و اتفاقات شهر بالا و پایین می‌شود؛ این عدد با رضایت شهروندان فرق دارد.\\n\\nوضعیت فعلی خدمات: %s\\n\\nمواردی که اعتبار را کاهش می‌دهند:\\n• پرداخت نشدن کامل حقوق کارکنان: ۳- امتیاز.\\n• پرداخت نشدن کامل هزینه نگهداری ناوگان: ۱- امتیاز.\\n• میانگین خدمات کمتر از ۳۰: هر بار ۲- امتیاز؛ بین ۳۰ تا ۴۴: هر بار ۱- امتیاز.\\n• بعضی رویدادها و تصمیم‌های ناموفق شهری نیز اعتبار را کم می‌کنند.\\n\\nمواردی که اعتبار را افزایش می‌دهند:\\n• میانگین خدمات ۸۰ یا بیشتر: هر بار ۱+ امتیاز.\\n• بعضی رویدادها و تصمیم‌های موفق شهری: ۱+ یا ۲+ امتیاز.\\n\\nاعتبار همیشه بین صفر تا ۱۰۰ نگه داشته می‌شود." % [int(state.get("reputation", 50)), service_effect]
+	var dialog = AcceptDialog.new()
+	dialog.name = "MunicipalReputationBreakdown"
+	dialog.title = PersianText.reshaper("🏛️ دلیل اعتبار شهرداری")
+	dialog.dialog_text = PersianText.reshaper(explanation)
+	add_child(dialog)
+	dialog.confirmed.connect(dialog.queue_free)
+	dialog.close_requested.connect(dialog.queue_free)
+	dialog.popup_centered(Vector2i(560, 520))
+
+
 func show_satisfaction_details():
 	if game == null:
 		return
