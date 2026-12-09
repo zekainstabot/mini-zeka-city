@@ -38,6 +38,11 @@ const MISSION_BUILDING_TARGETS = {
 	"side_office": "office"
 }
 
+static func _has_satisfaction_threshold(engine, threshold):
+	# A satisfaction score is not meaningful until the city has a real resident base.
+	return int(engine.state.get("population", 0)) >= 15 and int(engine.state.get("satisfaction", 0)) >= int(threshold)
+
+
 static func _ensure_daily_missions(engine):
 	var state = engine.state
 	var today = engine._get_local_calendar_day_serial()
@@ -85,7 +90,7 @@ static func get_daily_missions(engine):
 		]
 	return [
 		{"id":"daily_profit","title":"سودآوری کسب‌وکار","description":"امروز درآمد یک کسب‌وکار به خزانه شهر واریز شود.","progress":min(1, profit_progress),"goal":1,"reward":160,"xp":12,"claimed":"daily_profit" in claimed},
-		{"id":"daily_satisfaction","title":"شهردار محبوب","description":"رضایت شهر را به ۷۰ یا بیشتر برسان.","progress":1 if int(state.get("satisfaction", 0)) >= 70 else 0,"goal":1,"reward":170,"xp":12,"claimed":"daily_satisfaction" in claimed},
+		{"id":"daily_satisfaction","title":"شهردار محبوب","description":"رضایت شهر را به ۷۰ یا بیشتر برسان.","progress":1 if _has_satisfaction_threshold(engine, 70) else 0,"goal":1,"reward":170,"xp":12,"claimed":"daily_satisfaction" in claimed},
 		{"id":"daily_day","title":"یک روز مدیریت موفق","description":"امروز یک روز بازی را با موفقیت به پایان برسان.","progress":min(1, day_progress),"goal":1,"reward":120,"xp":8,"claimed":"daily_day" in claimed}
 	]
 
