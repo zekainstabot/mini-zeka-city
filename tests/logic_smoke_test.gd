@@ -6,6 +6,7 @@ const PersianTextScript = preload("res://scripts/PersianText.gd")
 const TradeSystemScript = preload("res://scripts/TradeSystem.gd")
 const CityEconomySystemScript = preload("res://scripts/CityEconomySystem.gd")
 const CityRoadNetworkScript = preload("res://scripts/CityRoadNetwork.gd")
+const MissionSystemScript = preload("res://scripts/MissionSystem.gd")
 
 func _init():
 	var game = EngineScript.new()
@@ -118,6 +119,15 @@ func _init():
 	mission_game._update_missions()
 	assert(bool(mission_game.state.missions[2].unlocked), "Farm mission should unlock at its actual population requirement")
 	assert(bool(mission_game.state.missions[20].unlocked))
+	# Satisfaction-based missions must not be claimable before the city has a meaningful resident base.
+	var satisfaction_gate_game = EngineScript.new()
+	satisfaction_gate_game.new_game()
+	satisfaction_gate_game.state.satisfaction = 100
+	assert(not MissionSystemScript._has_satisfaction_threshold(satisfaction_gate_game, 70), "Zero-population satisfaction must not complete a daily mission")
+	satisfaction_gate_game.state.population = 14
+	assert(not MissionSystemScript._has_satisfaction_threshold(satisfaction_gate_game, 70), "Satisfaction missions must wait until 15 residents")
+	satisfaction_gate_game.state.population = 15
+	assert(MissionSystemScript._has_satisfaction_threshold(satisfaction_gate_game, 70), "Satisfaction mission should evaluate from 15 residents")
 	# Building missions must respect both population and level unlock requirements.
 	var mission_gate_game = EngineScript.new()
 	mission_gate_game.new_game()
@@ -194,6 +204,7 @@ func _init():
 		time_game.end_day()
 	assert(int(time_game._get_mission_progress("time_play_three")) == 3)
 	assert(int(time_game._get_mission_progress("time_play_five")) == 3)
+	assert(int(time_game.state.get("high_satisfaction_day_streak", 0)) == 0, "A city with no residents must not build a satisfaction streak")
 	# Offline simulation must not count as active play or break a valid streak.
 	for second in range(300):
 		time_game.record_active_play_seconds(1.0)
