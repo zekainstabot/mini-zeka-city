@@ -4,6 +4,8 @@ extends RefCounted
 
 static func _process_city_event(engine, report):
 	var state = engine.state
+	if int(state.get("population", 0)) <= 0:
+		return
 	var current_day = int(state.get("day", 1))
 	if current_day < int(state.get("city_event_next_day", current_day + 1)):
 		return
@@ -60,6 +62,9 @@ static func _process_city_event(engine, report):
 
 static func _process_resident_requests(engine, report):
 	var state = engine.state
+	if int(state.get("population", 0)) <= 0:
+		state["resident_requests"] = []
+		return
 	var requests = state.get("resident_requests", [])
 	for index in range(requests.size() - 1, -1, -1):
 		var request = requests[index]
@@ -556,6 +561,8 @@ static func _sort_rival_standings(engine, a, b):
 
 static func _maybe_create_city_decision(engine, report):
 	var state = engine.state
+	if int(state.get("population", 0)) <= 0:
+		return
 	if not state.get("pending_city_decision", {}).is_empty():
 		return
 	if int(state.get("day", 1)) < int(state.get("next_city_decision_day", 6)):
