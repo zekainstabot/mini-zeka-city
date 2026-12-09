@@ -4280,7 +4280,8 @@ func go_to_mission_target(mission_id):
 			target_page = "buildings"
 			selected_building_category = "کسب‌وکارها"
 		"transport_tutorial":
-			target_page = "transport"
+			target_page = "buildings"
+			selected_building_category = "حمل‌ونقل"
 		"level_tutorial", "main_level_five":
 			target_page = "home"
 		"main_city_bank", "main_central_bank", "side_reserve", "side_loan_paid", "side_bank":
@@ -4318,6 +4319,7 @@ func go_to_mission_target(mission_id):
 	# مأموریت‌های ساخت‌وساز را به کارت دقیق همان ساختمان هدایت کن.
 	match str(mission_id):
 		"build_house_tutorial": mission_target_building_id = "small_house"
+		"transport_tutorial": mission_target_building_id = "transport_depot"
 		"build_farm_tutorial": mission_target_building_id = "farm"
 		"market_tutorial": mission_target_building_id = "mineral_market"
 		"main_water", "side_water": mission_target_building_id = "water_tower"
@@ -4360,6 +4362,8 @@ func go_to_mission_target(mission_id):
 			selected_building_group = "انبارها"
 		elif selected_building_category in ["کشاورزی","ماهیگیری","معادن","کارخانه‌ها","کسب‌وکارها"]:
 			selected_building_group = "اقتصادی"
+		elif selected_building_category == "حمل‌ونقل":
+			selected_building_group = "حمل‌ونقل"
 		elif selected_building_category in ["خدمات شهری","تفریح و فرهنگ"]:
 			selected_building_group = "عمومی"
 		elif selected_building_category == "":
