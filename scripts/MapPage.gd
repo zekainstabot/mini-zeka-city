@@ -1,5 +1,7 @@
 extends RefCounted
 
+const CityRoadNetworkScript = preload("res://scripts/CityRoadNetwork.gd")
+
 class RoadTrafficLane extends Control:
 	var vertical := false
 	var phase := 0.0
@@ -307,6 +309,7 @@ static func _make_district_block(owner, district, index):
 	var industrial_land_owned = int(owner.game.state.get("industrial_land_owned", 0))
 	var purchased_parcels = clampi(land_owned - industrial_land_owned - district_number * 50, 0, 50)
 	var road_indices = owner.game.state.get("district_road_cells", {}).get(district_id, [])
+	_apply_district_road_status(owner, buildings, district_number, road_indices)
 	var packing = _pack_district_buildings(owner, buildings, purchased_parcels, road_indices)
 	var occupied_cells = packing.cells
 	var used_cells = 0
@@ -406,11 +409,12 @@ static func _make_district_block(owner, district, index):
 			var building_id = str(building.get("building_id", ""))
 			var tint = _building_color(building_id, str(building.get("category", "")))
 			tile.name = "BuildingDot_" + str(building.get("map_key", "unknown")) if is_anchor else "OccupiedParcel_%s_%02d" % [district_id, cell_index]
-			tile.text = _building_icon(building_id, str(building.get("category", ""))) if is_anchor else ""
-			tile.tooltip_text = str(building.get("name", "ساختمان")) + (" — قطعه اصلی" if is_anchor else " — بخشی از زمین ساختمان")
+			var is_road_connected := bool(building.get("road_connected", true))
+			tile.text = ((_building_icon(building_id, str(building.get("category", ""))) + " ⚠") if not is_road_connected else _building_icon(building_id, str(building.get("category", "")))) if is_anchor else ""
+			tile.tooltip_text = str(building.get("name", "ساختمان")) + (" — بدون اتصال به جاده اصلی؛ یک مسیر پیوسته بساز" if not is_road_connected else " — متصل به شبکه جاده") if is_anchor else "بخشی از زمین ساختمان"
 			tile.disabled = not is_anchor
-			tile_style.bg_color = tint.darkened(0.62)
-			tile_style.border_color = tint.lightened(0.08)
+			tile_style.bg_color = Color("#713b32") if not is_road_connected else tint.darkened(0.62)
+			tile_style.border_color = Color("#ff8b72") if not is_road_connected else tint.lightened(0.08)
 			tile.add_theme_color_override("font_color", Color("#ffffff"))
 			if is_anchor:
 				tile.pressed.connect(Callable(owner, "select_map_building").bind(building))
@@ -487,6 +491,16 @@ static func _can_fit_building_at_plot(cells, plot_index, footprint, purchased_pa
 			if cell_index >= int(purchased_parcels) or not cells[cell_index].is_empty():
 				return false
 	return true
+
+
+
+static func _apply_district_road_status(owner, buildings, district_index, road_indices):
+	for building in buildings:
+		var building_id := str(building.get("id", building.get("building_id", "")))
+		var land_size := int(owner.game.get_land_size(building_id))
+		building["road_connected"] = CityRoadNetworkScript.is_building_connected_to_district_roads(
+			building, int(district_index), road_indices, land_size
+		)
 
 
 static func _pack_district_buildings(owner, buildings, purchased_parcels = 50, road_indices = []):

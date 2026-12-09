@@ -103,7 +103,7 @@ static func get_building_cells_for_plot(plot_index: int, land_size: int) -> Arra
 	var index := int(plot_index)
 	if index < 0 or index >= DISTRICT_PLOT_LIMIT:
 		return result
-	var area := max(1, int(land_size))
+	var area: int = maxi(1, int(land_size))
 	var footprint := Vector2i(1, 1)
 	match area:
 		1: footprint = Vector2i(1, 1)
