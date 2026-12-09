@@ -223,6 +223,9 @@ func _run_tests():
 	assert(main.content.find_child("MissionTargetBuilding", true, false) != null)
 	main.go_to_mission_target("main_storage")
 	assert(main.current_page == "buildings" and main.selected_building_group == "انبارها")
+	main.go_to_mission_target("side_positive_cashflow")
+	assert(main.current_page == "report")
+	assert(main.report_filter_category == "finance", "Cashflow mission should open the financial report filter")
 	assert(main.mission_target_building_id == "medium_warehouse")
 	assert(main.content.find_child("MissionTargetBuilding", true, false) != null)
 	# Mission shortcuts must clear stale construction filters.
