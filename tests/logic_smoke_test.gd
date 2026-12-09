@@ -932,6 +932,13 @@ func _init():
 	var connected_house = {"id":"small_house","zone":"district","district_id":"A1","plot_index":8}
 	assert(CityRoadNetworkScript.is_building_connected_to_district_roads(connected_house, 0, [4, 9, 14, 19], 1))
 	assert(not CityRoadNetworkScript.is_building_connected_to_district_roads(connected_house, 0, [0, 1, 2], 1))
+	road_build_game.state.districts = [{"id":"A1","name":"آزمایش","residential_count":0,"service_count":0,"commercial_count":0}]
+	road_build_game.state.buildings = [{"id":"farm","workers":0,"balance":0,"zone":"district","district_id":"A1","plot_index":7}]
+	road_build_game.state.citizens = [{"job_building_index":0}]
+	road_build_game.state.district_road_cells = {"A1":[0, 1, 2]}
+	assert(CityConstructionSystemScript._workers_for_building(road_build_game, 0) == 0)
+	road_build_game.state.district_road_cells = {"A1":[4, 9, 14]}
+	assert(CityConstructionSystemScript._workers_for_building(road_build_game, 0) == 1)
 	var legacy_house = {"id":"small_house","zone":"district","district_id":"A1","plot_index":-1}
 	assert(CityRoadNetworkScript.is_building_connected_to_district_roads(legacy_house, 0, [], 1))
 	assert(CityRoadNetworkScript.is_building_connected([{"x":3,"y":2}], connected_roads))
