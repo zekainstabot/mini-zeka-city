@@ -4,7 +4,7 @@ extends RefCounted
 
 static func _process_city_event(engine, report):
 	var state = engine.state
-	if int(state.get("population", 0)) <= 0:
+	if int(state.get("population", 0)) < 15:
 		return
 	var current_day = int(state.get("day", 1))
 	if current_day < int(state.get("city_event_next_day", current_day + 1)):
@@ -62,7 +62,7 @@ static func _process_city_event(engine, report):
 
 static func _process_resident_requests(engine, report):
 	var state = engine.state
-	if int(state.get("population", 0)) <= 0:
+	if int(state.get("population", 0)) < 15:
 		state["resident_requests"] = []
 		return
 	var requests = state.get("resident_requests", [])
@@ -561,7 +561,7 @@ static func _sort_rival_standings(engine, a, b):
 
 static func _maybe_create_city_decision(engine, report):
 	var state = engine.state
-	if int(state.get("population", 0)) <= 0:
+	if int(state.get("population", 0)) < 15:
 		state["pending_city_decision"] = {}
 		return
 	if not state.get("pending_city_decision", {}).is_empty():
@@ -589,10 +589,10 @@ static func get_pending_city_decision(engine):
 
 static func resolve_city_decision(engine, option_id):
 	var state = engine.state
-	if int(state.get("population", 0)) <= 0:
+	if int(state.get("population", 0)) < 15:
 		state["pending_city_decision"] = {}
 		engine.save_game()
-		return {"ok":false,"message":"تا وقتی شهروندی در شهر نیست، تصمیم‌های مربوط به رضایت مردم قابل اجرا نیستند."}
+		return {"ok":false,"message":"تصمیم‌های مربوط به رضایت شهروندان از جمعیت ۱۵ نفر به بعد فعال می‌شوند."}
 	var decision = state.get("pending_city_decision", {})
 	if decision.is_empty():
 		return {"ok":false,"message":"تصمیم معوقی وجود ندارد."}
