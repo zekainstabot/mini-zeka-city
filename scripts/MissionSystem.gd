@@ -2,6 +2,42 @@ extends RefCounted
 
 # Daily tasks, guided progression, side missions, and reward claims.
 
+const MISSION_BUILDING_TARGETS = {
+	"build_house_tutorial": "small_house",
+	"build_farm_tutorial": "farm",
+	"market_tutorial": "mineral_market",
+	"transport_tutorial": "transport_depot",
+	"main_water": "water_tower",
+	"main_power": "power_station",
+	"main_storage": "medium_warehouse",
+	"main_school": "school",
+	"main_clinic": "clinic",
+	"main_wood": "woodcutter",
+	"main_stone": "stone_mine",
+	"main_sawmill": "sawmill",
+	"main_carpenter": "carpenter",
+	"main_city_bank": "municipal_bank",
+	"main_central_bank": "central_bank",
+	"side_sewage": "sewage_plant",
+	"side_waste": "waste_facility",
+	"side_park": "small_park",
+	"side_playground": "playground",
+	"side_sports": "sports_center",
+	"side_hospital": "hospital",
+	"side_police": "police_station",
+	"side_fire": "fire_station",
+	"side_university": "university",
+	"side_cultural": "cultural_center",
+	"side_iron_mine": "iron_mine",
+	"side_fishing_dock": "fishing_dock",
+	"side_fish_market": "fish_market",
+	"side_fish_processing": "fish_processing_plant",
+	"side_grocery": "grocery_store",
+	"side_bakery": "bakery",
+	"side_restaurant": "restaurant",
+	"side_office": "office"
+}
+
 static func _ensure_daily_missions(engine):
 	var state = engine.state
 	var today = engine._get_local_calendar_day_serial()
@@ -171,7 +207,7 @@ static func _get_mission_progress(engine, mission_id):
 			return engine.get_building_count("cultural_center")
 		"side_iron_mine":
 			return engine.get_building_count("iron_mine")
-		"side_fish_lake", "side_fishing_dock":
+		"side_fishing_dock":
 			return engine.get_building_count("fishing_dock")
 		"side_fish_market":
 			return engine.get_building_count("fish_market")
@@ -212,23 +248,18 @@ static func _get_mission_progress(engine, mission_id):
 			return private_tax_total
 	return 0
 
+static func _is_mission_building_available(engine, building_id):
+	var definition = engine.get_building_definitions().get(str(building_id), {})
+	if definition.is_empty():
+		return false
+	return int(engine.state.get("level", 1)) >= int(definition.get("level_unlock", 1)) and int(engine.state.get("population", 0)) >= int(definition.get("unlock", 0))
+
+
 static func _is_side_mission_available(engine, mission_id):
-	var state = engine.state
-	# Side missions are independent from the tutorial chain. Only missions
-	# tied to explicitly level-gated buildings wait for the required city level.
-	var required_level = 1
-	match mission_id:
-		"side_iron_mine":
-			required_level = 3
-		"side_sports", "side_police":
-			required_level = 5
-		"side_hospital":
-			required_level = 6
-		"side_university":
-			required_level = 7
-		"side_cultural":
-			required_level = 8
-	return int(state.get("level", 1)) >= required_level
+	var building_id = str(MISSION_BUILDING_TARGETS.get(str(mission_id), ""))
+	if building_id == "":
+		return true
+	return _is_mission_building_available(engine, building_id)
 
 static func _update_missions(engine):
 	var state = engine.state
@@ -254,8 +285,11 @@ static func _update_missions(engine):
 		if mission_type == "side":
 			mission["unlocked"] = engine._is_side_mission_available(mission_id)
 		else:
-			mission["unlocked"] = previous_main_claimed
-			previous_main_claimed = bool(mission.get("claimed", false))
+			var building_id = str(MISSION_BUILDING_TARGETS.get(mission_id, ""))
+			var mission_available = true if building_id == "" else _is_mission_building_available(engine, building_id)
+			mission["unlocked"] = previous_main_claimed and (bool(mission.get("claimed", false)) or mission_available)
+			# A claimed mission remains a completed step even if population later falls.
+			previous_main_claimed = bool(mission.get("claimed", false)) and bool(mission.get("unlocked", false))
 		var progress = min(int(definition.goal), engine._get_mission_progress(mission_id))
 		mission["progress"] = progress
 		mission["completed"] = progress >= int(definition.goal)
