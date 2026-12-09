@@ -281,7 +281,9 @@ static func _is_side_mission_available(engine, mission_id):
 			for building_index in range(state.get("buildings", []).size()):
 				var building_id_in_city = str(state.buildings[building_index].get("id", ""))
 				var definition = engine.BUILDINGS.get(building_id_in_city, {})
-				if int(definition.get("daily_revenue", 0)) > 0 and engine._workers_for_building(building_index) > 0:
+				var has_direct_revenue = int(definition.get("daily_revenue", 0)) > 0
+				var earns_from_citizen_sales = str(definition.get("service_need", "")) == "food"
+				if (has_direct_revenue or earns_from_citizen_sales) and engine._workers_for_building(building_index) > 0:
 					return true
 			return _get_mission_progress(engine, id) > 0
 		"side_private_tax":
