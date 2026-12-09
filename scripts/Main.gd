@@ -4294,7 +4294,8 @@ func go_to_mission_target(mission_id):
 			target_page = "buildings"
 			selected_building_category = "کسب‌وکارها"
 		"side_positive_cashflow":
-			target_page = "home"
+			target_page = "report"
+			report_filter_category = "finance"
 		"side_high_satisfaction":
 			target_page = "citizens"
 		"side_expand_districts":
