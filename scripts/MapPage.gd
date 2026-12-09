@@ -368,7 +368,7 @@ static func _make_district_block(owner, district, index):
 			if bool(owner.get("road_placement_mode")):
 				tile.pressed.connect(Callable(owner, "build_road_on_plot").bind(district_id, cell_index))
 			elif is_placing_building:
-				tile.pressed.connect(Callable(owner, "place_selected_building").bind(district_id))
+				tile.pressed.connect(Callable(owner, "place_selected_building").bind(district_id, cell_index))
 			else:
 				tile.pressed.connect(Callable(owner, "show_page").bind("buildings"))
 			if not first_empty_named:
@@ -467,15 +467,20 @@ static func _pack_district_buildings(owner, buildings, purchased_parcels = 50, r
 	for building in buildings:
 		var footprint = _building_footprint(owner, building)
 		var placed = false
-		for y in range(10 - footprint.y + 1):
+		var saved_plot_index = int(building.get("plot_index", -1))
+		var start_y = int(saved_plot_index / 5) if saved_plot_index >= 0 else 0
+		var start_x = saved_plot_index % 5 if saved_plot_index >= 0 else 0
+		var end_y = start_y + 1 if saved_plot_index >= 0 else 10 - footprint.y + 1
+		var end_x = start_x + 1 if saved_plot_index >= 0 else 5 - footprint.x + 1
+		for y in range(start_y, end_y):
 			if placed:
 				break
-			for x in range(5 - footprint.x + 1):
+			for x in range(start_x, end_x):
 				var fits = true
 				for dy in range(footprint.y):
 					for dx in range(footprint.x):
 						var parcel_index = (y + dy) * 5 + x + dx
-						if parcel_index >= purchased_parcels or not cells[parcel_index].is_empty():
+						if x + dx >= 5 or y + dy >= 10 or parcel_index >= purchased_parcels or not cells[parcel_index].is_empty():
 							fits = false
 				if not fits:
 					continue
