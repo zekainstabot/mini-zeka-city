@@ -149,6 +149,13 @@ func _init():
 	assert(not side_gate_game._is_side_mission_available("side_export_eight"), "Export mission must wait for staffed transport capacity")
 	assert(not side_gate_game._is_side_mission_available("side_collect_profit"), "Profit transfer mission must wait for a staffed revenue business")
 	assert(not side_gate_game._is_side_mission_available("side_private_tax"), "Private tax mission must wait for a private business")
+	# Food shops earn stored profit through citizen purchases even without fixed daily_revenue.
+	side_gate_game.state.population = 3
+	side_gate_game._sync_population()
+	side_gate_game.state.buildings.append({"id":"grocery_store","workers":0,"balance":0})
+	side_gate_game.assign_jobs()
+	assert(side_gate_game._workers_for_building(0) > 0, "Grocery store should receive staff in this setup")
+	assert(side_gate_game._is_side_mission_available("side_collect_profit"), "Profit mission should unlock for a staffed food shop that earns from citizen purchases")
 	side_gate_game.state.bank_loans.append({"status":"active"})
 	assert(side_gate_game._is_side_mission_available("side_loan_paid"), "Loan mission should unlock when an active loan exists")
 	side_gate_game.state.bank_loans.clear()
