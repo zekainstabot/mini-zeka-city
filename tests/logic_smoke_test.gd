@@ -8,6 +8,7 @@ const CityEconomySystemScript = preload("res://scripts/CityEconomySystem.gd")
 const CityRoadNetworkScript = preload("res://scripts/CityRoadNetwork.gd")
 const MapPageScript = preload("res://scripts/MapPage.gd")
 const CityConstructionSystemScript = preload("res://scripts/CityConstructionSystem.gd")
+const CityServicesSystemScript = preload("res://scripts/CityServicesSystem.gd")
 
 class DummyMapOwner extends RefCounted:
 	var game
