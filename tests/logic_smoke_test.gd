@@ -165,7 +165,7 @@ func _init():
 	mission_game.state.buildings.append({"id":"water_tower","workers":0,"balance":0})
 	mission_game._update_missions()
 	assert(bool(mission_game.state.missions[20].completed))
-	var xp_before_side_claim = int(mission_game.state.xp)
+	var xp_before_side_claim = _total_lifetime_xp(mission_game)
 	var expected_side_xp = 0
 	var claimed_side_id = str(mission_game.state.missions[20].get("id", ""))
 	for mission_definition in mission_game.MISSION_DEFINITIONS:
@@ -174,7 +174,7 @@ func _init():
 			break
 	var side_claim = mission_game.claim_mission(20)
 	assert(bool(side_claim.ok))
-	assert(int(mission_game.state.xp) == xp_before_side_claim + expected_side_xp, "Side mission should award its configured XP exactly once")
+	assert(_total_lifetime_xp(mission_game) == xp_before_side_claim + expected_side_xp, "Side mission should award its configured XP exactly once")
 	assert(int(mission_game.state.money) == mission_money_before + 1300)
 	assert(not bool(mission_game.claim_mission(20).ok))
 	assert(not bool(mission_game.state.missions[21].unlocked))
@@ -903,3 +903,9 @@ func _init():
 
 	print("Mini ZekaCity logic smoke tests passed.")
 	quit()
+
+static func _total_lifetime_xp(game):
+	var total = int(game.state.get("xp", 0))
+	for level in range(1, int(game.state.get("level", 1))):
+		total += max(100, level * 100)
+	return total
