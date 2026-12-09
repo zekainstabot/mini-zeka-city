@@ -6,6 +6,10 @@ const PersianTextScript = preload("res://scripts/PersianText.gd")
 const TradeSystemScript = preload("res://scripts/TradeSystem.gd")
 const CityEconomySystemScript = preload("res://scripts/CityEconomySystem.gd")
 const CityRoadNetworkScript = preload("res://scripts/CityRoadNetwork.gd")
+const MapPageScript = preload("res://scripts/MapPage.gd")
+
+class DummyMapOwner extends RefCounted:
+	var game
 const MissionSystemScript = preload("res://scripts/MissionSystem.gd")
 
 func _init():
@@ -24,6 +28,15 @@ func _init():
 	assert(road_build_game.get_land_free() == 9)
 	assert(not bool(road_build_game.build_district_road("A1", 3).get("ok", false)))
 	assert(not bool(road_build_game.build_district_road("A1", 10).get("ok", false)))
+	# Newly placed buildings retain their selected parcel instead of being repacked into the first vacancy.
+	var map_owner = DummyMapOwner.new()
+	map_owner.game = game
+	var fixed_plot = MapPageScript._pack_district_buildings(map_owner, [{"id":"small_house","plot_index":7}], 10, [])
+	assert(bool(fixed_plot.cells[7].get("anchor", false)))
+	assert(fixed_plot.cells[0].is_empty())
+	var fixed_plot_with_road = MapPageScript._pack_district_buildings(map_owner, [{"id":"small_house","plot_index":7}], 10, [7])
+	assert(fixed_plot_with_road.cells[7].get("road", false) == true)
+	assert(int(fixed_plot_with_road.overflow) == 1)
 	assert(PersianTextScript.reshaper("بازی Godot").find("Godot") >= 0)
 	assert(PersianTextScript.reshaper("دانلود YouTube").find("YouTube") >= 0)
 
