@@ -111,7 +111,23 @@ func _init():
 	mission_game.state.buildings.append({"id":"small_house","workers":0,"balance":0})
 	assert(int(mission_game._get_mission_progress("build_house_tutorial")) == 1)
 	assert(not bool(mission_game.state.missions[2].unlocked))
+	mission_game.state.population = 1
+	mission_game._update_missions()
+	assert(not bool(mission_game.state.missions[2].unlocked), "Farm mission must wait until the farm population requirement is met")
+	mission_game.state.population = 2
+	mission_game._update_missions()
+	assert(bool(mission_game.state.missions[2].unlocked), "Farm mission should unlock at its actual population requirement")
 	assert(bool(mission_game.state.missions[20].unlocked))
+	# Building missions must respect both population and level unlock requirements.
+	var mission_gate_game = EngineScript.new()
+	mission_gate_game.new_game()
+	mission_gate_game.state.level = 7
+	mission_gate_game.state.population = 99
+	assert(not mission_gate_game._is_side_mission_available("side_hospital"), "Hospital mission must wait for 100 residents")
+	mission_gate_game.state.population = 100
+	assert(not mission_gate_game._is_side_mission_available("side_hospital"), "Hospital mission must wait for level 6")
+	mission_gate_game.state.level = 6
+	assert(mission_gate_game._is_side_mission_available("side_hospital"), "Hospital mission should unlock at level 6 and 100 residents")
 	# Side missions are available independently while main missions keep their sequence.
 	mission_game._update_missions()
 	assert(bool(mission_game.state.missions[20].unlocked))
