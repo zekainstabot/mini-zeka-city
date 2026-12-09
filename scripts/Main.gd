@@ -4010,7 +4010,8 @@ func demolish_selected_buildings():
 
 func demolish_building(index):
 	var result = game.demolish(index)
-	show_page("buildings")
+	selected_map_building_data = {}
+	show_page("map")
 	_show_message(result.message)
 
 func set_recruitment_mode(mode):
