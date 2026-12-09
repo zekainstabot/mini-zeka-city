@@ -8,7 +8,7 @@ static func build(owner, s):
 	if owner.commerce_section_expanded.domestic:
 		owner._add_label("قیمت‌ها بر اساس عرضه و تقاضا تغییر می‌کنند.", 15)
 		var market_grid = GridContainer.new()
-		market_grid.columns = 2
+		market_grid.columns = 3
 		market_grid.add_theme_constant_override("h_separation", 8)
 		market_grid.add_theme_constant_override("v_separation", 8)
 		var parent = owner.active_section_container if owner.active_section_container != null else owner.content
