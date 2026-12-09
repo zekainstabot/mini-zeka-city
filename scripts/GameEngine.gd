@@ -1055,8 +1055,8 @@ func buy_land(plots=1):
 	return CityConstructionSystem.buy_land(self, plots)
 
 
-func build(id, preferred_district_id=""):
-	return CityConstructionSystem.build(self, id, preferred_district_id)
+func build(id, preferred_district_id="", preferred_plot_index=-1):
+	return CityConstructionSystem.build(self, id, preferred_district_id, preferred_plot_index)
 
 
 func process_constructions():
