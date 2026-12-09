@@ -1019,11 +1019,11 @@ func _apply_responsive_layout():
 		var icon_label = button.get_node_or_null("BottomNavContent/BottomNavIcon")
 		var caption_label = button.get_node_or_null("BottomNavContent/BottomNavCaption")
 		if icon_label != null:
-			icon_label.add_theme_font_size_override("font_size", 44)
-			icon_label.custom_minimum_size.y = 48
+			icon_label.add_theme_font_size_override("font_size", 48)
+			icon_label.custom_minimum_size.y = 52
 		if caption_label != null:
 			# Keep a little extra room on narrow phones to guarantee one-line labels.
-			_apply_font(caption_label, 15 if viewport_size.x >= 400.0 else 14)
+			_apply_font(caption_label, 16 if viewport_size.x >= 400.0 else 15)
 			caption_label.autowrap_mode = TextServer.AUTOWRAP_OFF
 			caption_label.clip_text = false
 	if main_navigation_grid != null and is_instance_valid(main_navigation_grid):
@@ -1255,7 +1255,7 @@ func _create_bottom_navigation(parent: VBoxContainer, compact_layout: bool):
 		icon_label.custom_minimum_size = Vector2(0, 48)
 		icon_label.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		icon_label.mouse_filter = Control.MOUSE_FILTER_IGNORE
-		icon_label.add_theme_font_size_override("font_size", 44)
+		icon_label.add_theme_font_size_override("font_size", 48)
 		nav_stack.add_child(icon_label)
 		var caption_label = Label.new()
 		caption_label.name = "BottomNavCaption"
@@ -1267,8 +1267,8 @@ func _create_bottom_navigation(parent: VBoxContainer, compact_layout: bool):
 		caption_label.autowrap_mode = TextServer.AUTOWRAP_OFF
 		caption_label.text_overrun_behavior = TextServer.OVERRUN_NO_TRIMMING
 		caption_label.add_theme_color_override("font_color", Color("#e5edf5"))
-		caption_label.add_theme_font_size_override("font_size", 15 if get_viewport_rect().size.x >= 400.0 else 14)
-		_apply_font(caption_label, 15 if get_viewport_rect().size.x >= 400.0 else 14)
+		caption_label.add_theme_font_size_override("font_size", 16 if get_viewport_rect().size.x >= 400.0 else 15)
+		_apply_font(caption_label, 16 if get_viewport_rect().size.x >= 400.0 else 15)
 		nav_stack.add_child(caption_label)
 		var target_page = str(entry.page)
 		button.pressed.connect(func():
