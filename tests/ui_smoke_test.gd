@@ -226,8 +226,8 @@ func _run_tests():
 	main.go_to_mission_target("side_positive_cashflow")
 	assert(main.current_page == "report")
 	assert(main.report_filter_category == "finance", "Cashflow mission should open the financial report filter")
-	assert(main.mission_target_building_id == "medium_warehouse")
-	assert(main.content.find_child("MissionTargetBuilding", true, false) != null)
+	assert(main.mission_target_building_id == "", "Non-construction missions must clear stale building targets")
+	assert(main.content.find_child("MissionTargetBuilding", true, false) == null)
 	# Mission shortcuts must clear stale construction filters.
 	main.select_building_group("حمل‌ونقل")
 	main.go_to_mission_target("daily_build")
