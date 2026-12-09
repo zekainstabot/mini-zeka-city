@@ -302,6 +302,7 @@ func _init():
 	patrol_game.state.citizens = [{"id":1,"job":"","job_building_index":-1,"wallet":100,"savings":0,"civic_profile_initialized":true}]
 	patrol_game.state.needs = {"food":60,"water":60,"power":60,"health":60,"education":63,"safety":60,"leisure":60,"sanitation":60}
 	patrol_game.state.buildings.append({"id":"police_station","workers":0,"balance":0})
+	patrol_game._ensure_building_locations()
 	patrol_game.assign_jobs()
 	var patrol_satisfaction_before = int(patrol_game.state.satisfaction)
 	patrol_game._update_city_services([])
