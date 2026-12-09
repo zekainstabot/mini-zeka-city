@@ -215,9 +215,23 @@ func _init():
 	patrol_game.state.needs = {"food":60,"water":60,"power":60,"health":60,"education":63,"safety":60,"leisure":60,"sanitation":60}
 	patrol_game.state.buildings.append({"id":"police_station","workers":0,"balance":0})
 	patrol_game.assign_jobs()
+	var patrol_satisfaction_before = int(patrol_game.state.satisfaction)
 	patrol_game._update_city_services([])
 	assert(int(patrol_game.state.needs.safety) == 72)
-	assert(int(patrol_game.state.satisfaction) == 58)
+	assert(int(patrol_game.state.satisfaction) == patrol_satisfaction_before)
+
+	# Satisfaction remains unchanged below 15 residents, then starts reflecting service quality.
+	var satisfaction_threshold_game = EngineScript.new()
+	satisfaction_threshold_game.new_game()
+	satisfaction_threshold_game.state.population = 14
+	satisfaction_threshold_game.state.citizens.resize(14)
+	satisfaction_threshold_game.state.satisfaction = 77
+	satisfaction_threshold_game._update_city_services([])
+	assert(int(satisfaction_threshold_game.state.satisfaction) == 77)
+	satisfaction_threshold_game.state.population = 15
+	satisfaction_threshold_game.state.citizens.resize(15)
+	satisfaction_threshold_game._update_city_services([])
+	assert(int(satisfaction_threshold_game.state.satisfaction) != 77)
 
 	var profit_game = EngineScript.new()
 	profit_game.new_game()
