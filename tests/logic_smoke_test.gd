@@ -166,9 +166,15 @@ func _init():
 	mission_game._update_missions()
 	assert(bool(mission_game.state.missions[20].completed))
 	var xp_before_side_claim = int(mission_game.state.xp)
+	var expected_side_xp = 0
+	var claimed_side_id = str(mission_game.state.missions[20].get("id", ""))
+	for mission_definition in mission_game.MISSION_DEFINITIONS:
+		if str(mission_definition.id) == claimed_side_id:
+			expected_side_xp = int(mission_definition.get("xp", 0))
+			break
 	var side_claim = mission_game.claim_mission(20)
 	assert(bool(side_claim.ok))
-	assert(int(mission_game.state.xp) == xp_before_side_claim + 20, "Legacy water mission should award its defined XP exactly once")
+	assert(int(mission_game.state.xp) == xp_before_side_claim + expected_side_xp, "Side mission should award its configured XP exactly once")
 	assert(int(mission_game.state.money) == mission_money_before + 1300)
 	assert(not bool(mission_game.claim_mission(20).ok))
 	assert(bool(mission_game.state.missions[21].unlocked))
