@@ -318,6 +318,8 @@ func _init():
 	var weekly_city_event = engagement_game.get_weekly_city_event()
 	assert(str(weekly_city_event.get("id", "")) in ["market_boom","festival_week","energy_saving","development_week"])
 
+	# Resident decisions are enabled only after the city reaches 15 residents.
+	engagement_game.state.population = 15
 	var decision_satisfaction_before = int(engagement_game.state.satisfaction)
 	engagement_game.state["pending_city_decision"] = {"id":"test_decision","options":[{"id":"volunteer","effect":"festival_volunteer"}]}
 	var decision_result = engagement_game.resolve_city_decision("volunteer")
