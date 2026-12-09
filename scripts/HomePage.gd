@@ -25,69 +25,6 @@ static func build(owner, s):
 
 	# Section details are rendered below the overview action cards.
 	owner._add_home_services_panel(s)
-	if owner.home_buildings_expanded:
-		var buildings_heading = owner._add_label("🏗️ ساختمان‌های ساخته‌شده", 19)
-		buildings_heading.name = "HomeBuildingsSectionStart"
-		var home_categories = ["خانه‌ها","کشاورزی","معادن","کارخانه‌ها","کسب‌وکارها","خدمات شهری","تفریح و فرهنگ","انبارها"]
-		var any_home_building = false
-		for home_category in home_categories:
-			var category_rows = []
-			for home_id in game.get_building_definitions().keys():
-				var home_data = game.get_building_definitions()[home_id]
-				if str(home_data.get("category","")) == home_category:
-					var home_count = game.get_building_count(home_id)
-					if home_count > 0:
-						category_rows.append({"id":home_id,"name":str(home_data.name),"count":home_count})
-			if not category_rows.is_empty():
-				any_home_building = true
-				owner._add_label("【"+home_category+"】", 17)
-				for home_row in category_rows:
-					owner._add_label("%s  |  تعداد: %d" % [home_row.name,home_row.count], 16)
-		if not any_home_building:
-			owner._add_label("هنوز ساختمانی در شهر ساخته نشده است.", 16)
-
-	if owner.demolish_panel_expanded:
-		var demolish_heading = owner._add_label("🧱 مدیریت تخریب ساختمان‌ها", 19)
-		demolish_heading.name = "HomeDemolishSectionStart"
-		owner._add_label("ساختمان موردنظر را انتخاب کن:", 16)
-		for home_id in game.get_building_definitions().keys():
-			var home_count = game.get_building_count(home_id)
-			if home_count <= 0:
-				continue
-			var home_data = game.get_building_definitions()[home_id]
-			var home_button = owner._add_button("%s  |  تعداد: %d" % [str(home_data.name),home_count], owner, "select_home_building", [home_id])
-			owner._style_button(home_button, false)
-			if owner.selected_home_building_id == str(home_id):
-				home_button.add_theme_color_override("font_color", Color("#fde68a"))
-		if owner.selected_home_building_id != "" and game.get_building_count(owner.selected_home_building_id) > 0:
-			var selected_definition = game.get_building_definitions()[owner.selected_home_building_id]
-			var selected_count = game.get_building_count(owner.selected_home_building_id)
-			owner._add_label("انتخاب‌شده: %s  |  موجود: %d" % [selected_definition.name,selected_count], 17)
-			owner._add_label("تعداد برای تخریب: %d" % owner.selected_demolish_quantity, 16)
-			var quantity_row = HBoxContainer.new()
-			quantity_row.add_theme_constant_override("separation", 8)
-			owner.content.add_child(quantity_row)
-			var less_button = Button.new()
-			less_button.text = "−"
-			less_button.custom_minimum_size = Vector2(70,58)
-			owner._apply_font(less_button,24)
-			owner._style_button(less_button,false)
-			less_button.connect("pressed", Callable(owner, "adjust_demolish_quantity").bind(-1))
-			quantity_row.add_child(less_button)
-			var more_button = Button.new()
-			more_button.text = "+"
-			more_button.custom_minimum_size = Vector2(70,58)
-			owner._apply_font(more_button,24)
-			owner._style_button(more_button,false)
-			more_button.connect("pressed", Callable(owner, "adjust_demolish_quantity").bind(1))
-			quantity_row.add_child(more_button)
-			var demolish_button = owner._add_button("تخریب %d عدد از %s" % [owner.selected_demolish_quantity,selected_definition.name],owner,"demolish_selected_buildings")
-			owner._style_button(demolish_button, false)
-			if owner.selected_home_building_id == "small_house" and selected_count <= 1:
-				demolish_button.disabled = true
-		else:
-			owner._add_label("برای تخریب، ابتدا یک ساختمان را انتخاب کن.", 15)
-
 	var brand_handle = owner._add_label("zekamediafa", 13)
 	brand_handle.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	brand_handle.add_theme_color_override("font_color", Color("#94a3b8"))
@@ -138,8 +75,6 @@ static func _add_city_overview_panel(owner, city_state):
 	_add_overview_action(owner, grid, "🏛️ شهرداری", "مدیریت خدمات و امور شهرداری", "municipality", Color("#fcd34d"))
 	_add_overview_action(owner, grid, "🏢 اقتصاد خصوصی", "کسب‌وکارها و مشارکت شهروندان", "private_economy", Color("#86efac"))
 	_add_overview_action(owner, grid, "🏙️ خدمات شهری", "وضعیت خدمات و زیرساخت‌های شهر", "toggle_home_city_details", Color("#fcd34d"))
-	_add_overview_action(owner, grid, "🏗️ ساختمان‌های ساخته‌شده", "فهرست ساختمان‌های فعال شهر", "toggle_home_buildings", Color("#a5b4fc"))
-	_add_overview_action(owner, grid, "🧱 مدیریت تخریب ساختمان‌ها", "انتخاب و تخریب ساختمان‌های شهر", "toggle_demolish_panel", Color("#fca5a5"))
 
 	# Keep only the key weekly-event facts in the dashboard card; open the full details on tap.
 	var weekly_event = owner.game.get_weekly_city_event()
