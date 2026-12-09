@@ -79,3 +79,62 @@ static func can_place_road(cell: Dictionary, building_footprints: Array, road_ce
 		if cells_to_lookup(footprint).has(key):
 			return false
 	return get_used_plot_count(building_footprints, road_cells) < DISTRICT_PLOT_LIMIT
+
+
+# District access connects to the central city avenue at the outer edge of each
+# neighborhood block. Even-numbered blocks meet it on the right, odd-numbered
+# blocks on the left, matching the two-block street rows drawn by MapPage.
+static func get_district_connected_road_keys(road_indices: Array, district_index: int) -> Dictionary:
+	var road_cells := []
+	for raw_index in road_indices:
+		var index := int(raw_index)
+		if index < 0 or index >= DISTRICT_PLOT_LIMIT:
+			continue
+		road_cells.append({"x":index % DISTRICT_WIDTH,"y":int(index / DISTRICT_WIDTH)})
+	var main_road_cells := []
+	var entry_x := DISTRICT_WIDTH - 1 if int(district_index) % 2 == 0 else 0
+	for y in range(DISTRICT_HEIGHT):
+		main_road_cells.append({"x":entry_x,"y":y})
+	return get_connected_road_keys(road_cells, main_road_cells)
+
+
+static func get_building_cells_for_plot(plot_index: int, land_size: int) -> Array:
+	var result := []
+	var index := int(plot_index)
+	if index < 0 or index >= DISTRICT_PLOT_LIMIT:
+		return result
+	var area := max(1, int(land_size))
+	var footprint := Vector2i(1, 1)
+	match area:
+		1: footprint = Vector2i(1, 1)
+		2: footprint = Vector2i(2, 1)
+		3: footprint = Vector2i(3, 1)
+		4: footprint = Vector2i(2, 2)
+		5: footprint = Vector2i(3, 2)
+		_: footprint = Vector2i(min(DISTRICT_WIDTH, area), int(ceil(float(area) / float(DISTRICT_WIDTH))))
+	var anchor_x := index % DISTRICT_WIDTH
+	var anchor_y := int(index / DISTRICT_WIDTH)
+	if anchor_x + footprint.x > DISTRICT_WIDTH or anchor_y + footprint.y > DISTRICT_HEIGHT:
+		return result
+	var occupied := 0
+	for dy in range(footprint.y):
+		for dx in range(footprint.x):
+			if occupied >= area:
+				continue
+			result.append({"x":anchor_x + dx,"y":anchor_y + dy})
+			occupied += 1
+	return result
+
+
+static func is_building_connected_to_district_roads(building: Dictionary, district_index: int, road_indices: Array, land_size: int) -> bool:
+	var plot_index := int(building.get("plot_index", -1))
+	# Older saves without a stable parcel anchor retain their previous activity
+	# until the player relocates/rebuilds them; industrial sites use the shared
+	# industrial access road shown on the map.
+	if plot_index < 0 or str(building.get("zone", "district")) == "industrial":
+		return true
+	var building_cells := get_building_cells_for_plot(plot_index, land_size)
+	if building_cells.is_empty():
+		return false
+	var connected_roads := get_district_connected_road_keys(road_indices, district_index)
+	return is_building_connected(building_cells, connected_roads)
