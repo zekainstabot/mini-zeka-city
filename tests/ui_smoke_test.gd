@@ -205,6 +205,12 @@ func _run_tests():
 	main.select_building_group("مسکونی")
 	assert(main.selected_building_group == "مسکونی")
 	assert(main.content.find_child("BuildingOption_small_house", true, false) != null)
+	# The transport tutorial must open the exact transport depot construction card.
+	main.go_to_mission_target("transport_tutorial")
+	assert(main.current_page == "buildings")
+	assert(main.selected_building_group == "حمل‌ونقل")
+	assert(main.mission_target_building_id == "transport_depot")
+	assert(main.content.find_child("MissionTargetBuilding", true, false) != null)
 	# Mission shortcuts must clear stale construction filters.
 	main.select_building_group("حمل‌ونقل")
 	main.go_to_mission_target("daily_build")
