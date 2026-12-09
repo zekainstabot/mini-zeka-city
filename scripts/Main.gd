@@ -2897,8 +2897,8 @@ func _toggle_commerce_section(section_id):
 func _show_message(text):
 	message_label.text = _display_text(text)
 	var report_text = str(text).strip_edges()
-	# Keep temporary construction-blocking feedback out of the permanent city report.
-	if report_text in ["برای ساخت این ساختمان جمعیت کافی نیست.", "به ساختمان موردنیاز این مأموریت رفتی."]:
+	# Lock explanations are contextual feedback shown under/near the locked control, not city reports.
+	if report_text.begins_with("🔒") or report_text in ["برای ساخت این ساختمان جمعیت کافی نیست.", "به ساختمان موردنیاز این مأموریت رفتی."]:
 		return
 	if game != null and report_text != "" and game.has_method("add_report_event"):
 		game.add_report_event(report_text, false)
