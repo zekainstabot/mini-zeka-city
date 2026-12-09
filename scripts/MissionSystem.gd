@@ -261,10 +261,32 @@ static func _is_mission_building_available(engine, building_id):
 
 
 static func _is_side_mission_available(engine, mission_id):
-	var building_id = str(MISSION_BUILDING_TARGETS.get(str(mission_id), ""))
-	if building_id == "":
-		return true
-	return _is_mission_building_available(engine, building_id)
+	var state = engine.state
+	var id = str(mission_id)
+	var building_id = str(MISSION_BUILDING_TARGETS.get(id, ""))
+	if building_id != "":
+		return _is_mission_building_available(engine, building_id)
+	match id:
+		"side_reserve":
+			# The base treasury is capped at 10,000; do not show a 15,000 reserve goal before a bank expands capacity.
+			return engine.get_treasury_capacity() >= 15000
+		"side_loan_paid":
+			for loan in state.get("bank_loans", []):
+				if str(loan.get("status", "")) == "active":
+					return true
+			return _get_mission_progress(engine, id) > 0
+		"side_export_eight":
+			return engine.get_transport_daily_capacity() > 0
+		"side_collect_profit":
+			for building_index in range(state.get("buildings", []).size()):
+				var building_id_in_city = str(state.buildings[building_index].get("id", ""))
+				var definition = engine.BUILDINGS.get(building_id_in_city, {})
+				if int(definition.get("daily_revenue", 0)) > 0 and engine._workers_for_building(building_index) > 0:
+					return true
+			return _get_mission_progress(engine, id) > 0
+		"side_private_tax":
+			return state.get("private_businesses", []).size() > 0 or _get_mission_progress(engine, id) > 0
+	return true
 
 static func _update_missions(engine):
 	var state = engine.state
