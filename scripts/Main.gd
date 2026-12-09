@@ -3242,6 +3242,10 @@ func show_page(page):
 	# Keep every trading destination inside one unified market screen.
 	if page in ["imports", "market"]:
 		page = "commerce"
+	# The first visit to Missions unlocks the in-city tutorial next step.
+	if page == "missions" and not bool(game.state.get("tutorial_missions_intro_seen", false)):
+		game.state["tutorial_missions_intro_seen"] = true
+		game.save_game()
 	var civic_page_locked = page in ["municipality", "private_economy"] and not game.has_municipal_hall()
 	if civic_page_locked:
 		page = "home"
