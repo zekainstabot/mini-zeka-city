@@ -417,3 +417,92 @@ static func _add_city_story_panel(owner, city_state):
 		owner._apply_font(previous_label, 12)
 		previous_label.add_theme_color_override("font_color", Color("#94a3b8"))
 		body.add_child(previous_label)
+
+	_add_city_tutorial_guide(owner, body)
+
+static func _add_city_tutorial_guide(owner, parent):
+	var guide_panel = PanelContainer.new()
+	guide_panel.name = "HomeCityTutorialGuide"
+	guide_panel.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	var guide_style = StyleBoxFlat.new()
+	guide_style.bg_color = Color("#20364b")
+	guide_style.border_color = Color("#d69e36")
+	guide_style.set_border_width_all(1)
+	guide_style.set_corner_radius_all(10)
+	guide_style.content_margin_left = 10
+	guide_style.content_margin_right = 10
+	guide_style.content_margin_top = 9
+	guide_style.content_margin_bottom = 9
+	guide_panel.add_theme_stylebox_override("panel", guide_style)
+	parent.add_child(guide_panel)
+
+	var guide_body = VBoxContainer.new()
+	guide_body.add_theme_constant_override("separation", 6)
+	guide_panel.add_child(guide_body)
+
+	var title = Label.new()
+	title.text = owner.PersianText.reshaper("🎓 راهنمای قدم‌به‌قدم بازی")
+	title.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
+	owner._apply_font(title, 17)
+	title.add_theme_color_override("font_color", Color("#fcd34d"))
+	guide_body.add_child(title)
+
+	var guide_text = ""
+	var button_text = "رفتن به مأموریت‌ها ←"
+	var target_mission_id = ""
+	var first_visit = not bool(owner.game.state.get("tutorial_missions_intro_seen", false))
+	if first_visit:
+		guide_text = "برای شروع آموزش، الان برو به بخش «مأموریت‌ها». مأموریت‌های اصلی بازی مرحله‌به‌مرحله خرید زمین، ساخت خانه و مزرعه و مدیریت شهر را به تو یاد می‌دهند."
+	else:
+		var active_mission = {}
+		var active_definition = {}
+		for saved_mission in owner.game.get_missions():
+			if bool(saved_mission.get("claimed", false)) or not bool(saved_mission.get("unlocked", false)):
+				continue
+			for definition in owner.game.MISSION_DEFINITIONS:
+				if str(definition.get("id", "")) == str(saved_mission.get("id", "")) and str(definition.get("type", "main")) == "main" and not bool(definition.get("legacy", false)):
+					active_mission = saved_mission
+					active_definition = definition
+					break
+			if not active_definition.is_empty():
+				break
+		if active_definition.is_empty():
+			guide_text = "آفرین! فعلاً همه مراحل اصلی آموزش را پشت سر گذاشته‌ای. مأموریت‌های جدید شهر را دنبال کن و شهرت را گسترش بده."
+			button_text = "مشاهده مأموریت‌ها ←"
+		else:
+			target_mission_id = str(active_definition.get("id", ""))
+			if bool(active_mission.get("completed", false)):
+				guide_text = "مرحله «%s» کامل شده! برای دریافت جایزه و باز شدن قدم بعدی، وارد مأموریت‌ها شو و دکمه دریافت را بزن." % str(active_definition.get("title", "مأموریت"))
+				button_text = "دریافت جایزه در مأموریت‌ها ←"
+				target_mission_id = ""
+			else:
+				guide_text = "قدم بعدی: %s\n%s\nراهنما: %s" % [
+					str(active_definition.get("title", "مأموریت بعدی")),
+					str(active_definition.get("description", "")),
+					str(active_definition.get("hint", "طبق توضیحات مأموریت پیش برو."))
+				]
+				button_text = "رفتن به محل انجام این مرحله ←"
+
+	var description = Label.new()
+	description.name = "CityTutorialInstruction"
+	description.text = owner.PersianText.reshaper(guide_text)
+	description.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
+	description.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	description.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	owner._apply_font(description, 14)
+	description.add_theme_color_override("font_color", Color("#e2e8f0"))
+	guide_body.add_child(description)
+
+	var action = Button.new()
+	action.name = "CityTutorialAction"
+	action.text = owner.PersianText.reshaper(button_text)
+	action.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	action.custom_minimum_size = Vector2(0, 42)
+	action.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	owner._apply_font(action, 15)
+	owner._style_button(action, true)
+	if target_mission_id.is_empty():
+		action.pressed.connect(Callable(owner, "show_page").bind("missions"))
+	else:
+		action.pressed.connect(Callable(owner, "go_to_mission_target").bind(target_mission_id))
+	guide_body.add_child(action)
