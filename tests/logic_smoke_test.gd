@@ -33,6 +33,21 @@ func _init():
 	assert(str(recovered_save.state.city_name) == "بازیابی آزمایشی")
 	DirAccess.remove_absolute(ProjectSettings.globalize_path(recovery_primary))
 	DirAccess.remove_absolute(ProjectSettings.globalize_path(recovery_backup))
+	# Old or partially damaged saves may contain non-dictionary entries in
+	# citizen/building arrays. Normalize them before any .get() access.
+	var malformed_legacy_game = EngineScript.new()
+	malformed_legacy_game.state = {
+		"version": 1,
+		"buildings": ["broken-building", {"id":"small_house","balance":25}],
+		"citizens": [42, {"id":7,"wallet":125}],
+		"resources": {},
+		"market_stock": {}
+	}
+	malformed_legacy_game._normalize_state()
+	assert(malformed_legacy_game.state.buildings.size() == 1, "Malformed building entries must be discarded without losing valid buildings")
+	assert(malformed_legacy_game.state.citizens.size() == 1, "Malformed citizen entries must be discarded without losing valid citizens")
+	assert(int(malformed_legacy_game.state.citizens[0].wallet) == 125, "Valid legacy citizen data must survive normalization")
+	assert(int(malformed_legacy_game.state.version) == 20, "Legacy saves must migrate to the current schema")
 	assert(game.state.resources.has("food"))
 	assert(game.get_resource_definitions().has("food"))
 	# Transport roads are saved on purchased district plots and consume one land cell.

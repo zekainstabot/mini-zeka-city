@@ -715,8 +715,20 @@ func _normalize_state():
 	state["next_report_event_id"] = next_report_id
 	if typeof(state.get("buildings", null)) != TYPE_ARRAY:
 		state.buildings = []
+	else:
+		var valid_buildings = []
+		for building in state.buildings:
+			if typeof(building) == TYPE_DICTIONARY:
+				valid_buildings.append(building)
+		state["buildings"] = valid_buildings
 	if typeof(state.get("citizens", null)) != TYPE_ARRAY:
 		state.citizens = []
+	else:
+		var valid_citizens = []
+		for citizen in state.citizens:
+			if typeof(citizen) == TYPE_DICTIONARY:
+				valid_citizens.append(citizen)
+		state["citizens"] = valid_citizens
 	if typeof(state.get("citizen_requests", null)) != TYPE_ARRAY:
 		state["citizen_requests"] = []
 	if typeof(state.get("constructions", null)) != TYPE_ARRAY:
