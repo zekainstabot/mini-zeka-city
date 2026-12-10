@@ -1,5 +1,7 @@
 extends RefCounted
 
+const CityConstructionSystem = preload("res://scripts/CityConstructionSystem.gd")
+
 # District population allocation and city service coverage/recovery.
 
 static func _get_service_radius(engine, building_id):

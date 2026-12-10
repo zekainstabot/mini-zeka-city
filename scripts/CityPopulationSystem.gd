@@ -1,5 +1,7 @@
 extends RefCounted
 
+const CityConstructionSystem = preload("res://scripts/CityConstructionSystem.gd")
+
 # Citizen recruitment, housing, district placement, and neighborhood capacity.
 
 const DISTRICT_NAME_POOL = [
