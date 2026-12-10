@@ -998,6 +998,10 @@ func _process_homeless_departures(report):
 	return CityPopulationSystem.process_homeless_departures(self, report)
 
 
+func _process_poverty_departures(report):
+	return CityPopulationSystem.process_poverty_departures(self, report)
+
+
 func _district_letter(index):
 	return CityPopulationSystem._district_letter(self, index)
 
