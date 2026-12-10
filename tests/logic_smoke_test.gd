@@ -31,6 +31,17 @@ func _init():
 	var recovered_save = save_recovery_game._read_save_data(recovery_primary, recovery_backup)
 	assert(bool(recovered_save.recovered), "A damaged primary save should recover from its backup")
 	assert(str(recovered_save.state.city_name) == "بازیابی آزمایشی")
+	# If both snapshots are invalid (including a future schema), recovery must
+	# fail safely and must not silently rewrite either source file.
+	var unsupported_backup = FileAccess.open(recovery_backup, FileAccess.WRITE)
+	unsupported_backup.store_string(JSON.stringify({"version":21,"city_name":"نسخهٔ ناشناخته"}))
+	unsupported_backup.close()
+	var unrecoverable_save = save_recovery_game._read_save_data(recovery_primary, recovery_backup)
+	assert(unrecoverable_save.state.is_empty(), "Two invalid save snapshots must not be treated as a new/valid city")
+	var still_corrupt_primary = FileAccess.get_file_as_string(recovery_primary)
+	var still_unsupported_backup = FileAccess.get_file_as_string(recovery_backup)
+	assert(still_corrupt_primary == "{corrupt json", "Failed recovery must preserve the original primary for manual recovery")
+	assert(JSON.parse_string(still_unsupported_backup).version == 21, "Failed recovery must preserve the unsupported backup")
 	DirAccess.remove_absolute(ProjectSettings.globalize_path(recovery_primary))
 	DirAccess.remove_absolute(ProjectSettings.globalize_path(recovery_backup))
 	# Old or partially damaged saves may contain non-dictionary entries in
