@@ -12,11 +12,42 @@ const CityServicesSystemScript = preload("res://scripts/CityServicesSystem.gd")
 
 class DummyMapOwner extends RefCounted:
 	var game
+
+class DummyOfflineIncomeEngine extends RefCounted:
+	var state = {"pending_offline_income":0,"pending_offline_days":0,"money":0}
+	var capacity = 10000
+	var save_calls = 0
+	func _add_money(amount):
+		var accepted = min(int(amount), max(0, capacity - int(state.money)))
+		state.money = int(state.money) + accepted
+		return accepted
+	func save_game():
+		save_calls += 1
+		return true
 const MissionSystemScript = preload("res://scripts/MissionSystem.gd")
 
 func _init():
 	var game = EngineScript.new()
 	game.new_game()
+	# Offline income claims must be partial-safe, retryable, and idempotent.
+	var offline_claim = DummyOfflineIncomeEngine.new()
+	offline_claim.state.pending_offline_income = 1000
+	offline_claim.state.pending_offline_days = 4
+	offline_claim.capacity = 10300
+	offline_claim.state.money = 10000
+	var partial_claim = CityEconomySystemScript.collect_offline_income(offline_claim)
+	assert(bool(partial_claim.ok) and int(partial_claim.amount) == 300, "Offline income should accept only available treasury capacity")
+	assert(int(offline_claim.state.pending_offline_income) == 700, "Unaccepted offline income must remain claimable")
+	assert(int(offline_claim.state.pending_offline_days) == 4, "Offline days must remain until all income is collected")
+	var full_claim = CityEconomySystemScript.collect_offline_income(offline_claim)
+	assert(not bool(full_claim.ok) and int(offline_claim.state.pending_offline_income) == 700, "A full treasury must not erase pending offline income")
+	offline_claim.capacity = 11000
+	var retry_claim = CityEconomySystemScript.collect_offline_income(offline_claim)
+	assert(bool(retry_claim.ok) and int(retry_claim.amount) == 700, "Remaining offline income must be collectable after capacity is added")
+	assert(int(offline_claim.state.pending_offline_income) == 0 and int(offline_claim.state.pending_offline_days) == 0, "A completed claim must clear its pending balance and days")
+	var duplicate_claim = CityEconomySystemScript.collect_offline_income(offline_claim)
+	assert(not bool(duplicate_claim.ok) and int(offline_claim.state.money) == 11000, "A repeated claim must never credit the same income twice")
+	assert(offline_claim.save_calls == 3, "Only actual claim attempts with pending income should persist")
 	assert(int(game.state.version) == 20)
 	# A corrupt primary save must fall back to a valid backup snapshot.
 	var save_recovery_game = EngineScript.new()
