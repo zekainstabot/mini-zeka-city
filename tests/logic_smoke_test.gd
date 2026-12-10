@@ -1068,6 +1068,34 @@ func _init():
 	for rehoused_citizen in demolition_housing_game.state.citizens:
 		assert(int(rehoused_citizen.get("home_building_index", -1)) >= 0, "Every resident must have a valid home after sufficient capacity is restored")
 
+	# Housing assignments survive JSON save/load normalization without stale building indices.
+	var housing_save_game = EngineScript.new()
+	housing_save_game.new_game()
+	housing_save_game.state.districts = [{"id":"A1","name":"آزمایش","residential_count":2,"service_count":0,"commercial_count":0}]
+	housing_save_game.state.buildings = [
+		{"id":"small_house","workers":0,"balance":0,"zone":"district","district_id":"A1","district_name":"آزمایش","plot_index":-1},
+		{"id":"small_house","workers":0,"balance":0,"zone":"district","district_id":"A1","district_name":"آزمایش","plot_index":-1}
+	]
+	housing_save_game.state.population = 3
+	housing_save_game.state.citizens = [
+		{"id":11,"home_building_index":0,"home_district_id":"A1"},
+		{"id":12,"home_building_index":1,"home_district_id":"A1"},
+		{"id":13,"home_building_index":1,"home_district_id":"A1"}
+	]
+	var saved_housing_json = JSON.stringify(housing_save_game.state)
+	var restored_housing_game = EngineScript.new()
+	restored_housing_game.state = JSON.parse_string(saved_housing_json)
+	restored_housing_game._normalize_state()
+	restored_housing_game._sync_population()
+	CitizenSocietyScript.new().ensure_state(restored_housing_game)
+	restored_housing_game._ensure_building_locations()
+	restored_housing_game._sync_citizen_housing()
+	assert(restored_housing_game.get_homeless_count() == 0, "Loading a valid save must preserve residents' housing assignments")
+	assert(int(restored_housing_game.state.citizens[0].get("home_building_index", -1)) == 0)
+	assert(int(restored_housing_game.state.citizens[1].get("home_building_index", -1)) >= 0)
+	assert(int(restored_housing_game.state.citizens[2].get("home_building_index", -1)) >= 0)
+	assert(int(restored_housing_game.state.population) == 3, "Save normalization must not duplicate or remove residents")
+
 	# Unhoused residents receive a two-day grace period, then leave gradually.
 	var homeless_game = EngineScript.new()
 	homeless_game.new_game()
