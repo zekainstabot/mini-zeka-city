@@ -19,7 +19,7 @@ static func build(owner, s):
 	owner._add_label("ظرفیت مسکن: %d | ظرفیت شغلی: %d" % [owner.game.get_housing_capacity(),owner.game.get_job_capacity()])
 	var homeless_count = owner.game.get_homeless_count()
 	if homeless_count > 0:
-		owner._add_label("⚠ بی‌خانمان: %d نفر | مهلت اولیه: ۲ روز؛ پس از آن هر روز بخشی از شهر خارج می‌شوند." % homeless_count, 16)
+		owner._add_label("⚠ وضعیت مسکن: %d شهروند بدون خانه هستند؛ پس از دو روز، خروج تدریجی آغاز می‌شود." % homeless_count, 16)
 	else:
 		owner._add_label("وضعیت مسکن: همه شهروندان ظرفیت اسکان دارند.", 15)
 	owner._add_label("رضایت شهروندان: %d/۱۰۰" % int(s.get("satisfaction",50)))
@@ -55,8 +55,13 @@ static func build(owner, s):
 		owner._add_label("ظرفیت خانه‌ها پر است؛ برای جذب شهروند جدید خانه بساز.", 15)
 	elif int(s.reputation) < 25:
 		owner._add_label("اعتبار شهر باید حداقل ۲۵ باشد تا متقاضی جدید بیاید.", 15)
-	var citizen_groups = {"بیکاران":[],"کارمندان شهرداری":[],"کارمندان بخش خصوصی":[],"کارآفرینان بخش خصوصی":[]}
-	for citizen in s.citizens:
+	var citizen_groups = {"بی‌خانمان‌ها":[],"بیکاران":[],"کارمندان شهرداری":[],"کارمندان بخش خصوصی":[],"کارآفرینان بخش خصوصی":[]}
+	var housed_count = max(0, s.citizens.size() - homeless_count)
+	for citizen_index in range(s.citizens.size()):
+		var citizen = s.citizens[citizen_index]
+		if citizen_index >= housed_count:
+			citizen_groups["بی‌خانمان‌ها"].append(citizen)
+			continue
 		var group_name = "بیکاران"
 		if str(citizen.get("job","")) != "":
 			group_name = "کارمندان شهرداری"
@@ -65,7 +70,7 @@ static func build(owner, s):
 		elif int(citizen.get("private_job_id",0)) > 0:
 			group_name = "کارمندان بخش خصوصی"
 		citizen_groups[group_name].append(citizen)
-	for group_name in ["بیکاران","کارمندان شهرداری","کارمندان بخش خصوصی","کارآفرینان بخش خصوصی"]:
+	for group_name in ["بی‌خانمان‌ها","بیکاران","کارمندان شهرداری","کارمندان بخش خصوصی","کارآفرینان بخش خصوصی"]:
 		var group_citizens = citizen_groups[group_name]
 		if group_citizens.is_empty():
 			continue
