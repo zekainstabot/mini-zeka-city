@@ -366,6 +366,11 @@ func _init():
 	satisfaction_threshold_game.state.citizens.resize(15)
 	satisfaction_threshold_game._update_city_services([])
 	assert(int(satisfaction_threshold_game.state.satisfaction) != 77)
+	assert(CityServicesSystemScript._get_homeless_satisfaction_penalty(14, 14) == 0, "Housing pressure must not alter tutorial-phase satisfaction before 15 residents")
+	assert(CityServicesSystemScript._get_homeless_satisfaction_penalty(15, 0) == 0, "A fully housed city must have no homelessness penalty")
+	assert(CityServicesSystemScript._get_homeless_satisfaction_penalty(15, 5) == 5, "Homeless residents must proportionally reduce effective satisfaction")
+	assert(CityServicesSystemScript._get_homeless_satisfaction_penalty(15, 15) == 15, "The homelessness penalty must be bounded at 15 points")
+	assert(CityServicesSystemScript._get_homeless_satisfaction_penalty(100, 100) == 15, "Large housing crises must not apply an unbounded satisfaction penalty")
 
 	var profit_game = EngineScript.new()
 	profit_game.new_game()

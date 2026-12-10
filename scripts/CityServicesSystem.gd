@@ -164,6 +164,17 @@ static func _get_service_capacity(engine, need_id):
 	var state = engine.state
 	return int(engine._calculate_district_service_coverage(str(need_id)).get("total_served", 0))
 
+static func _get_homeless_satisfaction_penalty(population, homeless_count):
+	var residents = max(0, int(population))
+	if residents < 15:
+		return 0
+	var homeless = clamp(int(homeless_count), 0, residents)
+	if homeless <= 0:
+		return 0
+	# Housing insecurity affects civic satisfaction, with a bounded citywide penalty.
+	return min(15, int(ceil(float(homeless) * 15.0 / float(residents))))
+
+
 static func _update_city_services(engine, report, apply_beginner_support=false):
 	var state = engine.state
 	engine._ensure_building_locations()
@@ -250,15 +261,20 @@ static func _update_city_services(engine, report, apply_beginner_support=false):
 	state["district_service_coverage"] = district_status
 	var average = int(round(float(total_need) / float(need_ids.size())))
 	# A city is too small to produce a meaningful satisfaction score before it has 15 residents.
-	# Keep the starting value stable during the tutorial phase; service needs may still evolve.
-	if int(state.get("population", 0)) >= 15:
-		state.satisfaction = average
-	if average < 30:
+	# Once the city is established, homelessness adds a separate, bounded civic penalty.
+	var homeless_count = engine.get_homeless_count()
+	var housing_penalty = _get_homeless_satisfaction_penalty(population, homeless_count)
+	var effective_average = max(0, average - housing_penalty)
+	if population >= 15:
+		state.satisfaction = effective_average
+	if effective_average < 30:
 		state.reputation = max(0, int(state.reputation) - 2)
-	elif average < 45:
+	elif effective_average < 45:
 		state.reputation = max(0, int(state.reputation) - 1)
-	elif average >= 80:
+	elif effective_average >= 80:
 		state.reputation = min(100, int(state.reputation) + 1)
+	if housing_penalty > 0:
+		report.append("🏠 %d شهروند بی‌خانمان هستند؛ کمبود مسکن %d واحد از رضایت مؤثر شهر کاسته است. ساخت خانهٔ متصل را در اولویت بگذار." % [homeless_count, housing_penalty])
 	var names = {"food":"خوراک","water":"آب","power":"برق","health":"سلامت","education":"آموزش","safety":"امنیت","leisure":"تفریح","sanitation":"بهداشت"}
 	var summaries = []
 	var citizen_problems = []
