@@ -876,8 +876,21 @@ func _init():
 	assert(int(shortage_result.food_units) == 1)
 	assert(int(shortage_result.food_shortage) == 1)
 	assert(int(food_shortage_game.state.needs.food) < 60)
-	assert(int(food_shortage_game.state.satisfaction) == 70)
+	assert(int(food_shortage_game.state.satisfaction) == 70, "Food purchases must not apply a second satisfaction penalty outside the service score")
 	assert(not shortage_report.is_empty())
+	# Festival satisfaction bonuses must be applied after service recalculation and respect the 15-resident gate.
+	var festival_gate_game = EngineScript.new()
+	festival_gate_game.new_game()
+	festival_gate_game.state.population = 14
+	festival_gate_game.state.satisfaction = 70
+	CityEconomySystemScript._apply_daily_satisfaction_modifiers(festival_gate_game, {"id":"festival_week"})
+	assert(int(festival_gate_game.state.satisfaction) == 70, "Festival bonus must wait for 15 residents")
+	festival_gate_game.state.population = 15
+	CityEconomySystemScript._apply_daily_satisfaction_modifiers(festival_gate_game, {"id":"festival_week"})
+	assert(int(festival_gate_game.state.satisfaction) == 71, "Festival bonus must apply after the service score is finalized")
+	festival_gate_game.state.satisfaction = 100
+	CityEconomySystemScript._apply_daily_satisfaction_modifiers(festival_gate_game, {"id":"festival_week"})
+	assert(int(festival_gate_game.state.satisfaction) == 100, "Festival bonus must not exceed the satisfaction cap")
 
 	# Even with food in storage, having no staffed food shop leaves citizens underserved.
 	var no_food_shop_game = EngineScript.new()

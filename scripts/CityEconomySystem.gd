@@ -198,8 +198,6 @@ static func end_day(engine, is_offline=false, persist=true):
 		var weekly_business_bonus = int(round(float(business_income_total) * 0.10))
 		income += weekly_business_bonus
 		report.append("هفته رونق بازار: %d سکه درآمد اضافه از کسب‌وکارها." % weekly_business_bonus)
-	if str(weekly_event.get("id", "")) == "festival_week" and int(state.get("population", 0)) >= 15:
-		state["satisfaction"] = int(clamp(int(state.get("satisfaction", 50)) + 1, 0, 100))
 	# Warehouse stock is changed only by player actions and normal production.
 	# No automatic buy/sell thresholds run at day end.
 	var storage_rule_cashflow = 0
@@ -277,6 +275,8 @@ static func end_day(engine, is_offline=false, persist=true):
 			else:
 				report.append("مهلت بازسازی بانک مرکزی تمام شد؛ ظرفیت عادی خزانه فعال شد.")
 	engine._update_city_services(report, true)
+	# Apply event bonuses after service recalculation so the authoritative score does not overwrite them.
+	_apply_daily_satisfaction_modifiers(engine, weekly_event)
 	engine._process_city_event(report)
 	engine._process_resident_requests(report)
 	engine._advance_rival_cities(report)
@@ -360,6 +360,16 @@ static func _apply_citizen_payday(engine, citizen, payment):
 	citizen["last_savings_deposit"] = deposit
 	return citizen
 
+static func _apply_daily_satisfaction_modifiers(engine, weekly_event):
+	var state = engine.state
+	if int(state.get("population", 0)) < 15:
+		return
+	var satisfaction = int(state.get("satisfaction", 50))
+	if str(weekly_event.get("id", "")) == "festival_week":
+		satisfaction += 1
+	state["satisfaction"] = int(clamp(satisfaction, 0, 100))
+
+
 static func _process_citizen_purchases(engine, report):
 	var state = engine.state
 	var shops = []
@@ -434,9 +444,6 @@ static func _process_citizen_purchases(engine, report):
 	if requested_food_units > 0 and shortage_ratio > 0.0:
 		var food_penalty = max(1, int(ceil(shortage_ratio * 6.0)))
 		state.needs.food = int(clamp(food_need - food_penalty, 0, 100))
-		if int(state.get("population", 0)) >= 15:
-			var satisfaction_penalty = max(1, int(ceil(shortage_ratio * 2.0)))
-			state.satisfaction = int(clamp(int(state.get("satisfaction", 50)) - satisfaction_penalty, 0, 100))
 		report.append("کمبود خوراک: %d از %d واحد تقاضای روزانه تأمین نشد؛ شاخص خوراک کاهش یافت." % [unmet_food_units, requested_food_units])
 	elif requested_food_units > 0 and food_units >= requested_food_units:
 		state.needs.food = int(clamp(food_need + 1, 0, 100))
