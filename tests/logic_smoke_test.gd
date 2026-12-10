@@ -29,6 +29,10 @@ const MissionSystemScript = preload("res://scripts/MissionSystem.gd")
 func _init():
 	var game = EngineScript.new()
 	game.new_game()
+	game.state["districts"] = [{"id":"A1","name":"نیاوران"},{"id":"A2","name":"محله A2"}]
+	assert(game.get_district_display_name("A1") == "نیاوران", "District IDs must resolve to their player-facing names")
+	assert(game.get_district_display_name("A2") == "محله بدون نام", "Legacy placeholder district labels must never expose internal IDs")
+	assert(game.get_district_display_name("missing") == "محله ثبت‌نشده", "Unknown district IDs must use a safe display label")
 	# Offline income claims must be partial-safe, retryable, and idempotent.
 	var offline_claim = DummyOfflineIncomeEngine.new()
 	offline_claim.state.pending_offline_income = 1000

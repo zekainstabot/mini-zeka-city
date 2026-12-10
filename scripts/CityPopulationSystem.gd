@@ -612,6 +612,17 @@ static func _district_letter(engine, index):
 		value = int((value - 1) / 26)
 	return result
 
+static func get_district_display_name(engine, district_id):
+	var target_id = str(district_id)
+	for district in engine.state.get("districts", []):
+		if str(district.get("id", "")) != target_id:
+			continue
+		var district_name = str(district.get("name", "")).strip_edges()
+		if not district_name.is_empty() and not district_name.begins_with("محله "):
+			return district_name
+		return "محله بدون نام"
+	return "محله ثبت‌نشده"
+
 static func _find_district_index(engine, district_id):
 	var state = engine.state
 	for i in range(state.get("districts", []).size()):

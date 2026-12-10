@@ -293,7 +293,7 @@ static func _make_district_block(owner, district, index):
 	heading.add_child(pin)
 
 	var title_button = Button.new()
-	title_button.text = owner.PersianText.reshaper(str(district.get("name", "محله " + district_id)))
+	title_button.text = owner.PersianText.reshaper(owner.game.get_district_display_name(district_id))
 	title_button.flat = true
 	title_button.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	title_button.alignment = HORIZONTAL_ALIGNMENT_RIGHT
@@ -1262,7 +1262,7 @@ static func _add_building_details(owner, building):
 	title.add_theme_color_override("font_color", Color("#f8fafc"))
 	body.add_child(title)
 
-	_add_detail_line(owner, body, "محله", str(building.get("district_id", "—")))
+	_add_detail_line(owner, body, "محله", owner.game.get_district_display_name(str(building.get("district_id", ""))))
 	_add_detail_line(owner, body, "وضعیت", status)
 
 	if status == "در حال ساخت":

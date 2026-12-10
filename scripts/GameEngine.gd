@@ -1004,6 +1004,10 @@ func _district_letter(index):
 	return CityPopulationSystem._district_letter(self, index)
 
 
+func get_district_display_name(district_id):
+	return CityPopulationSystem.get_district_display_name(self, district_id)
+
+
 func _find_district_index(district_id):
 	return CityPopulationSystem._find_district_index(self, district_id)
 

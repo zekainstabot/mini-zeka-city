@@ -101,7 +101,7 @@ static func build(owner, s):
 				if has_valid_home:
 					var home_building = s.buildings[home_index]
 					var home_definition = owner.game.BUILDINGS.get(str(home_building.get("id", "")), {})
-					residence_label = str(home_definition.get("name", "خانه")) + " | محله " + str(home_building.get("district_name", home_building.get("district_id", "نامشخص")))
+					residence_label = str(home_definition.get("name", "خانه")) + " | " + owner.game.get_district_display_name(str(home_building.get("district_id", "")))
 				owner._add_label("شهروند %s — %s | سکونت: %s | کیف پول: %d سکه | زمین خصوصی: %d قطعه" % [str(citizen.id),citizen_role,residence_label,int(citizen.get("wallet",0)),int(citizen.get("private_land",0))])
 				if not has_valid_home:
 					var personal_homeless_days = max(0, int(citizen.get("homeless_days", 0)))
