@@ -1096,6 +1096,33 @@ func _init():
 	assert(int(restored_housing_game.state.citizens[2].get("home_building_index", -1)) >= 0)
 	assert(int(restored_housing_game.state.population) == 3, "Save normalization must not duplicate or remove residents")
 
+	# A housing crisis must never remove a housed resident, even if the homeless resident is employed.
+	var protected_housing_game = EngineScript.new()
+	protected_housing_game.new_game()
+	protected_housing_game.state.districts = [{"id":"A1","name":"آزمایش","residential_count":2,"service_count":0,"commercial_count":0}]
+	protected_housing_game.state.district_road_cells = {"A1":[0, 1, 2]}
+	protected_housing_game.state.buildings = [
+		{"id":"small_house","workers":0,"balance":0,"zone":"district","district_id":"A1","plot_index":-1},
+		{"id":"small_house","workers":0,"balance":0,"zone":"district","district_id":"A1","plot_index":8}
+	]
+	protected_housing_game.state.population = 3
+	protected_housing_game._sync_population()
+	protected_housing_game._sync_citizen_housing()
+	for protected_citizen in protected_housing_game.state.citizens:
+		protected_citizen["job"] = "کارمند"
+		protected_citizen["job_building_index"] = 4
+	# Put the homeless resident first and housed residents last to catch unsafe fallback selection.
+	var homeless_record = protected_housing_game.state.citizens[2]
+	protected_housing_game.state.citizens = [homeless_record, protected_housing_game.state.citizens[0], protected_housing_game.state.citizens[1]]
+	assert(int(protected_housing_game.state.citizens[0].get("home_building_index", -1)) < 0)
+	assert(int(protected_housing_game.state.citizens[2].get("home_building_index", -1)) >= 0)
+	for grace_day in range(3):
+		protected_housing_game._process_homeless_departures([])
+	assert(int(protected_housing_game.state.population) == 2)
+	assert(int(protected_housing_game.state.citizens[0].get("id", 0)) != int(homeless_record.get("id", 0)))
+	for protected_citizen in protected_housing_game.state.citizens:
+		assert(int(protected_citizen.get("home_building_index", -1)) >= 0, "Housed citizens must not leave because another resident is homeless")
+
 	# Unhoused residents receive a two-day grace period, then leave gradually.
 	var homeless_game = EngineScript.new()
 	homeless_game.new_game()
