@@ -1114,6 +1114,34 @@ func _init():
 	assert(int(district_rehousing_game.state.citizens[1].get("home_building_index", -1)) == 1, "A2 resident must keep their existing home")
 	assert(int(district_rehousing_game.state.population) == 2)
 
+	# District population totals must match housed residents after cross-district rehousing.
+	var district_population_game = EngineScript.new()
+	district_population_game.new_game()
+	district_population_game.state.districts = [
+		{"id":"A1","name":"محله اول","residential_count":2,"service_count":0,"commercial_count":0},
+		{"id":"A2","name":"محله دوم","residential_count":1,"service_count":0,"commercial_count":0}
+	]
+	district_population_game.state.district_road_cells = {"A1":[0,1,2],"A2":[0,1,2]}
+	district_population_game.state.buildings = [
+		{"id":"small_house","zone":"district","district_id":"A1","district_name":"محله اول","plot_index":-1},
+		{"id":"small_house","zone":"district","district_id":"A2","district_name":"محله دوم","plot_index":8},
+		{"id":"small_house","zone":"district","district_id":"A1","district_name":"محله اول","plot_index":-1}
+	]
+	district_population_game.state.population = 3
+	district_population_game.state.citizens = [
+		{"id":41,"home_building_index":0,"home_district_id":"A1"},
+		{"id":42,"home_building_index":1,"home_district_id":"A2"},
+		{"id":43,"home_building_index":-1,"home_district_id":""}
+	]
+	var rehoused_district_counts = district_population_game._get_district_population()
+	assert(int(rehoused_district_counts.get("A1", 0)) == 2, "District statistics must include residents rehoused into A1")
+	assert(int(rehoused_district_counts.get("A2", 0)) == 0, "A disconnected home must not contribute residents to A2")
+	assert(int(district_population_game.get_homeless_count()) == 1, "The remaining resident without connected housing must be counted as homeless")
+	var district_housed_total = 0
+	for district_count in rehoused_district_counts.values():
+		district_housed_total += int(district_count)
+	assert(district_housed_total + int(district_population_game.get_homeless_count()) == int(district_population_game.state.population), "District residents plus homeless residents must equal total city population")
+
 	# Housing assignments survive JSON save/load normalization without stale building indices.
 	var housing_save_game = EngineScript.new()
 	housing_save_game.new_game()
