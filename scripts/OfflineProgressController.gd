@@ -2,7 +2,7 @@ extends RefCounted
 
 # Offline simulation, welcome-back summary, and deferred income collection.
 
-static func _apply_offline_progress(owner):
+static func _apply_offline_progress(owner, show_progress=true):
 	# Keep offline digest keys initialized even when no full offline day elapsed.
 	owner.game.state["pending_offline_digest"] = owner.game.state.get("pending_offline_digest", [])
 	var now = Time.get_unix_time_from_system()
@@ -24,8 +24,9 @@ static func _apply_offline_progress(owner):
 			if clean_line != "" and (clean_line.find("رویداد") >= 0 or clean_line.find("تصمیم") >= 0 or clean_line.find("رقبا") >= 0 or clean_line.find("درخواست") >= 0 or clean_line.find("تبریک") >= 0 or clean_line.find("تولید") >= 0):
 				owner.game.state["pending_offline_digest"].append(clean_line)
 		# Yield between simulated days so the loading screen can keep rendering.
-		var progress_value = 63 + int(round(float(day_index + 1) / float(max(1, offline_days)) * 10.0))
-		owner._set_startup_progress(progress_value, "شبیه‌سازی روزهای گذشته: %d از %d" % [day_index + 1, offline_days])
+		if bool(show_progress):
+			var progress_value = 63 + int(round(float(day_index + 1) / float(max(1, offline_days)) * 10.0))
+			owner._set_startup_progress(progress_value, "شبیه‌سازی روزهای گذشته: %d از %d" % [day_index + 1, offline_days])
 		await owner.get_tree().process_frame
 	# Always yield once, including a first launch with no offline days, so the
 	# startup coroutine completes predictably in headless and mobile runtimes.

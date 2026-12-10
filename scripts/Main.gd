@@ -70,6 +70,9 @@ var construction_capacity_button = null
 var construction_details_layer = null
 var construction_time_labels = []
 var game_paused = false
+var application_resume_pending = false
+var application_resume_in_progress = false
+var application_resume_previous_paused = false
 var menu_panel = null
 var menu_overlay = null
 var game_scroll_container = null
@@ -338,14 +341,44 @@ func _claim_offline_income():
 	return OfflineProgressController._claim_offline_income(self)
 
 
+func _save_runtime_state():
+	if game == null:
+		return false
+	game.state["clock_last_unix"] = Time.get_unix_time_from_system()
+	game.state["clock_cycle_seconds"] = int(clock_cycle_seconds)
+	return game.save_game()
+
+
+func _resume_from_background():
+	if game == null or application_resume_in_progress:
+		return
+	application_resume_in_progress = true
+	application_resume_previous_paused = game_paused
+	game_paused = true
+	# Apply elapsed real time since Android suspended the app. Do not touch the
+	# startup loading indicator while resuming an already-running game.
+	await OfflineProgressController._apply_offline_progress(self, false)
+	if bool(game.state.get("pending_offline_summary_ready", false)):
+		_show_offline_summary()
+	_update_day_night_hud()
+	game_paused = application_resume_previous_paused
+	application_resume_in_progress = false
+
+
 func _notification(what):
 	if what == NOTIFICATION_WM_GO_BACK_REQUEST and game != null:
 		_handle_device_back()
 		return
+	if what == NOTIFICATION_APPLICATION_PAUSED and game != null:
+		application_resume_pending = true
+		_save_runtime_state()
+		return
+	if what == NOTIFICATION_APPLICATION_RESUMED and game != null and application_resume_pending:
+		application_resume_pending = false
+		call_deferred("_resume_from_background")
+		return
 	if what == NOTIFICATION_WM_CLOSE_REQUEST and game != null:
-		game.state["clock_last_unix"] = Time.get_unix_time_from_system()
-		game.state["clock_cycle_seconds"] = int(clock_cycle_seconds)
-		game.save_game()
+		_save_runtime_state()
 
 func _ready():
 	# Apply centered text to every Button in the scene tree, now and whenever
