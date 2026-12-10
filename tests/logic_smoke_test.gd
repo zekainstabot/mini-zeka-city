@@ -33,6 +33,9 @@ func _init():
 	assert(game.get_district_display_name("A1") == "نیاوران", "District IDs must resolve to their player-facing names")
 	assert(game.get_district_display_name("A2") == "محله بدون نام", "Legacy placeholder district labels must never expose internal IDs")
 	assert(game.get_district_display_name("missing") == "محله ثبت‌نشده", "Unknown district IDs must use a safe display label")
+	game.state["constructions"] = [{"id":"small_house","finish_at":Time.get_unix_time_from_system()+3600,"zone":"district","district_id":"A1","district_name":"محله A1"}]
+	var visible_construction = CityConstructionSystemScript.get_construction_status(game)
+	assert(visible_construction.size() == 1 and str(visible_construction[0].district_name) == "نیاوران", "Construction status must resolve legacy district IDs to the real neighborhood name")
 	# Offline income claims must be partial-safe, retryable, and idempotent.
 	var offline_claim = DummyOfflineIncomeEngine.new()
 	offline_claim.state.pending_offline_income = 1000

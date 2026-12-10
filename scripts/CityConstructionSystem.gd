@@ -226,7 +226,7 @@ static func build(engine, id, preferred_district_id = "", preferred_plot_index =
 	var location = engine._assign_building_location(id, preferred_district_id)
 	if location.is_empty():
 		return {"ok":false,"message":"محل مناسبی برای ساخت این ساختمان پیدا نشد."}
-	var location_label = str(location.get("district_name", "منطقه صنعتی خارج شهر"))
+	var location_label = _get_construction_location_name(engine, location)
 	var earned_xp = engine._building_xp_reward(data)
 	var xp_message = engine._award_xp(earned_xp)
 	if construction_times.has(id):
@@ -253,6 +253,12 @@ static func build(engine, id, preferred_district_id = "", preferred_plot_index =
 			resident_message = " %d درخواست مهاجرت ثبت شد؛ از بخش شهروندان بررسی‌شان کن." % new_citizen_requests
 	return {"ok":true,"message":data.name+" با موفقیت در %s ساخته شد. +%d تجربه. %s%s" % [location_label,earned_xp,xp_message,resident_message]}
 
+static func _get_construction_location_name(engine, location):
+	if str(location.get("zone", "district")) == "industrial":
+		var industrial_name = str(location.get("district_name", "")).strip_edges()
+		return industrial_name if not industrial_name.is_empty() else "منطقه صنعتی خارج شهر"
+	return engine.get_district_display_name(str(location.get("district_id", "")))
+
 static func process_constructions(engine):
 	var state = engine.state
 	var now = Time.get_unix_time_from_system()
@@ -271,7 +277,7 @@ static func process_constructions(engine):
 				engine._register_mine(new_index, id)
 			if id == "central_bank":
 				state.central_bank_rebuild_days_left = 0
-			completed.append(str(engine.BUILDINGS[id].name)+" ("+str(construction.get("district_name","منطقه صنعتی خارج شهر"))+")")
+			completed.append(str(engine.BUILDINGS[id].name)+" ("+_get_construction_location_name(engine, construction)+")")
 			completed_building_ids.append(id)
 	state["constructions"] = remaining
 	if completed.size() > 0:
@@ -304,7 +310,7 @@ static func get_construction_status(engine):
 		var id = str(construction.get("id", ""))
 		if not engine.BUILDINGS.has(id):
 			continue
-		result.append({"construction_index":construction_index,"id":id,"name":str(engine.BUILDINGS[id].name),"remaining":max(0,int(construction.get("finish_at",0))-now),"district_name":str(construction.get("district_name","منطقه صنعتی خارج شهر")),"cost":int(engine.BUILDINGS[id].get("cost",0))})
+		result.append({"construction_index":construction_index,"id":id,"name":str(engine.BUILDINGS[id].name),"remaining":max(0,int(construction.get("finish_at",0))-now),"district_name":_get_construction_location_name(engine, construction),"cost":int(engine.BUILDINGS[id].get("cost",0))})
 	return result
 
 static func speed_up_construction(engine, construction_index):
