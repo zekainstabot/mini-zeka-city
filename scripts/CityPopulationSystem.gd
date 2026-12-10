@@ -520,6 +520,8 @@ static func process_homeless_departures(engine, report):
 	for departure_number in range(departures):
 		var departure_index = -1
 		# Prefer unemployed residents, but only among those whose own grace period expired.
+		# Preserve the established newest-first departure order, but only
+		# choose from residents whose own grace period has expired.
 		for eligible_position in range(eligible_indices.size() - 1, -1, -1):
 			var citizen_index = int(eligible_indices[eligible_position])
 			if citizen_index < 0 or citizen_index >= state.citizens.size():
