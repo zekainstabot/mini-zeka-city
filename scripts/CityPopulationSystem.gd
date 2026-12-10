@@ -462,7 +462,13 @@ static func process_homeless_departures(engine, report):
 		state["homeless_days"] = 0
 		state["homeless_count_last_check"] = 0
 		return 0
+	var previous_homeless = int(state.get("homeless_count_last_check", homeless))
 	state["homeless_count_last_check"] = homeless
+	# A day that restores some housing pauses the city-wide departure cycle.
+	# Individual residents who remain homeless keep their own elapsed time.
+	if homeless < previous_homeless:
+		state["homeless_days"] = 0
+		return 0
 	var eligible_indices = []
 	var minimum_homeless_days = 999999
 	for citizen_index in range(state.citizens.size()):
