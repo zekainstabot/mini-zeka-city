@@ -9,6 +9,7 @@ const CityRoadNetworkScript = preload("res://scripts/CityRoadNetwork.gd")
 const MapPageScript = preload("res://scripts/MapPage.gd")
 const CityConstructionSystemScript = preload("res://scripts/CityConstructionSystem.gd")
 const CityServicesSystemScript = preload("res://scripts/CityServicesSystem.gd")
+const CityPopulationSystemScript = preload("res://scripts/CityPopulationSystem.gd")
 
 class DummyMapOwner extends RefCounted:
 	var game
@@ -1576,6 +1577,36 @@ func _init():
 	for plot_index in range(50):
 		full_district_roads.append({"x":plot_index % 5,"y":int(plot_index / 5)})
 	assert(not CityRoadNetworkScript.can_place_road({"x":4,"y":9}, [], full_district_roads))
+
+
+	# A resident leaving the city must not leave orphaned private businesses,
+	# stale civic requests, or employees assigned to a closed company.
+	var departed_owner_game = EngineScript.new()
+	departed_owner_game.new_game()
+	departed_owner_game.state.buildings = [{"id":"office","workers":0,"balance":0,"municipal_owned":true,"rented_to":88,"rent_until_day":20,"rent_per_day":15}]
+	departed_owner_game.state.private_businesses = [
+		{"id":88,"owner_citizen_id":77,"building_id":"office","rented_municipal":true,"building_index":0},
+		{"id":89,"owner_citizen_id":66,"building_id":"bakery","rented_municipal":false}
+	]
+	departed_owner_game.state.business_requests = [
+		{"id":1,"citizen_id":77,"type":"permit"},
+		{"id":2,"citizen_id":66,"type":"permit"},
+		{"id":3,"citizen_id":66,"business_id":88,"type":"public_project"}
+	]
+	departed_owner_game.state.citizens = [
+		{"id":66,"private_job_id":88},
+		{"id":77,"private_business_id":88}
+	]
+	var departure_cleanup_report = []
+	CityPopulationSystemScript._cleanup_departed_citizen_economy(departed_owner_game, 77, departure_cleanup_report)
+	assert(departed_owner_game.state.private_businesses.size() == 1, "A departed owner’s business must close without affecting other owners")
+	assert(int(departed_owner_game.state.private_businesses[0].get("id", 0)) == 89)
+	assert(int(departed_owner_game.state.buildings[0].get("rented_to", -1)) == 0, "A closed municipal rental must be released")
+	assert(int(departed_owner_game.state.buildings[0].get("rent_until_day", -1)) == 0)
+	assert(departed_owner_game.state.business_requests.size() == 1, "Requests tied to the departed citizen or closed business must be removed")
+	assert(int(departed_owner_game.state.business_requests[0].get("citizen_id", 0)) == 66)
+	assert(int(departed_owner_game.state.citizens[0].get("private_job_id", 0)) == 0, "Employees must be released when their employer closes")
+	assert(departed_owner_game.state.citizens[1].get("private_business_id", 0) == 88, "Cleanup must not mutate unrelated citizens")
 
 	print("Mini ZekaCity logic smoke tests passed.")
 	quit()
