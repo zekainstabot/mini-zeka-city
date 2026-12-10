@@ -393,16 +393,30 @@ static func process_homeless_departures(engine, report):
 		return 0
 	# After the grace period, 10% of unhoused residents (at least one) leave each game day.
 	var departures = min(homeless, max(1, int(ceil(float(homeless) * 0.10))))
-	state.population = max(0, int(state.population) - departures)
-	for citizen_index in range(departures):
+	# Prefer residents without a job so a housing crisis does not needlessly
+	# remove active workers while unemployed residents are still available.
+	var actual_departures = 0
+	for departure_number in range(departures):
 		if state.citizens.is_empty():
 			break
-		state.citizens.pop_back()
+		var departure_index = state.citizens.size() - 1
+		for citizen_index in range(state.citizens.size() - 1, -1, -1):
+			var citizen = state.citizens[citizen_index]
+			var has_public_job = int(citizen.get("job_building_index", -1)) >= 0
+			var has_private_job = int(citizen.get("private_job_id", 0)) > 0
+			var has_legacy_job = str(citizen.get("job", "")) != ""
+			if not has_public_job and not has_private_job and not has_legacy_job:
+				departure_index = citizen_index
+				break
+		state.citizens.remove_at(departure_index)
+		actual_departures += 1
+	state.population = max(0, int(state.population) - actual_departures)
 	engine.assign_jobs()
-	report.append("%d شهروند به‌دلیل کمبود مسکن و پس از %d روز بی‌خانمانی، شهر را ترک کردند." % [departures, homeless_days])
+	if actual_departures > 0:
+		report.append("%d شهروند به‌دلیل کمبود مسکن و پس از %d روز بی‌خانمانی، شهر را ترک کردند." % [actual_departures, homeless_days])
 	if get_homeless_count(engine) <= 0:
 		state["homeless_days"] = 0
-	return departures
+	return actual_departures
 
 
 static func get_housing_capacity(engine):

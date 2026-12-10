@@ -1031,6 +1031,10 @@ func _init():
 	homeless_game.state.district_road_cells = {"A1":[0, 1, 2]}
 	homeless_game.state.population = 5
 	homeless_game._sync_population()
+	# Two unemployed residents are selected before the three active workers.
+	for citizen_index in range(3):
+		homeless_game.state.citizens[citizen_index]["job"] = "کارمند"
+		homeless_game.state.citizens[citizen_index]["job_building_index"] = 7
 	assert(homeless_game.get_housing_capacity() == 0)
 	assert(homeless_game.get_homeless_count() == 5)
 	var homeless_day_one = []
@@ -1041,6 +1045,10 @@ func _init():
 	assert(homeless_game._process_homeless_departures(homeless_day_three) == 1)
 	assert(int(homeless_game.state.population) == 4)
 	assert(homeless_game.state.citizens.size() == 4)
+	assert(int(homeless_game.state.citizens[0].get("id", 0)) == 1)
+	assert(int(homeless_game.state.citizens[1].get("id", 0)) == 2)
+	assert(int(homeless_game.state.citizens[2].get("id", 0)) == 3)
+	assert(not homeless_game.state.citizens.any(func(citizen): return int(citizen.get("id", 0)) == 5))
 	assert(homeless_game.get_homeless_count() == 4)
 	assert(not homeless_day_three.is_empty())
 	# Restoring a connected house stops departures and clears the homelessness timer.
