@@ -1037,7 +1037,8 @@ func get_building_count(id):
 func get_employed_count():
 	var count = 0
 	for citizen in state.citizens:
-		if str(citizen.get("job", "")) != "" or int(citizen.get("private_job_id", 0)) > 0:
+		# Owners actively operating a private business are employed too.
+		if str(citizen.get("job", "")) != "" or int(citizen.get("private_job_id", 0)) > 0 or int(citizen.get("private_business_id", 0)) > 0:
 			count += 1
 	return count
 

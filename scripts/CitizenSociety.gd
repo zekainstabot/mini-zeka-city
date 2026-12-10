@@ -560,7 +560,7 @@ func _process_citizen_bank_loans(engine, citizen, report, summary):
 			loan["missed_days"] = int(loan.get("missed_days", 0)) + 1
 		loans[loan_index] = loan
 	citizen["bank_loans"] = loans
-	var employed = str(citizen.get("job", "")) != "" or int(citizen.get("private_job_id", 0)) > 0
+	var employed = str(citizen.get("job", "")) != "" or int(citizen.get("private_job_id", 0)) > 0 or int(citizen.get("private_business_id", 0)) > 0
 	var day = int(engine.state.get("day", 1))
 	var last_loan_day = int(citizen.get("last_bank_loan_day", 0))
 	if engine.has_central_bank() and employed and active_count < 2 and int(citizen.get("wallet", 0)) <= 150 and day - last_loan_day >= 5 and engine.get_available_money() >= 500:

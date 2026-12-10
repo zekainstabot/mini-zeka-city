@@ -861,6 +861,40 @@ func _init():
 	assert(str(industrial_placement_game.state.constructions[0].get("district_id","")) == "")
 	assert(str(industrial_placement_game.state.buildings[-1].get("zone","")) == "district")
 
+	# Population reconciliation repairs malformed legacy records and duplicate IDs safely.
+	var citizen_repair_game = EngineScript.new()
+	citizen_repair_game.new_game()
+	citizen_repair_game.state.population = 3
+	citizen_repair_game.state.citizens = [
+		{"id":44,"wallet":321},
+		"invalid citizen record",
+		{"id":44,"wallet":654},
+		{"wallet":987}
+	]
+	citizen_repair_game._sync_population()
+	assert(citizen_repair_game.state.population == 3)
+	assert(citizen_repair_game.state.citizens.size() == 3)
+	var repaired_ids = {}
+	for repaired_citizen in citizen_repair_game.state.citizens:
+		var repaired_id = int(repaired_citizen.get("id", 0))
+		assert(repaired_id > 0 and not repaired_ids.has(repaired_id), "Every resident must have a unique positive ID")
+		repaired_ids[repaired_id] = true
+	assert(int(citizen_repair_game.state.citizens[0].wallet) == 321)
+	assert(int(citizen_repair_game.state.citizens[1].wallet) == 654)
+	assert(int(citizen_repair_game.state.citizens[2].wallet) == 987)
+
+	# Private business owners count as employed rather than appearing in both owner and unemployed totals.
+	var employment_count_game = EngineScript.new()
+	employment_count_game.new_game()
+	employment_count_game.state.population = 3
+	employment_count_game.state.citizens = [
+		{"id":1,"job":"farm"},
+		{"id":2,"private_job_id":12},
+		{"id":3,"private_business_id":12}
+	]
+	assert(employment_count_game.get_employed_count() == 3)
+	assert(employment_count_game.get_unemployed_count() == 0)
+
 	# Citizens independently select roles that fit their personal career interests.
 	var independent_jobs_game = EngineScript.new()
 	independent_jobs_game.new_game()

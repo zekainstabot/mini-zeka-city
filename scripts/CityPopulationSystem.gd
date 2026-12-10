@@ -227,6 +227,30 @@ static func _pick_unused_district_name(used_names):
 static func _sync_population(engine):
 	var state = engine.state
 	# Citizen records are the source of truth for individual residents.
+	# Discard only malformed non-dictionary entries; preserve every valid record.
+	var valid_citizens = []
+	for citizen in state.get("citizens", []):
+		if typeof(citizen) == TYPE_DICTIONARY:
+			valid_citizens.append(citizen)
+	state["citizens"] = valid_citizens
+	# Repair missing or duplicate legacy IDs without changing valid citizen data.
+	var used_ids = {}
+	var next_id = 1
+	for citizen in state.citizens:
+		var citizen_id = int(citizen.get("id", 0))
+		if citizen_id > 0:
+			next_id = max(next_id, citizen_id + 1)
+	for citizen_index in range(state.citizens.size()):
+		var citizen = state.citizens[citizen_index]
+		var citizen_id = int(citizen.get("id", 0))
+		if citizen_id <= 0 or used_ids.has(citizen_id):
+			while used_ids.has(next_id):
+				next_id += 1
+			citizen_id = next_id
+			next_id += 1
+			citizen["id"] = citizen_id
+		used_ids[citizen_id] = true
+		state.citizens[citizen_index] = citizen
 	# Never erase a resident merely to repair a stale, lower population counter.
 	state.population = max(0, int(state.get("population", 0)))
 	if state.citizens.size() > state.population:
