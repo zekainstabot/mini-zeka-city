@@ -1621,6 +1621,56 @@ func _init():
 	assert(int(departed_owner_game.state.citizens[0].get("private_job_id", 0)) == 0, "Employees must be released when their employer closes")
 	assert(departed_owner_game.state.citizens[1].get("private_business_id", 0) == 88, "Cleanup must not mutate unrelated citizens")
 
+	# Household hardship accumulates gradually, while financially stable residents recover.
+	var household_welfare_game = EngineScript.new()
+	household_welfare_game.new_game()
+	household_welfare_game.state.population = 2
+	household_welfare_game.state.citizens = [
+		{"id":801,"wallet":10,"savings":0,"wage_arrears":0,"financial_strain_days":5,"poverty_days":0},
+		{"id":802,"wallet":200,"savings":100,"wage_arrears":0,"financial_strain_days":4,"poverty_days":0}
+	]
+	var household_welfare_report = []
+	var household_welfare = CitizenSocietyScript.new()._process_household_welfare(household_welfare_game, household_welfare_report)
+	assert(int(household_welfare_game.state.citizens[0].get("poverty_days", 0)) == 1, "A household with almost no cash and prolonged strain must enter tracked poverty")
+	assert(int(household_welfare_game.state.citizens[1].get("financial_strain_days", -1)) == 2, "A household with sufficient cash must gradually recover from financial strain")
+	assert(int(household_welfare.get("households_in_poverty", 0)) == 1)
+	assert(int(household_welfare.get("households_in_strain", 0)) == 1)
+
+	# Poverty migration requires seven days of severe hardship and is capped at 2% daily.
+	var poverty_migration_game = EngineScript.new()
+	poverty_migration_game.new_game()
+	poverty_migration_game.state.population = 101
+	poverty_migration_game.state.citizens = []
+	for poverty_citizen_id in range(1, 101):
+		poverty_migration_game.state.citizens.append({
+			"id":poverty_citizen_id,
+			"wallet":0,
+			"savings":0,
+			"poverty_days":7,
+			"household_cash_last_check":0,
+			"job":"",
+			"job_building_index":-1
+		})
+	poverty_migration_game.state.citizens.append({
+		"id":101,
+		"wallet":500,
+		"savings":100,
+		"poverty_days":20,
+		"household_cash_last_check":600,
+		"job":"",
+		"job_building_index":-1
+	})
+	var poverty_migration_report = []
+	var poverty_departures = CityPopulationSystemScript.process_poverty_departures(poverty_migration_game, poverty_migration_report)
+	assert(poverty_departures == 3, "Poverty migration must be gradual and capped at 2% of city population per day")
+	assert(int(poverty_migration_game.state.population) == 98)
+	var recovered_household_present = false
+	for poverty_remaining_citizen in poverty_migration_game.state.citizens:
+		if int(poverty_remaining_citizen.get("id", 0)) == 101:
+			recovered_household_present = true
+	assert(recovered_household_present, "A household that has recovered financially must not migrate because of stale poverty history")
+	assert(not poverty_migration_report.is_empty())
+
 	print("Mini ZekaCity logic smoke tests passed.")
 	quit()
 
