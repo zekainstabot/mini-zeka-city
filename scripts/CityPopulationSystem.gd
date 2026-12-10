@@ -393,25 +393,46 @@ static func sync_citizen_housing(engine):
 		var home_index = int(citizen.get("home_building_index", -1))
 		if remaining_capacity.has(home_index) and int(remaining_capacity[home_index]) > 0:
 			remaining_capacity[home_index] = int(remaining_capacity[home_index]) - 1
-			citizen["home_district_id"] = str(state.buildings[home_index].get("district_id", ""))
+			var current_district_id = str(state.buildings[home_index].get("district_id", ""))
+			citizen["home_district_id"] = current_district_id
+			citizen["preferred_home_district_id"] = current_district_id
 		else:
+			# Preserve the resident's previous district as a rehousing preference.
+			var previous_district_id = str(citizen.get("home_district_id", citizen.get("preferred_home_district_id", "")))
+			if previous_district_id != "":
+				citizen["preferred_home_district_id"] = previous_district_id
 			citizen["home_building_index"] = -1
 			citizen["home_district_id"] = ""
 		state.citizens[citizen_index] = citizen
-	# Rehouse unassigned residents in any remaining connected capacity.
+	# Rehouse unassigned residents in their preferred district first, then use
+	# other connected capacity only when their original district has no vacancy.
 	for citizen_index in range(state.get("citizens", []).size()):
 		var citizen = state.citizens[citizen_index]
 		if typeof(citizen) != TYPE_DICTIONARY:
 			citizen = {}
 		if int(citizen.get("home_building_index", -1)) >= 0:
 			continue
-		for building_index in range(state.get("buildings", []).size()):
-			if not remaining_capacity.has(building_index) or int(remaining_capacity[building_index]) <= 0:
-				continue
-			remaining_capacity[building_index] = int(remaining_capacity[building_index]) - 1
-			citizen["home_building_index"] = building_index
-			citizen["home_district_id"] = str(state.buildings[building_index].get("district_id", ""))
-			break
+		var preferred_district_id = str(citizen.get("preferred_home_district_id", citizen.get("home_district_id", "")))
+		var assigned_building_index = -1
+		if preferred_district_id != "":
+			for building_index in range(state.get("buildings", []).size()):
+				if not remaining_capacity.has(building_index) or int(remaining_capacity[building_index]) <= 0:
+					continue
+				if str(state.buildings[building_index].get("district_id", "")) != preferred_district_id:
+					continue
+				assigned_building_index = building_index
+				break
+		if assigned_building_index < 0:
+			for building_index in range(state.get("buildings", []).size()):
+				if remaining_capacity.has(building_index) and int(remaining_capacity[building_index]) > 0:
+					assigned_building_index = building_index
+					break
+		if assigned_building_index >= 0:
+			remaining_capacity[assigned_building_index] = int(remaining_capacity[assigned_building_index]) - 1
+			var assigned_district_id = str(state.buildings[assigned_building_index].get("district_id", ""))
+			citizen["home_building_index"] = assigned_building_index
+			citizen["home_district_id"] = assigned_district_id
+			citizen["preferred_home_district_id"] = assigned_district_id
 		state.citizens[citizen_index] = citizen
 	var housed = 0
 	for citizen in state.get("citizens", []):
