@@ -56,13 +56,10 @@ static func build(owner, s):
 		owner._add_label("ظرفیت خانه‌ها پر است؛ برای جذب شهروند جدید خانه بساز.", 15)
 	elif int(s.reputation) < 25:
 		owner._add_label("اعتبار شهر باید حداقل ۲۵ باشد تا متقاضی جدید بیاید.", 15)
-	var citizen_groups = {"بیکاران":[],"کارمندان شهرداری":[],"کارمندان بخش خصوصی":[],"کارآفرینان بخش خصوصی":[]}
-	var housed_count = max(0, s.citizens.size() - homeless_count)
+	var citizen_groups = {"بی‌خانمان‌ها":[],"بیکاران":[],"کارمندان شهرداری":[],"کارمندان بخش خصوصی":[],"کارآفرینان بخش خصوصی":[]}
 	for citizen_index in range(s.citizens.size()):
 		var citizen = s.citizens[citizen_index]
-		if citizen_index >= housed_count:
-			continue
-		var group_name = "بیکاران"
+		var group_name = "بی‌خانمان‌ها" if int(citizen.get("home_building_index", -1)) < 0 else "بیکاران"
 		if str(citizen.get("job","")) != "":
 			group_name = "کارمندان شهرداری"
 		elif int(citizen.get("private_business_id",0)) > 0:
@@ -70,7 +67,7 @@ static func build(owner, s):
 		elif int(citizen.get("private_job_id",0)) > 0:
 			group_name = "کارمندان بخش خصوصی"
 		citizen_groups[group_name].append(citizen)
-	for group_name in ["بیکاران","کارمندان شهرداری","کارمندان بخش خصوصی","کارآفرینان بخش خصوصی"]:
+	for group_name in ["بی‌خانمان‌ها","بیکاران","کارمندان شهرداری","کارمندان بخش خصوصی","کارآفرینان بخش خصوصی"]:
 		var group_citizens = citizen_groups[group_name]
 		if group_citizens.is_empty():
 			continue
@@ -82,7 +79,13 @@ static func build(owner, s):
 				var citizen_role = group_name
 				if str(citizen.get("job","")) != "":
 					citizen_role += ": " + str(citizen.job)
-				owner._add_label("شهروند %s — %s | کیف پول: %d سکه | زمین خصوصی: %d قطعه" % [str(citizen.id),citizen_role,int(citizen.get("wallet",0)),int(citizen.get("private_land",0))])
+				var home_index = int(citizen.get("home_building_index", -1))
+				var residence_label = "بدون خانه" if home_index < 0 else "خانه ثبت‌شده"
+				if home_index >= 0 and home_index < s.buildings.size():
+					var home_building = s.buildings[home_index]
+					var home_definition = owner.game.BUILDINGS.get(str(home_building.get("id", "")), {})
+					residence_label = str(home_definition.get("name", "خانه")) + " | محله " + str(home_building.get("district_name", home_building.get("district_id", "نامشخص")))
+				owner._add_label("شهروند %s — %s | سکونت: %s | کیف پول: %d سکه | زمین خصوصی: %d قطعه" % [str(citizen.id),citizen_role,residence_label,int(citizen.get("wallet",0)),int(citizen.get("private_land",0))])
 				var interest_names = {"food":"خوراک","industry":"صنعت","services":"خدمات"}
 				owner._add_label("استعداد کارآفرینی: %d | ریسک‌پذیری: %d | علاقه: %s | پس‌انداز: %d" % [int(citizen.get("entrepreneurship",0)),int(citizen.get("risk_tolerance",0)),str(interest_names.get(str(citizen.get("business_interest","")),"نامشخص")),int(citizen.get("saving_habit",0))], 14)
 	owner._add_button(" تخصیص دوباره شغل‌ها", owner, "reassign_jobs")
