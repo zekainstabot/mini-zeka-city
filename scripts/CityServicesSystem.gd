@@ -16,10 +16,13 @@ static func _get_district_population(engine):
 	for district in state.get("districts", []):
 		populations[str(district.get("id", ""))] = 0
 	var remaining = min(max(0, int(state.get("population", 0))), state.get("citizens", []).size())
-	for building in state.get("buildings", []):
+	for building_index in range(state.get("buildings", []).size()):
+		var building = state.buildings[building_index]
 		var building_id = str(building.get("id", ""))
 		var housing_capacity = int(engine.BUILDINGS.get(building_id, {}).get("capacity", 0))
 		if housing_capacity <= 0 or remaining <= 0:
+			continue
+		if not CityConstructionSystem._is_building_road_connected(engine, building_index):
 			continue
 		var district_id = str(building.get("district_id", ""))
 		if district_id == "":

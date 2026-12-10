@@ -506,6 +506,19 @@ func _init():
 	assert(manual_recruitment_game.state.citizen_requests.is_empty())
 	assert(manual_recruitment_game.state.citizens.size() == 2)
 
+
+	# Disconnected homes do not provide usable housing or district residents.
+	var disconnected_housing_game = EngineScript.new()
+	disconnected_housing_game.new_game()
+	disconnected_housing_game.state.districts = [{"id":"A1","name":"آزمایش"}]
+	disconnected_housing_game.state.district_road_cells = {"A1":[0, 1, 2]}
+	disconnected_housing_game.state.buildings = [{"id":"small_house","workers":0,"balance":0,"zone":"district","district_id":"A1","plot_index":12}]
+	disconnected_housing_game.state.population = 2
+	disconnected_housing_game._sync_population()
+	assert(disconnected_housing_game.get_housing_capacity() == 0, "Disconnected housing must not provide usable capacity")
+	assert(int(disconnected_housing_game.state.population) == 0, "Residents must not remain housed in a road-disconnected home")
+	assert(int(disconnected_housing_game._get_district_population().get("A1", 0)) == 0, "Disconnected homes must not inflate district service demand")
+
 	# Citizen growth follows city satisfaction, reputation and available housing.
 	var timed_auto_game = EngineScript.new()
 	timed_auto_game.new_game()

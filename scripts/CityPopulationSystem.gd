@@ -224,10 +224,7 @@ static func _pick_unused_district_name(used_names):
 
 static func _sync_population(engine):
 	var state = engine.state
-	var capacity = 0
-	for building in state.buildings:
-		var definition = engine.BUILDINGS.get(building.id, {})
-		capacity += int(definition.get("capacity", 0))
+	var capacity = engine.get_housing_capacity()
 	state.population = min(max(0, int(state.population)), capacity)
 	while state.citizens.size() > state.population:
 		state.citizens.pop_back()
@@ -379,8 +376,15 @@ static func _next_citizen_id(engine):
 static func get_housing_capacity(engine):
 	var state = engine.state
 	var total = 0
-	for building in state.buildings:
-		total += int(engine.BUILDINGS.get(building.id, {}).get("capacity", 0))
+	for building_index in range(state.get("buildings", []).size()):
+		var building = state.buildings[building_index]
+		var capacity = int(engine.BUILDINGS.get(str(building.get("id", "")), {}).get("capacity", 0))
+		if capacity <= 0:
+			continue
+		# Housing without a connected road cannot receive or retain residents.
+		if not CityConstructionSystem._is_building_road_connected(engine, building_index):
+			continue
+		total += capacity
 	return total
 
 static func _district_letter(engine, index):
