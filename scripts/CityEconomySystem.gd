@@ -76,6 +76,24 @@ static func _apply_citizen_economy_to_last_report(state, citizen_economy):
 	state.last_economy["net_cashflow"] = int(state.last_economy.get("net_cashflow", 0)) + incoming - citizen_loan_disbursements
 
 
+static func _apply_household_wellbeing_satisfaction(engine, report):
+	var state = engine.state
+	var household_summary = state.get("household_economy", {})
+	if state.get("citizens", []).is_empty() or typeof(household_summary) != TYPE_DICTIONARY:
+		return 0
+	var average_wellbeing = int(household_summary.get("average_household_wellbeing", 70))
+	var average_health = int(household_summary.get("average_household_health", 70))
+	var change = 0
+	if average_wellbeing >= 80 and average_health >= 75:
+		change = 1
+	elif average_wellbeing < 35 or average_health < 35:
+		change = -1
+	if change != 0:
+		state["satisfaction"] = int(clamp(int(state.get("satisfaction", 50)) + change, 0, 100))
+		report.append("کیفیت زندگی خانوارها بر رضایت شهر اثر گذاشت: %s۱." % ("+" if change > 0 else "-"))
+	engine.state = state
+	return change
+
 static func end_day(engine, is_offline=false, persist=true):
 	var state = engine.state
 	var report = []
@@ -277,6 +295,7 @@ static func end_day(engine, is_offline=false, persist=true):
 			else:
 				report.append("مهلت بازسازی بانک مرکزی تمام شد؛ ظرفیت عادی خزانه فعال شد.")
 	engine._update_city_services(report, true)
+	_apply_household_wellbeing_satisfaction(engine, report)
 	# Apply event bonuses after service recalculation so the authoritative score does not overwrite them.
 	_apply_daily_satisfaction_modifiers(engine, weekly_event)
 	engine._process_city_event(report)
