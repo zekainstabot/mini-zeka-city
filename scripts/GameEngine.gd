@@ -895,6 +895,14 @@ func get_housing_capacity():
 	return CityPopulationSystem.get_housing_capacity(self)
 
 
+func get_homeless_count():
+	return CityPopulationSystem.get_homeless_count(self)
+
+
+func _process_homeless_departures(report):
+	return CityPopulationSystem.process_homeless_departures(self, report)
+
+
 func _district_letter(index):
 	return CityPopulationSystem._district_letter(self, index)
 

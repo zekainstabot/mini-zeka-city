@@ -79,6 +79,7 @@ static func _apply_citizen_economy_to_last_report(state, citizen_economy):
 static func end_day(engine, is_offline=false, persist=true):
 	var state = engine.state
 	var report = []
+	engine._process_homeless_departures(report)
 	var weekly_event = engine.get_weekly_city_event()
 	var treasury_opening = int(state.get("money", 0))
 	engine.assign_jobs()

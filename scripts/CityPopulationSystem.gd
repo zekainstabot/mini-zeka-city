@@ -376,6 +376,35 @@ static func _next_citizen_id(engine):
 		highest = max(highest, int(citizen.get("id", 0)))
 	return highest + 1
 
+static func get_homeless_count(engine):
+	return max(0, int(engine.state.get("population", 0)) - engine.get_housing_capacity())
+
+
+static func process_homeless_departures(engine, report):
+	var state = engine.state
+	var homeless = get_homeless_count(engine)
+	if homeless <= 0:
+		state["homeless_days"] = 0
+		return 0
+	var homeless_days = int(state.get("homeless_days", 0)) + 1
+	state["homeless_days"] = homeless_days
+	# Give the municipality two full game days to restore housing before residents leave.
+	if homeless_days <= 2:
+		return 0
+	# After the grace period, 10% of unhoused residents (at least one) leave each game day.
+	var departures = min(homeless, max(1, int(ceil(float(homeless) * 0.10))))
+	state.population = max(0, int(state.population) - departures)
+	for citizen_index in range(departures):
+		if state.citizens.is_empty():
+			break
+		state.citizens.pop_back()
+	engine.assign_jobs()
+	report.append("%d شهروند به‌دلیل کمبود مسکن و پس از %d روز بی‌خانمانی، شهر را ترک کردند." % [departures, homeless_days])
+	if get_homeless_count(engine) <= 0:
+		state["homeless_days"] = 0
+	return departures
+
+
 static func get_housing_capacity(engine):
 	var state = engine.state
 	var total = 0

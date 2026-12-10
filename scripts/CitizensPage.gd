@@ -17,6 +17,11 @@ static func build(owner, s):
 			wealthy_citizens += 1
 	owner._add_label("وضعیت اقتصادی شهروندان | فقیر: %d نفر  |  متوسط: %d نفر  |  ثروتمند: %d نفر" % [poor_citizens,middle_citizens,wealthy_citizens], 17)
 	owner._add_label("ظرفیت مسکن: %d | ظرفیت شغلی: %d" % [owner.game.get_housing_capacity(),owner.game.get_job_capacity()])
+	var homeless_count = owner.game.get_homeless_count()
+	if homeless_count > 0:
+		owner._add_label("⚠ بی‌خانمان: %d نفر | مهلت اولیه: ۲ روز؛ پس از آن هر روز بخشی از شهر خارج می‌شوند." % homeless_count, 16)
+	else:
+		owner._add_label("وضعیت مسکن: همه شهروندان ظرفیت اسکان دارند.", 15)
 	owner._add_label("رضایت شهروندان: %d/۱۰۰" % int(s.get("satisfaction",50)))
 	owner._add_label("نیازهای روزانه: " + owner._needs_summary(), 15)
 	var resident_requests = s.get("resident_requests",[])

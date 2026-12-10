@@ -1021,6 +1021,34 @@ func _init():
 	assert(int(province_game.state.city_export_stock.mehrabad.wood) <= province_base_supply)
 
 
+	# Unhoused residents receive a two-day grace period, then leave gradually.
+	var homeless_game = EngineScript.new()
+	homeless_game.new_game()
+	homeless_game.state.buildings = [{"id":"small_house","workers":0,"balance":0,"zone":"district","district_id":"A1","plot_index":8}]
+	homeless_game.state.districts = [{"id":"A1","name":"آزمایش","residential_count":1,"service_count":0,"commercial_count":0}]
+	homeless_game.state.district_road_cells = {"A1":[0, 1, 2]}
+	homeless_game.state.population = 5
+	homeless_game._sync_population()
+	assert(homeless_game.get_housing_capacity() == 0)
+	assert(homeless_game.get_homeless_count() == 5)
+	var homeless_day_one = []
+	assert(homeless_game._process_homeless_departures(homeless_day_one) == 0)
+	var homeless_day_two = []
+	assert(homeless_game._process_homeless_departures(homeless_day_two) == 0)
+	var homeless_day_three = []
+	assert(homeless_game._process_homeless_departures(homeless_day_three) == 1)
+	assert(int(homeless_game.state.population) == 4)
+	assert(homeless_game.state.citizens.size() == 4)
+	assert(homeless_game.get_homeless_count() == 4)
+	assert(not homeless_day_three.is_empty())
+	# Restoring a connected house stops departures and clears the homelessness timer.
+	homeless_game.state.buildings[0]["plot_index"] = -1
+	assert(homeless_game.get_housing_capacity() >= 4)
+	assert(homeless_game.get_homeless_count() == 0)
+	var rehoused_report = []
+	assert(homeless_game._process_homeless_departures(rehoused_report) == 0)
+	assert(int(homeless_game.state.get("homeless_days", 0)) == 0)
+
 	# District roads occupy real plots; connectivity follows only continuous road segments.
 	var road_cells = [
 		{"x":1,"y":1},{"x":2,"y":1},{"x":3,"y":1},{"x":4,"y":7}
