@@ -322,6 +322,11 @@ func _init():
 	patrol_game.state.needs = {"food":60,"water":60,"power":60,"health":60,"education":63,"safety":60,"leisure":60,"sanitation":60}
 	patrol_game.state.buildings.append({"id":"police_station","workers":0,"balance":0})
 	patrol_game._ensure_building_locations()
+	# Force the station onto a known non-road plot; generated placement can otherwise
+	# land beside a default connected segment and make this test nondeterministic.
+	patrol_game.state.buildings[0]["district_id"] = str(patrol_game.state.districts[0].get("id", "A1"))
+	patrol_game.state.buildings[0]["plot_index"] = 8
+	patrol_game.state["district_road_cells"] = {}
 	patrol_game.assign_jobs()
 	var patrol_satisfaction_before = int(patrol_game.state.satisfaction)
 	patrol_game._update_city_services([])
