@@ -1133,6 +1133,30 @@ func _init():
 	for rehoused_citizen in demolition_housing_game.state.citizens:
 		assert(int(rehoused_citizen.get("home_building_index", -1)) >= 0, "Every resident must have a valid home after sufficient capacity is restored")
 
+	# Demolition must preserve the displaced resident's preferred district for immediate rehousing.
+	var demolished_district_game = EngineScript.new()
+	demolished_district_game.new_game()
+	demolished_district_game.state.districts = [
+		{"id":"A1","name":"محله اول","residential_count":2,"service_count":0,"commercial_count":0},
+		{"id":"A2","name":"محله دوم","residential_count":1,"service_count":0,"commercial_count":0}
+	]
+	demolished_district_game.state.buildings = [
+		{"id":"small_house","zone":"district","district_id":"A1","district_name":"محله اول","plot_index":-1},
+		{"id":"small_house","zone":"district","district_id":"A1","district_name":"محله اول","plot_index":-1},
+		{"id":"small_house","zone":"district","district_id":"A2","district_name":"محله دوم","plot_index":-1}
+	]
+	demolished_district_game.state.population = 2
+	demolished_district_game.state.citizens = [
+		{"id":41,"home_building_index":0,"home_district_id":"A1","preferred_home_district_id":"A1"},
+		{"id":42,"home_building_index":2,"home_district_id":"A2","preferred_home_district_id":"A2"}
+	]
+	var district_demolition_result = CityConstructionSystemScript.demolish(demolished_district_game, 0)
+	assert(bool(district_demolition_result.get("ok", false)))
+	assert(int(demolished_district_game.state.citizens[0].get("home_building_index", -1)) == 0, "A1 resident should be rehoused in the vacant A1 house after demolition")
+	assert(str(demolished_district_game.state.citizens[0].get("home_district_id", "")) == "A1")
+	assert(int(demolished_district_game.state.citizens[1].get("home_building_index", -1)) == 1, "A2 resident must retain their home after index shift")
+	assert(demolished_district_game.get_homeless_count() == 0)
+
 	# Rehousing uses only vacant capacity and never moves residents out of an already valid home.
 	var partial_vacancy_game = EngineScript.new()
 	partial_vacancy_game.new_game()

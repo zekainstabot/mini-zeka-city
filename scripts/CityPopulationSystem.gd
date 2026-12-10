@@ -428,7 +428,9 @@ static func sync_citizen_housing(engine):
 			citizen["homeless_days"] = 0
 		else:
 			# Preserve the resident's previous district as a rehousing preference.
-			var previous_district_id = str(citizen.get("home_district_id", citizen.get("preferred_home_district_id", "")))
+			var previous_district_id = str(citizen.get("home_district_id", ""))
+			if previous_district_id.is_empty():
+				previous_district_id = str(citizen.get("preferred_home_district_id", ""))
 			if previous_district_id != "":
 				citizen["preferred_home_district_id"] = previous_district_id
 			# Only a resident who has just lost a valid home gets a fresh grace period.
