@@ -788,7 +788,7 @@ func _init():
 	citizen_loan_game.assign_jobs()
 	var citizen_treasury_before = int(citizen_loan_game.state.money)
 	var citizen_day_summary = CitizenSocietyScript.new().process_day(citizen_loan_game, [])
-	assert(int(citizen_loan_game.state.citizens[0].wallet) == 50)
+	assert(int(citizen_loan_game.state.citizens[0].wallet) == 47, "Daily basic utility charges must follow bank-loan repayments")
 	assert(int(citizen_loan_game.state.citizens[0].bank_loans[0].remaining) == 50)
 	assert(int(citizen_loan_game.state.money) == citizen_treasury_before + 50)
 	assert(int(citizen_day_summary.citizen_loan_repayments) == 50)
