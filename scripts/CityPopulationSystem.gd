@@ -269,7 +269,7 @@ static func _create_house_citizen_requests(engine, building_id):
 	var state = engine.state
 	var definition = engine.BUILDINGS.get(str(building_id), {})
 	var new_capacity = int(definition.get("capacity", 0))
-	if new_capacity <= 0:
+	if new_capacity <= 0 or int(state.get("reputation", 0)) < 25:
 		return 0
 	var free_slots = max(0, engine.get_housing_capacity() - int(state.get("population", 0)) - state.get("citizen_requests", []).size())
 	var arrival_count = min(new_capacity, free_slots)
@@ -330,6 +330,8 @@ static func accept_citizen_request(engine, request_index):
 		return {"ok":false,"message":"درخواست پیدا نشد."}
 	if int(state.population) >= engine.get_housing_capacity():
 		return {"ok":false,"message":"ظرفیت خانه‌ها پر است؛ ابتدا خانه بیشتری بساز."}
+	if int(state.get("reputation", 0)) < 25:
+		return {"ok":false,"message":"اعتبار شهر باید حداقل ۲۵ باشد تا متقاضی پذیرفته شود."}
 	var request = state.citizen_requests[request_index]
 	state.citizen_requests.remove_at(request_index)
 	state.population += 1
@@ -401,6 +403,9 @@ static func _next_citizen_id(engine):
 	return highest + 1
 
 static func sync_citizen_housing(engine):
+	# Reconcile records before deriving housing totals so every statistic uses
+	# the same canonical resident list and population count.
+	engine._sync_population()
 	var state = engine.state
 	var remaining_capacity = {}
 	for building_index in range(state.get("buildings", []).size()):

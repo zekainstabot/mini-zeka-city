@@ -519,6 +519,23 @@ func _init():
 	assert(manual_recruitment_game.state.citizens.size() == 2)
 
 
+	# Manual house recruitment must obey the same reputation gate as automatic recruitment.
+	var low_reputation_recruitment_game = EngineScript.new()
+	low_reputation_recruitment_game.new_game()
+	low_reputation_recruitment_game.set_citizen_recruitment_mode("manual")
+	low_reputation_recruitment_game.state.reputation = 24
+	low_reputation_recruitment_game.state.buildings.append({"id":"small_house","workers":0,"balance":0})
+	assert(low_reputation_recruitment_game._create_house_citizen_requests("small_house") == 0)
+	assert(low_reputation_recruitment_game.state.citizen_requests.is_empty())
+	low_reputation_recruitment_game.state.reputation = 25
+	assert(low_reputation_recruitment_game._create_house_citizen_requests("small_house") == 2)
+	low_reputation_recruitment_game.state.reputation = 24
+	var blocked_manual_accept = low_reputation_recruitment_game.accept_citizen_request(0)
+	assert(not bool(blocked_manual_accept.get("ok", true)))
+	assert(low_reputation_recruitment_game.state.population == 0)
+	assert(low_reputation_recruitment_game.state.citizen_requests.size() == 2, "A request remains pending when the city loses eligibility before acceptance")
+
+
 	# Disconnected homes do not provide usable housing or district residents.
 	var disconnected_housing_game = EngineScript.new()
 	disconnected_housing_game.new_game()
