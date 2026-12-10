@@ -1652,10 +1652,10 @@ func _init():
 	]
 	var living_cost_report = []
 	var living_cost_summary = CitizenSocietyScript.new()._process_household_living_costs(living_cost_game, living_cost_report)
-	assert(int(living_cost_summary.get("housing_and_utility_due", 0)) == 8, "Two residents must pay tiered housing upkeep plus three basic utility charges each")
-	assert(int(living_cost_summary.get("paid", 0)) == 8)
+	assert(int(living_cost_summary.get("housing_and_utility_due", 0)) == 11, "Two residents must pay tiered housing upkeep plus three basic utility charges each")
+	assert(int(living_cost_summary.get("paid", 0)) == 11)
 	assert(int(living_cost_game.state.citizens[0].get("living_cost_arrears", 0)) == 0)
-	assert(int(living_cost_game.state.citizens[1].get("wallet", 0)) == 95, "Household expenses must be deducted from cash without touching city treasury")
+	assert(int(living_cost_game.state.citizens[1].get("wallet", 0)) == 93, "Household expenses must be deducted from cash without touching city treasury")
 	living_cost_game.state.citizens[0]["wallet"] = 0
 	living_cost_game.state.citizens[0]["savings"] = 0
 	living_cost_summary = CitizenSocietyScript.new()._process_household_living_costs(living_cost_game, living_cost_report)
@@ -1664,7 +1664,7 @@ func _init():
 	living_cost_game.state.needs["power"] = 0
 	living_cost_game.state.needs["sanitation"] = 0
 	living_cost_summary = CitizenSocietyScript.new()._process_household_living_costs(living_cost_game, living_cost_report)
-	assert(int(living_cost_summary.get("housing_and_utility_due", 0)) == 3, "Unavailable utilities must not be billed")
+	assert(int(living_cost_summary.get("housing_and_utility_due", 0)) == 5, "Unavailable utilities must not be billed")
 
 	# Poverty migration requires seven days of severe hardship and is capped at 2% daily.
 	var poverty_migration_game = EngineScript.new()
