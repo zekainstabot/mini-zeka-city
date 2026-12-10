@@ -907,6 +907,9 @@ func get_homeless_count():
 	return CityPopulationSystem.get_homeless_count(self)
 
 
+func get_homeless_summary():
+	return CityPopulationSystem.get_homeless_summary(self)
+
 func _process_homeless_departures(report):
 	return CityPopulationSystem.process_homeless_departures(self, report)
 

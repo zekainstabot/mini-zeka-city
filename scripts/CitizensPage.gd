@@ -24,16 +24,17 @@ static func build(owner, s):
 			wealthy_citizens += 1
 	owner._add_label("وضعیت اقتصادی شهروندان | فقیر: %d نفر  |  متوسط: %d نفر  |  ثروتمند: %d نفر" % [poor_citizens,middle_citizens,wealthy_citizens], 17)
 	owner._add_label("ظرفیت مسکن: %d | ظرفیت شغلی: %d" % [owner.game.get_housing_capacity(),owner.game.get_job_capacity()])
+	var homeless_summary = owner.game.get_homeless_summary()
 	if homeless_count > 0:
-		var homeless_days = int(s.get("homeless_days", 0))
-		if homeless_days <= 2:
-			var grace_days_left = 2 - homeless_days
-			owner._add_label("⚠ وضعیت مسکن: %d شهروند بدون خانه هستند؛ %d روز مهلت برای ساخت خانه باقی مانده است." % [homeless_count, grace_days_left], 16)
+		var grace_count = int(homeless_summary.get("grace_count", 0))
+		var at_risk_count = int(homeless_summary.get("at_risk_count", 0))
+		var next_departures = int(homeless_summary.get("next_departures", 0))
+		if at_risk_count > 0:
+			owner._add_label("⚠ %d شهروند هنوز خانه ندارند؛ مهلت شخصی %d نفر تمام شده و در نوبت خروج‌اند. در بررسی روز بعد حداکثر %d نفر ممکن است شهر را ترک کنند." % [homeless_count, at_risk_count, next_departures], 16)
 		else:
-			var expected_departures = min(homeless_count, max(1, int(ceil(float(homeless_count) * 0.10))))
-			owner._add_label("⚠ خروج تدریجی فعال است: روزانه حدود ۱۰٪ از بی‌خانمان‌ها (امروز تا %d نفر) شهر را ترک می‌کنند." % expected_departures, 16)
+			owner._add_label("⚠ %d شهروند بدون خانه‌اند؛ برای هر نفر دو روز کامل از زمان بی‌خانه‌شدن فرصت اسکان وجود دارد. %d نفر هنوز در مهلت هستند." % [homeless_count, grace_count], 16)
 	else:
-		owner._add_label("وضعیت مسکن: همه شهروندان ظرفیت اسکان دارند.", 15)
+		owner._add_label("وضعیت مسکن: همه شهروندان خانهٔ متصل و معتبر دارند.", 15)
 	owner._add_label("رضایت شهروندان: %d/۱۰۰" % int(s.get("satisfaction",50)))
 	owner._add_label("نیازهای روزانه: " + owner._needs_summary(), 15)
 	var resident_requests = s.get("resident_requests",[])
@@ -102,6 +103,12 @@ static func build(owner, s):
 					var home_definition = owner.game.BUILDINGS.get(str(home_building.get("id", "")), {})
 					residence_label = str(home_definition.get("name", "خانه")) + " | محله " + str(home_building.get("district_name", home_building.get("district_id", "نامشخص")))
 				owner._add_label("شهروند %s — %s | سکونت: %s | کیف پول: %d سکه | زمین خصوصی: %d قطعه" % [str(citizen.id),citizen_role,residence_label,int(citizen.get("wallet",0)),int(citizen.get("private_land",0))])
+				if not has_valid_home:
+					var personal_homeless_days = max(0, int(citizen.get("homeless_days", 0)))
+					if personal_homeless_days < 2:
+						owner._add_label("مهلت اسکان این شهروند: روز %d از ۲؛ %d روز کامل باقی مانده." % [personal_homeless_days, 2 - personal_homeless_days], 14)
+					else:
+						owner._add_label("مهلت دو روزه تمام شده؛ این شهروند در نوبت خروج تدریجی است.", 14)
 				var interest_names = {"food":"خوراک","industry":"صنعت","services":"خدمات"}
 				owner._add_label("استعداد کارآفرینی: %d | ریسک‌پذیری: %d | علاقه: %s | پس‌انداز: %d" % [int(citizen.get("entrepreneurship",0)),int(citizen.get("risk_tolerance",0)),str(interest_names.get(str(citizen.get("business_interest","")),"نامشخص")),int(citizen.get("saving_habit",0))], 14)
 	owner._add_button(" تخصیص دوباره شغل‌ها", owner, "reassign_jobs")

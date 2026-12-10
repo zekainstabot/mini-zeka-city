@@ -455,6 +455,32 @@ static func get_homeless_count(engine):
 	return sync_citizen_housing(engine)
 
 
+static func get_homeless_summary(engine):
+	var state = engine.state
+	var homeless_count = sync_citizen_housing(engine)
+	var grace_count = 0
+	var at_risk_count = 0
+	var oldest_days = 0
+	for citizen in state.get("citizens", []):
+		if int(citizen.get("home_building_index", -1)) >= 0:
+			continue
+		var days = max(0, int(citizen.get("homeless_days", 0)))
+		oldest_days = max(oldest_days, days)
+		if days < 2:
+			grace_count += 1
+		else:
+			at_risk_count += 1
+	var next_departures = 0
+	if at_risk_count > 0:
+		next_departures = min(at_risk_count, max(1, int(ceil(float(homeless_count) * 0.10))))
+	return {
+		"count": homeless_count,
+		"grace_count": grace_count,
+		"at_risk_count": at_risk_count,
+		"next_departures": next_departures,
+		"oldest_days": oldest_days
+	}
+
 static func process_homeless_departures(engine, report):
 	var state = engine.state
 	var homeless = get_homeless_count(engine)
@@ -494,7 +520,8 @@ static func process_homeless_departures(engine, report):
 	for departure_number in range(departures):
 		var departure_index = -1
 		# Prefer unemployed residents, but only among those whose own grace period expired.
-		for citizen_index in eligible_indices:
+		for eligible_position in range(eligible_indices.size() - 1, -1, -1):
+			var citizen_index = int(eligible_indices[eligible_position])
 			if citizen_index < 0 or citizen_index >= state.citizens.size():
 				continue
 			var citizen = state.citizens[citizen_index]
@@ -507,7 +534,8 @@ static func process_homeless_departures(engine, report):
 				departure_index = citizen_index
 				break
 		if departure_index < 0:
-			for citizen_index in eligible_indices:
+			for eligible_position in range(eligible_indices.size() - 1, -1, -1):
+				var citizen_index = int(eligible_indices[eligible_position])
 				if citizen_index >= 0 and citizen_index < state.citizens.size() and int(state.citizens[citizen_index].get("home_building_index", -1)) < 0:
 					departure_index = citizen_index
 					break
