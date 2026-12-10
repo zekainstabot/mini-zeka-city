@@ -525,6 +525,8 @@ func _init():
 	assert(disconnected_housing_game.get_housing_capacity() == 0, "Disconnected housing must not provide usable capacity")
 	assert(int(disconnected_housing_game.state.population) == 2, "Road disconnection must not erase existing residents")
 	assert(disconnected_housing_game.state.citizens.size() == 2, "Existing citizen records must survive road disconnection")
+	assert(disconnected_housing_game.get_homeless_count() == 2, "Residents in disconnected homes must be individually marked unhoused")
+	assert(int(disconnected_housing_game.state.citizens[0].get("home_building_index", -1)) == -1)
 	assert(int(disconnected_housing_game._get_district_population().get("A1", 0)) == 0, "Disconnected homes must not inflate district service demand")
 	assert(disconnected_housing_game.process_citizen_recruitment_interval(60.0) == 0, "A city without connected housing must not recruit new residents")
 	assert(disconnected_housing_game.state.citizens.size() == 2, "Blocked recruitment must preserve existing citizens")
@@ -541,6 +543,10 @@ func _init():
 	mixed_housing_game.state.population = 5
 	mixed_housing_game._sync_population()
 	assert(mixed_housing_game.get_housing_capacity() == 2, "Only the connected home should provide housing capacity")
+	assert(mixed_housing_game.get_homeless_count() == 3, "Only two of five residents can be assigned a connected home")
+	assert(int(mixed_housing_game.state.citizens[0].get("home_building_index", -1)) == 1)
+	assert(str(mixed_housing_game.state.citizens[0].get("home_district_id", "")) == "A2")
+	assert(int(mixed_housing_game.state.citizens[2].get("home_building_index", -1)) == -1)
 	var mixed_district_population = mixed_housing_game._get_district_population()
 	assert(int(mixed_district_population.get("A1", 0)) == 0, "Disconnected home residents must not be moved into the first district")
 	assert(int(mixed_district_population.get("A2", 0)) == 2, "Connected housing should receive only its supported district population")
@@ -1073,6 +1079,7 @@ func _init():
 	assert(homeless_game.get_housing_capacity() == 4)
 	assert(homeless_game.get_homeless_count() == 0)
 	assert(int(homeless_game.state.population) == population_before_rehousing)
+	assert(int(homeless_game.state.citizens[0].get("home_building_index", -1)) >= 0, "New connected capacity must assign a real home to a previously unhoused citizen")
 	var rehoused_report = []
 	assert(homeless_game._process_homeless_departures(rehoused_report) == 0)
 	assert(int(homeless_game.state.get("homeless_days", 0)) == 0)

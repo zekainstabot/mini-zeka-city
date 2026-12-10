@@ -376,8 +376,48 @@ static func _next_citizen_id(engine):
 		highest = max(highest, int(citizen.get("id", 0)))
 	return highest + 1
 
+static func sync_citizen_housing(engine):
+	var state = engine.state
+	var remaining_capacity = {}
+	for building_index in range(state.get("buildings", []).size()):
+		var building = state.buildings[building_index]
+		var capacity = int(engine.BUILDINGS.get(str(building.get("id", "")), {}).get("capacity", 0))
+		if capacity <= 0 or not CityConstructionSystem._is_building_road_connected(engine, building_index):
+			continue
+		remaining_capacity[building_index] = capacity
+	# Keep each resident in their existing connected home whenever it still exists.
+	for citizen_index in range(state.get("citizens", []).size()):
+		var citizen = state.citizens[citizen_index]
+		var home_index = int(citizen.get("home_building_index", -1))
+		if remaining_capacity.has(home_index) and int(remaining_capacity[home_index]) > 0:
+			remaining_capacity[home_index] = int(remaining_capacity[home_index]) - 1
+			citizen["home_district_id"] = str(state.buildings[home_index].get("district_id", ""))
+		else:
+			citizen["home_building_index"] = -1
+			citizen["home_district_id"] = ""
+		state.citizens[citizen_index] = citizen
+	# Rehouse unassigned residents in any remaining connected capacity.
+	for citizen_index in range(state.get("citizens", []).size()):
+		var citizen = state.citizens[citizen_index]
+		if int(citizen.get("home_building_index", -1)) >= 0:
+			continue
+		for building_index in range(state.get("buildings", []).size()):
+			if not remaining_capacity.has(building_index) or int(remaining_capacity[building_index]) <= 0:
+				continue
+			remaining_capacity[building_index] = int(remaining_capacity[building_index]) - 1
+			citizen["home_building_index"] = building_index
+			citizen["home_district_id"] = str(state.buildings[building_index].get("district_id", ""))
+			break
+		state.citizens[citizen_index] = citizen
+	var housed = 0
+	for citizen in state.get("citizens", []):
+		if int(citizen.get("home_building_index", -1)) >= 0:
+			housed += 1
+	return max(0, int(state.get("population", 0)) - housed)
+
+
 static func get_homeless_count(engine):
-	return max(0, int(engine.state.get("population", 0)) - engine.get_housing_capacity())
+	return sync_citizen_housing(engine)
 
 
 static func process_homeless_departures(engine, report):
@@ -419,6 +459,7 @@ static func process_homeless_departures(engine, report):
 		state.citizens.remove_at(departure_index)
 		actual_departures += 1
 	state.population = max(0, int(state.population) - actual_departures)
+	engine._sync_citizen_housing()
 	engine.assign_jobs()
 	if actual_departures > 0:
 		report.append("%d شهروند به‌دلیل کمبود مسکن و پس از %d روز بی‌خانمانی، شهر را ترک کردند." % [actual_departures, homeless_days])

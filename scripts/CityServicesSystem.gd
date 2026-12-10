@@ -17,23 +17,12 @@ static func _get_district_population(engine):
 	var populations = {}
 	for district in state.get("districts", []):
 		populations[str(district.get("id", ""))] = 0
-	var remaining = min(max(0, int(state.get("population", 0))), state.get("citizens", []).size())
-	for building_index in range(state.get("buildings", []).size()):
-		var building = state.buildings[building_index]
-		var building_id = str(building.get("id", ""))
-		var housing_capacity = int(engine.BUILDINGS.get(building_id, {}).get("capacity", 0))
-		if housing_capacity <= 0 or remaining <= 0:
-			continue
-		if not CityConstructionSystem._is_building_road_connected(engine, building_index):
-			continue
-		var district_id = str(building.get("district_id", ""))
-		if district_id == "":
-			continue
-		var residents = min(remaining, housing_capacity)
-		populations[district_id] = int(populations.get(district_id, 0)) + residents
-		remaining -= residents
-	# Residents without a connected residential home are not assigned to
-	# an arbitrary first district and do not create false local service demand.
+	engine._sync_citizen_housing()
+	for citizen in state.get("citizens", []):
+		var district_id = str(citizen.get("home_district_id", ""))
+		if district_id != "":
+			populations[district_id] = int(populations.get(district_id, 0)) + 1
+	# Residents without a connected assigned home do not create false local service demand.
 	return populations
 
 static func _get_effective_service_capacity(service_data, workers):

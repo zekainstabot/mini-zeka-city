@@ -339,8 +339,19 @@ static func demolish(engine, index):
 	var id = state.buildings[index].id
 	if id == "small_house" and engine.get_building_count(id) <= 1:
 		return {"ok":false,"message":"آخرین خانه شهر را نمی‌توان تخریب کرد."}
+	# Invalidate residents' references to the demolished building and shift later indices.
+	for citizen_index in range(state.get("citizens", []).size()):
+		var citizen = state.citizens[citizen_index]
+		var home_index = int(citizen.get("home_building_index", -1))
+		if home_index == index:
+			citizen["home_building_index"] = -1
+			citizen["home_district_id"] = ""
+		elif home_index > index:
+			citizen["home_building_index"] = home_index - 1
+		state.citizens[citizen_index] = citizen
 	state.buildings.remove_at(index)
 	engine._ensure_building_locations()
+	engine._sync_citizen_housing()
 	for request_index in range(state.get("business_requests", []).size() - 1, -1, -1):
 		var civic_request = state.business_requests[request_index]
 		if str(civic_request.get("type", "")) != "rent":

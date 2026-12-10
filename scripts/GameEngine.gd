@@ -231,6 +231,7 @@ func new_game():
 	_sync_population()
 	CitizenSociety.new().ensure_state(self)
 	_ensure_building_locations()
+	_sync_citizen_housing()
 	_sync_missions()
 	return state
 
@@ -893,6 +894,10 @@ func _next_citizen_id():
 
 func get_housing_capacity():
 	return CityPopulationSystem.get_housing_capacity(self)
+
+
+func _sync_citizen_housing():
+	return CityPopulationSystem.sync_citizen_housing(self)
 
 
 func get_homeless_count():
