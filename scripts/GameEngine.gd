@@ -675,6 +675,18 @@ func save_game():
 		backup.close()
 	return true
 
+func _sanitize_dictionary_array(key):
+	var raw_value = state.get(key, [])
+	if typeof(raw_value) != TYPE_ARRAY:
+		state[key] = []
+		return
+	var valid_entries = []
+	for entry in raw_value:
+		if typeof(entry) == TYPE_DICTIONARY:
+			valid_entries.append(entry)
+	state[key] = valid_entries
+
+
 func _normalize_state():
 	var previous_save_version = int(state.get("version", 0))
 	if typeof(state.get("report_events", null)) != TYPE_ARRAY:
@@ -862,6 +874,8 @@ func _normalize_state():
 	state["high_satisfaction_day_streak"] = max(0, int(state.get("high_satisfaction_day_streak", 0)))
 	if typeof(state.get("mines", null)) != TYPE_ARRAY:
 		state["mines"] = []
+	for dictionary_array_key in ["citizen_requests","constructions","trade_shipments","bank_loans","bank_deposits","bank_transactions","city_event_history","resident_requests","missions","mines"]:
+		_sanitize_dictionary_array(dictionary_array_key)
 	# Save schema migration: daily market allocation and provincial trade inbox.
 	if previous_save_version < 19:
 		state["trade_proposals"] = []
