@@ -64,6 +64,9 @@ func ensure_state(engine):
 		citizen["financial_strain_days"] = int(clamp(int(citizen.get("financial_strain_days", 0)), 0, 30))
 		citizen["poverty_days"] = int(clamp(int(citizen.get("poverty_days", 0)), 0, 365))
 		citizen["financial_stress"] = int(clamp(int(citizen.get("financial_stress", 0)), 0, 100))
+		citizen["living_cost_arrears"] = max(0, int(citizen.get("living_cost_arrears", 0)))
+		citizen["household_health"] = int(clamp(int(citizen.get("household_health", 70)), 0, 100))
+		citizen["household_wellbeing"] = int(clamp(int(citizen.get("household_wellbeing", 70)), 0, 100))
 		if not citizen.has("entrepreneurship"):
 			citizen["entrepreneurship"] = 35 + int((profile_id * 17) % 66)
 		if not citizen.has("risk_tolerance"):
@@ -83,6 +86,62 @@ func ensure_state(engine):
 		state.citizens[i] = citizen
 	engine.state = state
 
+func _process_household_living_costs(engine, report):
+	var state = engine.state
+	var total_due = 0
+	var total_paid = 0
+	var total_arrears = 0
+	var households_with_shortfall = 0
+	for citizen_index in range(state.citizens.size()):
+		var citizen = state.citizens[citizen_index]
+		var housing_due = 0
+		var home_index = int(citizen.get("home_building_index", -1))
+		if home_index >= 0 and home_index < state.buildings.size():
+			var home_id = str(state.buildings[home_index].get("id", ""))
+			housing_due = int({
+				"small_house":1,
+				"normal_house":2,
+				"low_apartment":3,
+				"high_apartment":4,
+				"residential_tower":5
+			}.get(home_id, 1))
+		var needs = state.get("needs", {})
+		# Utility charges are small and apply only when the city provides the service.
+		var utility_due = 0
+		for utility_need in ["water", "power", "sanitation"]:
+			if int(needs.get(utility_need, 0)) >= 20:
+				utility_due += 1
+		var current_due = housing_due + utility_due
+		var previous_arrears = max(0, int(citizen.get("living_cost_arrears", 0)))
+		# Repay at most two coins of old arrears per day to avoid sudden debt shocks.
+		var amount_due = current_due + min(previous_arrears, 2)
+		var wallet = max(0, int(citizen.get("wallet", 0)))
+		var savings = max(0, int(citizen.get("savings", 0)))
+		var wallet_payment = min(wallet, amount_due)
+		var savings_payment = min(savings, amount_due - wallet_payment)
+		var paid = wallet_payment + savings_payment
+		var arrears = max(0, amount_due - paid)
+		citizen["wallet"] = wallet - wallet_payment
+		citizen["savings"] = savings - savings_payment
+		citizen["living_cost_arrears"] = arrears
+		state.citizens[citizen_index] = citizen
+		total_due += current_due
+		total_paid += paid
+		total_arrears += arrears
+		if arrears > 0:
+			households_with_shortfall += 1
+	var summary = {
+		"housing_and_utility_due": total_due,
+		"paid": total_paid,
+		"arrears": total_arrears,
+		"households_with_shortfall": households_with_shortfall
+	}
+	state["household_living_costs"] = summary
+	if total_due > 0:
+		report.append("هزینه روزانه نگهداری مسکن و خدمات پایه: %d سکه؛ پرداخت‌شده %d و معوق %d سکه." % [total_due, total_paid, total_arrears])
+	engine.state = state
+	return summary
+
 func _process_household_welfare(engine, report):
 	var state = engine.state
 	var households_in_strain = 0
@@ -93,7 +152,7 @@ func _process_household_welfare(engine, report):
 		var wallet = max(0, int(citizen.get("wallet", 0)))
 		var savings = max(0, int(citizen.get("savings", 0)))
 		var available_cash = wallet + savings
-		var arrears = max(0, int(citizen.get("wage_arrears", 0)))
+		var arrears = max(0, int(citizen.get("wage_arrears", 0))) + max(0, int(citizen.get("living_cost_arrears", 0)))
 		var food_need = int(state.get("needs", {}).get("food", 60))
 		var under_pressure = available_cash < 60 or (arrears > 0 and available_cash < 120) or food_need < 35
 		var strain_days = int(citizen.get("financial_strain_days", 0))
@@ -106,6 +165,21 @@ func _process_household_welfare(engine, report):
 			poverty_days = min(365, poverty_days + 1)
 		elif available_cash >= 80 and arrears == 0:
 			poverty_days = max(0, poverty_days - 1)
+		var needs = state.get("needs", {})
+		var water_need = int(needs.get("water", 60))
+		var power_need = int(needs.get("power", 60))
+		var health_need = int(needs.get("health", 60))
+		var sanitation_need = int(needs.get("sanitation", 60))
+		var housing_quality = 70 if int(citizen.get("home_building_index", -1)) >= 0 else 25
+		var service_quality = int(round(float(food_need + water_need + power_need + health_need + sanitation_need + housing_quality) / 6.0))
+		var household_health = int(citizen.get("household_health", 70))
+		if food_need < 35 or water_need < 35 or health_need < 35:
+			household_health = max(0, household_health - 2)
+		elif food_need >= 65 and water_need >= 65 and health_need >= 65:
+			household_health = min(100, household_health + 1)
+		var wellbeing = int(clamp(service_quality - int(citizen.get("financial_stress", 0)) / 5, 0, 100))
+		citizen["household_health"] = household_health
+		citizen["household_wellbeing"] = wellbeing
 		var stress = int(clamp(strain_days * 4 + (12 if arrears > 0 else 0) + (10 if food_need < 35 else 0), 0, 100))
 		citizen["financial_strain_days"] = strain_days
 		citizen["poverty_days"] = poverty_days
@@ -648,6 +722,7 @@ func process_day(engine, report):
 			state = engine.state
 		if not state.business_requests.is_empty():
 			report.append("%d درخواست شهروندان برای زمین، مجوز یا پروژه عمرانی در شهرداری منتظر بررسی است." % state.business_requests.size())
+	summary["living_costs"] = _process_household_living_costs(engine, report)
 	summary["household_economy"] = _process_household_welfare(engine, report)
 	engine.state = engine.state
 	return summary
