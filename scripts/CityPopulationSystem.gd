@@ -449,17 +449,26 @@ static func process_homeless_departures(engine, report):
 	# remove active workers while unemployed residents are still available.
 	var actual_departures = 0
 	for departure_number in range(departures):
-		if state.citizens.is_empty():
-			break
-		var departure_index = state.citizens.size() - 1
+		var departure_index = -1
+		# Only residents who are actually unhoused may leave because of the housing crisis.
+		# Prefer unemployed homeless residents, then fall back to an employed homeless resident.
 		for citizen_index in range(state.citizens.size() - 1, -1, -1):
 			var citizen = state.citizens[citizen_index]
+			if int(citizen.get("home_building_index", -1)) >= 0:
+				continue
 			var has_public_job = int(citizen.get("job_building_index", -1)) >= 0
 			var has_private_job = int(citizen.get("private_job_id", 0)) > 0
 			var has_legacy_job = str(citizen.get("job", "")) != ""
 			if not has_public_job and not has_private_job and not has_legacy_job:
 				departure_index = citizen_index
 				break
+		if departure_index < 0:
+			for citizen_index in range(state.citizens.size() - 1, -1, -1):
+				if int(state.citizens[citizen_index].get("home_building_index", -1)) < 0:
+					departure_index = citizen_index
+					break
+		if departure_index < 0:
+			break
 		state.citizens.remove_at(departure_index)
 		actual_departures += 1
 	state.population = max(0, int(state.population) - actual_departures)
