@@ -32,9 +32,8 @@ static func _get_district_population(engine):
 		var residents = min(remaining, housing_capacity)
 		populations[district_id] = int(populations.get(district_id, 0)) + residents
 		remaining -= residents
-	if remaining > 0 and not state.get("districts", []).is_empty():
-		var fallback_id = str(state.districts[0].get("id", ""))
-		populations[fallback_id] = int(populations.get(fallback_id, 0)) + remaining
+	# Residents without a connected residential home are not assigned to
+	# an arbitrary first district and do not create false local service demand.
 	return populations
 
 static func _get_effective_service_capacity(service_data, workers):

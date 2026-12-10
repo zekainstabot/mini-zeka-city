@@ -516,8 +516,28 @@ func _init():
 	disconnected_housing_game.state.population = 2
 	disconnected_housing_game._sync_population()
 	assert(disconnected_housing_game.get_housing_capacity() == 0, "Disconnected housing must not provide usable capacity")
-	assert(int(disconnected_housing_game.state.population) == 0, "Residents must not remain housed in a road-disconnected home")
+	assert(int(disconnected_housing_game.state.population) == 2, "Road disconnection must not erase existing residents")
+	assert(disconnected_housing_game.state.citizens.size() == 2, "Existing citizen records must survive road disconnection")
 	assert(int(disconnected_housing_game._get_district_population().get("A1", 0)) == 0, "Disconnected homes must not inflate district service demand")
+	assert(disconnected_housing_game.process_citizen_recruitment_interval(60.0) == 0, "A city without connected housing must not recruit new residents")
+	assert(disconnected_housing_game.state.citizens.size() == 2, "Blocked recruitment must preserve existing citizens")
+
+	# Unhoused residents must not be silently reassigned to the first district.
+	var mixed_housing_game = EngineScript.new()
+	mixed_housing_game.new_game()
+	mixed_housing_game.state.districts = [{"id":"A1","name":"اول"},{"id":"A2","name":"دوم"}]
+	mixed_housing_game.state.district_road_cells = {"A1":[0, 1, 2],"A2":[0, 1, 2, 3, 4, 5, 6, 7, 8, 9]}
+	mixed_housing_game.state.buildings = [
+		{"id":"small_house","workers":0,"balance":0,"zone":"district","district_id":"A1","plot_index":12},
+		{"id":"small_house","workers":0,"balance":0,"zone":"district","district_id":"A2","plot_index":0}
+	]
+	mixed_housing_game.state.population = 5
+	mixed_housing_game._sync_population()
+	assert(mixed_housing_game.get_housing_capacity() == 2, "Only the connected home should provide housing capacity")
+	var mixed_district_population = mixed_housing_game._get_district_population()
+	assert(int(mixed_district_population.get("A1", 0)) == 0, "Disconnected home residents must not be moved into the first district")
+	assert(int(mixed_district_population.get("A2", 0)) == 2, "Connected housing should receive only its supported district population")
+	assert(int(mixed_district_population.get("A1", 0)) + int(mixed_district_population.get("A2", 0)) == 2, "Unhoused residents must not inflate any district service demand")
 
 	# Citizen growth follows city satisfaction, reputation and available housing.
 	var timed_auto_game = EngineScript.new()

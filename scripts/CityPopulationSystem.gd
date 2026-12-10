@@ -226,8 +226,9 @@ static func _pick_unused_district_name(used_names):
 
 static func _sync_population(engine):
 	var state = engine.state
-	var capacity = engine.get_housing_capacity()
-	state.population = min(max(0, int(state.population)), capacity)
+	# Road connectivity controls how many new residents the city can accept,
+	# not whether existing citizens are erased from the save.
+	state.population = max(0, int(state.get("population", 0)))
 	while state.citizens.size() > state.population:
 		state.citizens.pop_back()
 	while state.citizens.size() < state.population:
