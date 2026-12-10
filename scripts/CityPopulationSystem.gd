@@ -591,6 +591,57 @@ static func process_homeless_departures(engine, report):
 	return actual_departures
 
 
+static func process_poverty_departures(engine, report):
+	var state = engine.state
+	var eligible_ids = []
+	for citizen in state.get("citizens", []):
+		if int(citizen.get("poverty_days", 0)) < 7:
+			continue
+		if int(citizen.get("household_cash_last_check", int(citizen.get("wallet", 0)) + int(citizen.get("savings", 0)))) >= 15:
+			continue
+		eligible_ids.append(int(citizen.get("id", 0)))
+	if eligible_ids.is_empty():
+		return 0
+	# Financial migration is deliberately slower than homelessness migration.
+	# A small daily cap prevents a city-wide population collapse.
+	var departure_limit = min(eligible_ids.size(), max(1, int(ceil(float(state.get("population", 0)) * 0.02))))
+	var selected_ids = []
+	# Unemployed residents leave first; employed residents are considered only if needed.
+	for pass_index in range(2):
+		for citizen_index in range(state.citizens.size() - 1, -1, -1):
+			if selected_ids.size() >= departure_limit:
+				break
+			var citizen = state.citizens[citizen_index]
+			var citizen_id = int(citizen.get("id", 0))
+			if not eligible_ids.has(citizen_id) or selected_ids.has(citizen_id):
+				continue
+			var employed = str(citizen.get("job", "")) != "" or int(citizen.get("private_job_id", 0)) > 0 or int(citizen.get("private_business_id", 0)) > 0
+			if pass_index == 0 and employed:
+				continue
+			if pass_index == 1 and not employed:
+				continue
+			selected_ids.append(citizen_id)
+	var actual_departures = 0
+	for citizen_id in selected_ids:
+		var citizen_index = -1
+		for i in range(state.citizens.size()):
+			if int(state.citizens[i].get("id", 0)) == citizen_id:
+				citizen_index = i
+				break
+		if citizen_index < 0:
+			continue
+		_cleanup_departed_citizen_economy(engine, citizen_id, report)
+		state.citizens.remove_at(citizen_index)
+		actual_departures += 1
+	state.population = max(0, int(state.population) - actual_departures)
+	if actual_departures > 0:
+		engine._sync_citizen_housing()
+		engine.assign_jobs()
+		report.append("%d شهروند پس از هفت روز فقر شدید و ناتوانی در تأمین هزینه‌های ضروری، شهر را ترک کردند." % actual_departures)
+	engine.state = state
+	return actual_departures
+
+
 static func _cleanup_departed_citizen_economy(engine, citizen_id, report):
 	if citizen_id <= 0:
 		return
