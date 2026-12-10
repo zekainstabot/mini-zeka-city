@@ -710,7 +710,7 @@ func _init():
 	assert(int(weighted_served.A1) == 2 and int(weighted_served.A2) == 4 and int(weighted_served.A3) == 6, "Shared service must follow each district's unmet population demand")
 	var capped_served = {"A1":9,"A2":0,"A3":0}
 	CityServicesSystemScript._allocate_service_capacity_to_districts(allocation_game, [0, 1, 2], 8, {"A1":10,"A2":10,"A3":10}, capped_served)
-	assert(int(capped_served.A1) == 10 and int(capped_served.A2) == 4 and int(capped_served.A3) == 3, "Allocation must respect each district's remaining demand")
+	assert(int(capped_served.A1) == 9 and int(capped_served.A2) == 4 and int(capped_served.A3) == 4, "Largest-remainder allocation must distribute capacity by unmet demand without exceeding district demand")
 	# Citizen service requests are district-based, persistent, and do not flood the inbox.
 	var district_report_game = EngineScript.new()
 	district_report_game.new_game()
