@@ -2,6 +2,7 @@ extends SceneTree
 
 const MainScene = preload("res://Main.tscn")
 const EngineScript = preload("res://scripts/GameEngine.gd")
+const CitizensPageScript = preload("res://scripts/CitizensPage.gd")
 
 func _initialize():
 	# SceneTree._init runs before the root viewport is ready. Defer UI setup
@@ -12,6 +13,10 @@ func _run_tests():
 	# Make the headless test viewport deterministic and match a portrait phone.
 	get_root().size = Vector2i(720, 1280)
 	await process_frame
+	var home_validation_state = {"buildings":[{"id":"small_house"}]}
+	assert(CitizensPageScript._has_valid_home(home_validation_state, {"home_building_index":0}), "A resident with an existing home index must be treated as housed")
+	assert(not CitizensPageScript._has_valid_home(home_validation_state, {"home_building_index":-1}), "A resident without a home must be treated as homeless")
+	assert(not CitizensPageScript._has_valid_home(home_validation_state, {"home_building_index":4}), "A stale home index must not hide a homeless resident")
 	var main = MainScene.instantiate()
 	get_root().add_child(main)
 	await process_frame
