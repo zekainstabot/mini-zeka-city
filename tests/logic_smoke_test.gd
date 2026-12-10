@@ -325,7 +325,9 @@ func _init():
 	patrol_game.assign_jobs()
 	var patrol_satisfaction_before = int(patrol_game.state.satisfaction)
 	patrol_game._update_city_services([])
-	assert(int(patrol_game.state.needs.safety) == 72)
+	# A police station without connected roads or a staffed workforce must not provide safety coverage.
+	assert(int(patrol_game._workers_for_building(0)) == 0)
+	assert(int(patrol_game.state.needs.safety) == 58)
 	assert(int(patrol_game.state.satisfaction) == patrol_satisfaction_before)
 
 	# An empty city must not accumulate fictional citizen complaints or lose reputation.
