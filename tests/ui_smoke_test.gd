@@ -52,11 +52,11 @@ func _run_tests():
 	# Android background/foreground lifecycle must persist the game clock and
 	# run the offline catch-up path once when the app returns.
 	main.clock_cycle_seconds = 123.8
-	main._notification(101) # NOTIFICATION_APPLICATION_PAUSED
+	main._notification(main.NOTIFICATION_APPLICATION_PAUSED)
 	assert(main.application_resume_pending, "Backgrounding should arm one resume catch-up")
 	assert(int(main.game.state.get("clock_cycle_seconds", -1)) == 123, "Background save must persist the current game clock")
 	assert(int(main.game.state.get("clock_last_unix", 0)) > 0, "Background save must persist the real-time checkpoint")
-	main._notification(102) # NOTIFICATION_APPLICATION_RESUMED
+	main._notification(main.NOTIFICATION_APPLICATION_RESUMED)
 	await process_frame
 	assert(main.application_resume_in_progress, "Returning to foreground should start offline catch-up")
 	var resume_wait_frames = 0
