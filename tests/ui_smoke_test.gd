@@ -57,10 +57,9 @@ func _run_tests():
 	assert(int(main.game.state.get("clock_cycle_seconds", -1)) == 123, "Background save must persist the current game clock")
 	assert(int(main.game.state.get("clock_last_unix", 0)) > 0, "Background save must persist the real-time checkpoint")
 	main._notification(102) # NOTIFICATION_APPLICATION_RESUMED
+	await process_frame
+	assert(main.application_resume_in_progress, "Returning to foreground should start offline catch-up")
 	var resume_wait_frames = 0
-	while main.application_resume_in_progress == false and main.application_resume_pending and resume_wait_frames < 10:
-		await process_frame
-		resume_wait_frames += 1
 	while main.application_resume_in_progress and resume_wait_frames < 30:
 		await process_frame
 		resume_wait_frames += 1
