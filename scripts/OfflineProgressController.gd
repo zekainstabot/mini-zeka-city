@@ -264,15 +264,20 @@ static func _show_offline_summary(owner):
 			news_list.add_child(event_label)
 
 	var action_button = Button.new()
+	action_button.name = "WelcomeBackActionButton"
 	if income > 0:
-		action_button.text = owner.PersianText.reshaper("دریافت %s سکه و ورود به شهر" % str(income))
+		action_button.text = owner.PersianText.reshaper("دریافت %s سکه" % str(income))
+		action_button.tooltip_text = owner.PersianText.reshaper("درآمد آمادهٔ دریافت به خزانه واریز می‌شود.")
 		action_button.pressed.connect(Callable(owner, "_claim_offline_income"))
 	else:
-		action_button.text = owner.PersianText.reshaper("بزن بریم، ورود به شهر")
+		action_button.text = owner.PersianText.reshaper("ورود به شهر")
+		action_button.tooltip_text = owner.PersianText.reshaper("گزارش را ببند و به شهر برگرد.")
 		action_button.pressed.connect(Callable(owner, "_close_offline_summary"))
-	action_button.custom_minimum_size = Vector2(0, 52 if compact else 56)
+	action_button.custom_minimum_size = Vector2(0, 54 if compact else 58)
 	action_button.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	owner._apply_font(action_button, 14 if compact else 16)
+	action_button.focus_mode = Control.FOCUS_ALL
+	action_button.add_theme_constant_override("outline_size", 0)
+	owner._apply_font(action_button, 15 if compact else 17)
 	owner._style_button(action_button, true)
 	layout.add_child(action_button)
 
@@ -293,14 +298,31 @@ static func _close_offline_summary(owner):
 	owner.show_page("home")
 
 static func _claim_offline_income(owner):
-	if owner.offline_summary_popup != null and is_instance_valid(owner.offline_summary_popup):
-		owner.offline_summary_popup.queue_free()
-	owner.offline_summary_popup = null
+	if owner.game == null:
+		return
+	var popup = owner.offline_summary_popup
+	if popup == null or not is_instance_valid(popup):
+		return
+	var action_button = popup.find_child("WelcomeBackActionButton", true, false) as Button
+	if action_button == null or action_button.disabled:
+		return
+	# Lock the action immediately so rapid taps cannot submit duplicate claims.
+	action_button.disabled = true
+	action_button.text = owner.PersianText.reshaper("در حال دریافت...")
 	var result = owner.game.collect_offline_income()
+	var remaining = max(0, int(owner.game.state.get("pending_offline_income", 0)))
 	var message = str(result.get("message", "درآمد به خزانه واریز شد."))
-	if int(owner.game.state.get("pending_offline_income", 0)) <= 0:
-		owner.game.state["pending_offline_days"] = 0
-		owner.game.state["pending_offline_summary_ready"] = false
-		owner.game.save_game()
+	if remaining > 0:
+		# Keep the report open when the treasury is full or only part was accepted.
+		action_button.disabled = false
+		action_button.text = owner.PersianText.reshaper("دریافت %s سکهٔ باقی‌مانده" % str(remaining))
+		owner._show_message(message)
+		return
+	owner.game.state["pending_offline_days"] = 0
+	owner.game.state["pending_offline_summary_ready"] = false
+	owner.game.save_game()
+	if is_instance_valid(popup):
+		popup.queue_free()
+	owner.offline_summary_popup = null
 	owner.show_page("home")
 	owner._show_message(message)

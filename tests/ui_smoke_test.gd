@@ -371,6 +371,10 @@ func _run_tests():
 	assert(offline_layout.get_child(4) is Label)
 	assert(offline_layout.get_child(5) is PanelContainer)
 	assert(offline_layout.get_child(6) is Button)
+	var welcome_action = offline_layout.get_child(6) as Button
+	assert(welcome_action.name == "WelcomeBackActionButton")
+	assert(welcome_action.custom_minimum_size.y >= 54.0, "Welcome-back action must remain easy to tap")
+	assert(welcome_action.size_flags_horizontal == Control.SIZE_EXPAND_FILL)
 	assert(offline_layout.get_child(7) is Label)
 	print("Mini ZekaCity UI smoke tests passed.")
 	quit()
