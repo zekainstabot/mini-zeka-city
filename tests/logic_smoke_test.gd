@@ -1253,6 +1253,34 @@ func _init():
 	assert(int(homeless_game.state.get("homeless_days", 0)) == 0)
 	assert(int(homeless_game.state.get("homeless_count_last_check", -1)) == 0)
 
+
+	# A newly homeless resident must receive their own two-day grace period,
+	# even when older homeless residents are already eligible to leave.
+	var staggered_homeless_game = EngineScript.new()
+	staggered_homeless_game.new_game()
+	staggered_homeless_game.state.population = 2
+	staggered_homeless_game._sync_population()
+	assert(staggered_homeless_game._process_homeless_departures([]) == 0)
+	assert(staggered_homeless_game._process_homeless_departures([]) == 0)
+	staggered_homeless_game.state.population = 3
+	staggered_homeless_game.state.citizens.append({"id":999,"home_building_index":-1,"home_district_id":"","preferred_home_district_id":"","job":""})
+	assert(staggered_homeless_game._process_homeless_departures([]) == 1)
+	var newest_resident_present = false
+	for citizen in staggered_homeless_game.state.citizens:
+		if int(citizen.get("id", 0)) == 999:
+			newest_resident_present = true
+			assert(int(citizen.get("homeless_days", 0)) == 1)
+	assert(newest_resident_present, "A newly homeless resident must not leave on the first day while older residents are eligible")
+	assert(staggered_homeless_game._process_homeless_departures([]) == 1)
+	newest_resident_present = false
+	for citizen in staggered_homeless_game.state.citizens:
+		if int(citizen.get("id", 0)) == 999:
+			newest_resident_present = true
+			assert(int(citizen.get("homeless_days", 0)) == 2)
+	assert(newest_resident_present, "A newly homeless resident must receive two full days before departure")
+	assert(staggered_homeless_game._process_homeless_departures([]) == 1)
+	assert(staggered_homeless_game.state.citizens.is_empty(), "The resident may leave after their personal grace period expires")
+
 	# District roads occupy real plots; connectivity follows only continuous road segments.
 	var road_cells = [
 		{"x":1,"y":1},{"x":2,"y":1},{"x":3,"y":1},{"x":4,"y":7}
