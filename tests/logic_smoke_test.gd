@@ -1665,11 +1665,11 @@ func _init():
 	living_cost_game.state.needs["sanitation"] = 0
 	living_cost_summary = CitizenSocietyScript.new()._process_household_living_costs(living_cost_game, living_cost_report)
 	assert(int(living_cost_summary.get("housing_and_utility_due", 0)) == 5, "Unavailable utilities must not be billed")
-	var health_before = int(living_cost_game.state.citizens[0].get("household_health", 70))
+	var household_health_before = int(living_cost_game.state.citizens[0].get("household_health", 70))
 	living_cost_game.state.needs["health"] = 0
 	var welfare_report = []
 	CitizenSocietyScript.new()._process_household_welfare(living_cost_game, welfare_report)
-	assert(int(living_cost_game.state.citizens[0].get("household_health", 70)) == max(0, health_before - 2), "Poor health-service access must gradually reduce household health")
+	assert(int(living_cost_game.state.citizens[0].get("household_health", 70)) == max(0, household_health_before - 2), "Poor health-service access must gradually reduce household health")
 	assert(int(living_cost_game.state.citizens[0].get("household_wellbeing", 100)) < 100, "Household wellbeing must reflect housing, services, and financial stress")
 	living_cost_game.state.household_economy = {"average_household_wellbeing":90,"average_household_health":80}
 	living_cost_game.state.satisfaction = 50
