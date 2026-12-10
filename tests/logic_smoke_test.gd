@@ -1247,8 +1247,13 @@ func _init():
 	assert(homeless_game.get_housing_capacity() == 2)
 	assert(homeless_game.get_homeless_count() == 2)
 	var partial_rehousing_report = []
-	assert(homeless_game._process_homeless_departures(partial_rehousing_report) == 0)
-	assert(int(homeless_game.state.get("homeless_days", 0)) == 0)
+	assert(homeless_game.state.citizens[0].get("homeless_days", -1) == 0)
+	assert(homeless_game.state.citizens[1].get("homeless_days", -1) == 0)
+	assert(homeless_game.state.citizens[2].get("homeless_days", -1) == 3)
+	assert(homeless_game.state.citizens[3].get("homeless_days", -1) == 3)
+	assert(homeless_game._process_homeless_departures(partial_rehousing_report) == 1, "Residents who remain homeless must keep their personal elapsed time after partial rehousing")
+	assert(homeless_game.get_homeless_count() == 1)
+	assert(int(homeless_game.state.get("homeless_days", 0)) == 4)
 	# A second connected house accommodates everyone; no new residents are created.
 	homeless_game.state.buildings.append({"id":"small_house","workers":0,"balance":0,"zone":"district","district_id":"A1","plot_index":-1})
 	var population_before_rehousing = int(homeless_game.state.population)
@@ -1288,6 +1293,13 @@ func _init():
 			newest_resident_present = true
 			assert(int(citizen.get("homeless_days", 0)) == 2)
 	assert(newest_resident_present, "A newly homeless resident must receive two full days before departure")
+	assert(staggered_homeless_game._process_homeless_departures([]) == 1, "An older homeless resident must leave without resetting a newer resident's timer")
+	newest_resident_present = false
+	for citizen in staggered_homeless_game.state.citizens:
+		if int(citizen.get("id", 0)) == 999:
+			newest_resident_present = true
+			assert(int(citizen.get("homeless_days", 0)) == 2)
+	assert(newest_resident_present)
 	assert(staggered_homeless_game._process_homeless_departures([]) == 1)
 	assert(staggered_homeless_game.state.citizens.is_empty(), "The resident may leave after their personal grace period expires")
 

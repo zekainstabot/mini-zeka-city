@@ -446,9 +446,6 @@ static func sync_citizen_housing(engine):
 		if typeof(citizen) == TYPE_DICTIONARY and int(citizen.get("home_building_index", -1)) >= 0:
 			housed += 1
 	var homeless_count = max(0, int(state.get("population", 0)) - housed)
-	var previous_homeless = int(state.get("homeless_count_last_check", homeless_count))
-	if homeless_count < previous_homeless:
-		state["homeless_days"] = 0
 	return homeless_count
 
 
@@ -489,13 +486,9 @@ static func process_homeless_departures(engine, report):
 		state["homeless_days"] = 0
 		state["homeless_count_last_check"] = 0
 		return 0
-	var previous_homeless = int(state.get("homeless_count_last_check", homeless))
 	state["homeless_count_last_check"] = homeless
-	# A day that restores some housing pauses the city-wide departure cycle.
-	# Individual residents who remain homeless keep their own elapsed time.
-	if homeless < previous_homeless:
-		state["homeless_days"] = 0
-		return 0
+	# Each resident's own timer is authoritative. Rehousing resets only the
+	# residents who actually receive a home; everyone else keeps their elapsed time.
 	var eligible_indices = []
 	var minimum_homeless_days = 999999
 	for citizen_index in range(state.citizens.size()):
