@@ -174,12 +174,27 @@ static func _get_service_capacity(engine, need_id):
 static func _update_city_services(engine, report, apply_beginner_support=false):
 	var state = engine.state
 	engine._ensure_building_locations()
-	var population = max(1, int(state.population))
+	var population = max(0, int(state.get("population", 0)))
 	var service_state = {}
 	var district_status = {}
 	var district_population = engine._get_district_population()
 	var needs = state.get("needs", {})
 	var need_ids = ["food","water","power","health","education","safety","leisure","sanitation"]
+	# An empty city has no residents to experience service shortages or file complaints.
+	# Preserve its needs, satisfaction, and reputation until the first citizen arrives.
+	if population <= 0:
+		for need_id in need_ids:
+			service_state[need_id] = 100
+		for district in state.get("districts", []):
+			var district_id = str(district.get("id", ""))
+			var empty_services = {}
+			for need_id in need_ids:
+				empty_services[need_id] = {"served":0,"capacity":0,"coverage":100}
+			district_status[district_id] = {"population":0,"services":empty_services}
+		state.services = service_state
+		state["district_service_coverage"] = district_status
+		report.append("شهر هنوز شهروندی ندارد؛ نیازها، رضایت و اعتبار شهر تا ورود نخستین شهروند ثابت می‌مانند.")
+		return
 	var daily_decay = {"food":8,"water":10,"power":4,"health":3,"education":2,"safety":2,"leisure":4,"sanitation":3}
 	# Give new cities enough time to build their first services, then ramp difficulty in gradually.
 	var city_day = int(state.get("day", 1))

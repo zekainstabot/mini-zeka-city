@@ -328,6 +328,25 @@ func _init():
 	assert(int(patrol_game.state.needs.safety) == 72)
 	assert(int(patrol_game.state.satisfaction) == patrol_satisfaction_before)
 
+	# An empty city must not accumulate fictional citizen complaints or lose reputation.
+	var empty_city_game = EngineScript.new()
+	empty_city_game.new_game()
+	empty_city_game.state.population = 0
+	empty_city_game.state.citizens.clear()
+	empty_city_game.state.buildings.clear()
+	empty_city_game.state.districts = [{"id":"A1","name":"آزمایش"}]
+	empty_city_game.state.needs = {"food":21,"water":22,"power":23,"health":24,"education":25,"safety":26,"leisure":27,"sanitation":28}
+	empty_city_game.state.satisfaction = 88
+	empty_city_game.state.reputation = 43
+	var empty_city_report = []
+	empty_city_game._update_city_services(empty_city_report)
+	assert(int(empty_city_game.state.satisfaction) == 88, "An empty city must preserve its starting satisfaction")
+	assert(int(empty_city_game.state.reputation) == 43, "An empty city must not lose reputation for needs no residents experience")
+	assert(int(empty_city_game.state.needs.food) == 21 and int(empty_city_game.state.needs.water) == 22, "An empty city must not decay citizen needs")
+	assert(empty_city_report.size() == 1 and str(empty_city_report[0]).contains("هنوز شهروندی ندارد"), "An empty city should receive one neutral status report")
+	assert(not str(empty_city_report).contains("مردم از این مشکلات"), "An empty city must not generate citizen complaints")
+	assert(int(empty_city_game.state.services.food) == 100, "Service coverage should be neutral when there are no residents")
+
 	# Satisfaction remains unchanged below 15 residents, then starts reflecting service quality.
 	var satisfaction_threshold_game = EngineScript.new()
 	satisfaction_threshold_game.new_game()
