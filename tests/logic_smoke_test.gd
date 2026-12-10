@@ -1028,6 +1028,19 @@ func _init():
 	assert(str(independent_jobs_game.state.citizens[0].get("job","")) == "factory")
 	assert(str(independent_jobs_game.state.citizens[1].get("job","")) == "farm")
 
+	# Unpaid household wages remain outstanding and are repaid only from available cash.
+	var payroll_arrears_citizen = {"id":91,"wallet":100,"savings":0,"wage_arrears":25}
+	var partial_payroll = CityEconomySystemScript._calculate_citizen_payroll(payroll_arrears_citizen, 50, 30)
+	assert(int(partial_payroll.due) == 75)
+	assert(int(partial_payroll.paid) == 30)
+	assert(int(partial_payroll.arrears) == 45, "Unpaid wages must remain as arrears rather than disappearing")
+	var no_cash_payroll = CityEconomySystemScript._calculate_citizen_payroll(payroll_arrears_citizen, 50, 0)
+	assert(int(no_cash_payroll.paid) == 0 and int(no_cash_payroll.arrears) == 75, "A city with no payroll cash must not mint wages")
+	var recovered_payroll = CityEconomySystemScript._calculate_citizen_payroll({"wallet":100,"wage_arrears":45}, 50, 200)
+	assert(int(recovered_payroll.paid) == 95 and int(recovered_payroll.arrears) == 0, "Outstanding wages must be recoverable when treasury cash returns")
+	var full_wallet_payroll = CityEconomySystemScript._calculate_citizen_payroll({"wallet":500,"wage_arrears":10}, 50, 200)
+	assert(int(full_wallet_payroll.paid) == 0 and int(full_wallet_payroll.arrears) == 60, "Payroll must respect citizen wallet capacity")
+
 	# Personal savings follow each citizen's saving habit and remain available for essential food.
 	var savings_game = EngineScript.new()
 	savings_game.new_game()
