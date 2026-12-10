@@ -24,6 +24,7 @@ const MissionsPage = preload("res://scripts/MissionsPage.gd")
 const AchievementsPage = preload("res://scripts/AchievementsPage.gd")
 const CityDashboardBuilder = preload("res://scripts/CityDashboardBuilder.gd")
 const OfflineProgressController = preload("res://scripts/OfflineProgressController.gd")
+const MainAudioSettingsController = preload("res://scripts/MainAudioSettingsController.gd")
 var game = null
 var ui_language = "fa"
 var audio_manager = null
@@ -3033,91 +3034,43 @@ func _show_welcome_mission_hint():
 
 
 func open_audio_settings():
-	# Settings are modal: keep simulation time paused until the player returns.
-	game_paused = true
-	# Close the full-screen modal backdrop as well as its card.
-	if menu_overlay != null:
-		menu_overlay.visible = false
-	if menu_panel != null:
-		menu_panel.visible = false
-	show_page("audio")
+	MainAudioSettingsController.open_audio_settings(self)
 
 func open_game_settings():
-	# Settings are modal: keep simulation time paused until the player returns.
-	game_paused = true
-	# The backdrop is a full-screen input blocker; hiding only menu_panel
-	# leaves it covering the settings page and makes the page seem not to open.
-	if menu_overlay != null:
-		menu_overlay.visible = false
-	if menu_panel != null:
-		menu_panel.visible = false
-	show_page("settings")
+	MainAudioSettingsController.open_game_settings(self)
 
 func _apply_screen_orientation(mode):
-	if OS.get_name() not in ["Android", "iOS"]:
-		return
-	match str(mode):
-		"auto":
-			DisplayServer.screen_set_orientation(DisplayServer.SCREEN_SENSOR)
-		"portrait":
-			DisplayServer.screen_set_orientation(DisplayServer.SCREEN_PORTRAIT)
-		_:
-			DisplayServer.screen_set_orientation(DisplayServer.SCREEN_LANDSCAPE)
+	MainAudioSettingsController.apply_screen_orientation(mode)
 
 func set_screen_orientation(mode):
-	var selected_mode = str(mode)
-	if selected_mode not in ["auto", "portrait", "landscape"]:
-		selected_mode = "auto"
-	game.state["screen_orientation"] = selected_mode
-	game.save_game()
-	_apply_screen_orientation(selected_mode)
-	show_page("settings")
+	MainAudioSettingsController.set_screen_orientation(self, mode)
 
 func toggle_music_enabled():
-	audio_manager.set_music_enabled(not audio_manager.is_music_enabled())
-	show_page("audio")
+	MainAudioSettingsController.toggle_music_enabled(self)
 
 func toggle_effects_enabled():
-	audio_manager.set_effects_enabled(not audio_manager.is_effects_enabled())
-	show_page("audio")
+	MainAudioSettingsController.toggle_effects_enabled(self)
 
 func toggle_environment_enabled():
-	audio_manager.set_environment_enabled(not audio_manager.is_environment_enabled())
-	show_page("audio")
+	MainAudioSettingsController.toggle_environment_enabled(self)
 
 func set_environment_mode(mode):
-	audio_manager.set_environment_mode(str(mode))
-	show_page("audio")
+	MainAudioSettingsController.set_environment_mode(self, mode)
 
 func preview_city_sound(kind):
-	audio_manager.play_sfx(str(kind))
+	MainAudioSettingsController.preview_city_sound(self, kind)
 
 func _add_audio_slider(kind):
-	var slider = HSlider.new()
-	slider.min_value = 0.0
-	slider.max_value = 1.0
-	slider.step = 0.05
-	slider.custom_minimum_size = Vector2(0, 42)
-	slider.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	if kind == "music":
-		slider.value = audio_manager.get_music_volume()
-		slider.connect("value_changed", Callable(self, "_on_music_volume_changed"))
-	elif kind == "environment":
-		slider.value = audio_manager.get_environment_volume()
-		slider.connect("value_changed", Callable(self, "_on_environment_volume_changed"))
-	else:
-		slider.value = audio_manager.get_effects_volume()
-		slider.connect("value_changed", Callable(self, "_on_effects_volume_changed"))
-	content.add_child(slider)
+	MainAudioSettingsController.add_audio_slider(self, kind)
 
 func _on_music_volume_changed(value):
-	audio_manager.set_music_volume(value)
+	MainAudioSettingsController.on_music_volume_changed(self, value)
 
 func _on_effects_volume_changed(value):
-	audio_manager.set_effects_volume(value)
+	MainAudioSettingsController.on_effects_volume_changed(self, value)
 
 func _on_environment_volume_changed(value):
-	audio_manager.set_environment_volume(value)
+	MainAudioSettingsController.on_environment_volume_changed(self, value)
 
 func _open_help():
 	game_paused = true
