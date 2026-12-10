@@ -210,26 +210,10 @@ static func get_daily_trade_city_ids(engine):
 	var state = engine.state
 	var current_day = int(state.get("day", 1))
 	var current_level = int(state.get("level", 1))
-	var saved_ids = state.get("daily_trade_city_ids", [])
-	if int(state.get("daily_trade_city_day", 0)) == current_day and int(state.get("daily_trade_city_level", 0)) == current_level and saved_ids.size() > 0:
-		var valid_saved = true
-		for saved_id in saved_ids:
-			if not engine.TRADE_CITIES.has(str(saved_id)) or str(saved_id) in ["mehrabad","navid","golestan"]:
-				valid_saved = false
-				break
-		if valid_saved:
-			return saved_ids.duplicate()
 	var available_ids = engine.TRADE_CITIES.keys()
 	# Provincial trade screens must list real provinces, not the three old demo cities.
 	for legacy_city_id in ["mehrabad","navid","golestan"]:
 		available_ids.erase(legacy_city_id)
-	var rng = RandomNumberGenerator.new()
-	rng.seed = int(current_day * 7919 + current_level * 104729)
-	for index in range(available_ids.size() - 1, 0, -1):
-		var swap_index = rng.randi_range(0, index)
-		var temp = available_ids[index]
-		available_ids[index] = available_ids[swap_index]
-		available_ids[swap_index] = temp
 	var visible_count = 3
 	if current_level >= 30:
 		visible_count = 22
@@ -241,7 +225,28 @@ static func get_daily_trade_city_ids(engine):
 		visible_count = 8
 	elif current_level >= 6:
 		visible_count = 5
-	var selected = available_ids.slice(0, min(visible_count, available_ids.size()))
+	var expected_count = min(visible_count, available_ids.size())
+	var saved_ids = state.get("daily_trade_city_ids", [])
+	if int(state.get("daily_trade_city_day", 0)) == current_day and int(state.get("daily_trade_city_level", 0)) == current_level and saved_ids.size() == expected_count:
+		var valid_saved = true
+		var seen_saved = {}
+		for saved_id in saved_ids:
+			var normalized_id = str(saved_id)
+			if not engine.TRADE_CITIES.has(normalized_id) or normalized_id in ["mehrabad","navid","golestan"] or seen_saved.has(normalized_id):
+				valid_saved = false
+				break
+			seen_saved[normalized_id] = true
+		if valid_saved:
+			return saved_ids.duplicate()
+	# Rebuild incomplete/old daily lists instead of keeping a stale list one city short.
+	var rng = RandomNumberGenerator.new()
+	rng.seed = int(current_day * 7919 + current_level * 104729)
+	for index in range(available_ids.size() - 1, 0, -1):
+		var swap_index = rng.randi_range(0, index)
+		var temp = available_ids[index]
+		available_ids[index] = available_ids[swap_index]
+		available_ids[swap_index] = temp
+	var selected = available_ids.slice(0, expected_count)
 	state["daily_trade_city_ids"] = selected
 	state["daily_trade_city_day"] = current_day
 	state["daily_trade_city_level"] = current_level
