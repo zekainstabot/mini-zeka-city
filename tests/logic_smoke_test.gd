@@ -1130,7 +1130,6 @@ func _init():
 	district_population_game.state.buildings = [
 		{"id":"small_house","zone":"district","district_id":"A1","district_name":"محله اول","plot_index":-1},
 		{"id":"small_house","zone":"district","district_id":"A2","district_name":"محله دوم","plot_index":8},
-		{"id":"small_house","zone":"district","district_id":"A1","district_name":"محله اول","plot_index":-1}
 	]
 	district_population_game.state.population = 3
 	district_population_game.state.citizens = [
