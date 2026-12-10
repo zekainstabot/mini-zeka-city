@@ -1167,6 +1167,7 @@ func _init():
 	var population_before_rehousing = int(homeless_game.state.population)
 	assert(homeless_game.get_housing_capacity() == 4)
 	assert(homeless_game.get_homeless_count() == 0)
+	assert(int(homeless_game.state.get("homeless_days", 0)) == 0, "Restoring enough connected housing must immediately reset the homelessness grace timer")
 	assert(int(homeless_game.state.population) == population_before_rehousing)
 	assert(int(homeless_game.state.citizens[0].get("home_building_index", -1)) >= 0, "New connected capacity must assign a real home to a previously unhoused citizen")
 	var rehoused_report = []
