@@ -388,6 +388,8 @@ static func sync_citizen_housing(engine):
 	# Keep each resident in their existing connected home whenever it still exists.
 	for citizen_index in range(state.get("citizens", []).size()):
 		var citizen = state.citizens[citizen_index]
+		if typeof(citizen) != TYPE_DICTIONARY:
+			citizen = {}
 		var home_index = int(citizen.get("home_building_index", -1))
 		if remaining_capacity.has(home_index) and int(remaining_capacity[home_index]) > 0:
 			remaining_capacity[home_index] = int(remaining_capacity[home_index]) - 1
@@ -399,6 +401,8 @@ static func sync_citizen_housing(engine):
 	# Rehouse unassigned residents in any remaining connected capacity.
 	for citizen_index in range(state.get("citizens", []).size()):
 		var citizen = state.citizens[citizen_index]
+		if typeof(citizen) != TYPE_DICTIONARY:
+			citizen = {}
 		if int(citizen.get("home_building_index", -1)) >= 0:
 			continue
 		for building_index in range(state.get("buildings", []).size()):
@@ -411,7 +415,7 @@ static func sync_citizen_housing(engine):
 		state.citizens[citizen_index] = citizen
 	var housed = 0
 	for citizen in state.get("citizens", []):
-		if int(citizen.get("home_building_index", -1)) >= 0:
+		if typeof(citizen) == TYPE_DICTIONARY and int(citizen.get("home_building_index", -1)) >= 0:
 			housed += 1
 	return max(0, int(state.get("population", 0)) - housed)
 
