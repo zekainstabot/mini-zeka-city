@@ -571,6 +571,8 @@ static func process_homeless_departures(engine, report):
 					break
 		if departure_index < 0:
 			break
+		var departed_citizen_id = int(state.citizens[departure_index].get("id", 0))
+		_cleanup_departed_citizen_economy(engine, departed_citizen_id, report)
 		state.citizens.remove_at(departure_index)
 		# Keep the remaining eligible indices aligned after removing a citizen.
 		for i in range(eligible_indices.size()):
@@ -587,6 +589,42 @@ static func process_homeless_departures(engine, report):
 	if get_homeless_count(engine) <= 0:
 		state["homeless_days"] = 0
 	return actual_departures
+
+
+static func _cleanup_departed_citizen_economy(engine, citizen_id, report):
+	if citizen_id <= 0:
+		return
+	var state = engine.state
+	var closed_business_ids = []
+	# A departed entrepreneur cannot remain the owner of an active city business.
+	for business_index in range(state.get("private_businesses", []).size() - 1, -1, -1):
+		var business = state.private_businesses[business_index]
+		if int(business.get("owner_citizen_id", 0)) != citizen_id:
+			continue
+		var business_id = int(business.get("id", 0))
+		closed_business_ids.append(business_id)
+		var building_index = int(business.get("building_index", -1))
+		if bool(business.get("rented_municipal", false)) and building_index >= 0 and building_index < state.get("buildings", []).size():
+			state.buildings[building_index]["rented_to"] = 0
+			state.buildings[building_index]["rent_until_day"] = 0
+			state.buildings[building_index]["rent_per_day"] = 0
+		state.private_businesses.remove_at(business_index)
+	# Remove requests that can no longer be fulfilled by the departed resident or their closed company.
+	for request_index in range(state.get("business_requests", []).size() - 1, -1, -1):
+		var request = state.business_requests[request_index]
+		var request_business_id = int(request.get("business_id", 0))
+		if int(request.get("citizen_id", 0)) == citizen_id or request_business_id in closed_business_ids:
+			state.business_requests.remove_at(request_index)
+	# Release employees from businesses that have just closed.
+	if not closed_business_ids.is_empty():
+		for citizen_index in range(state.get("citizens", []).size()):
+			var citizen = state.citizens[citizen_index]
+			if int(citizen.get("private_job_id", 0)) in closed_business_ids:
+				citizen["private_job_id"] = 0
+				state.citizens[citizen_index] = citizen
+			report.append("کسب‌وکار خصوصی شهروند خارج‌شده تعطیل شد و کارکنان آن آزاد شدند.")
+	state["business_requests"] = state.get("business_requests", [])
+	engine.state = state
 
 static func get_housing_capacity(engine):
 	var state = engine.state
