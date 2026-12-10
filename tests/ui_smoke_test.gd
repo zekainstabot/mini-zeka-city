@@ -49,6 +49,22 @@ func _run_tests():
 	assert(main.ui_font is Font)
 	main.game = EngineScript.new()
 	main.game.new_game()
+	# Android background/foreground lifecycle must persist the game clock and
+	# run the offline catch-up path once when the app returns.
+	main.clock_cycle_seconds = 123.8
+	main._notification(101) # NOTIFICATION_APPLICATION_PAUSED
+	assert(main.application_resume_pending, "Backgrounding should arm one resume catch-up")
+	assert(int(main.game.state.get("clock_cycle_seconds", -1)) == 123, "Background save must persist the current game clock")
+	assert(int(main.game.state.get("clock_last_unix", 0)) > 0, "Background save must persist the real-time checkpoint")
+	main._notification(102) # NOTIFICATION_APPLICATION_RESUMED
+	var resume_wait_frames = 0
+	while main.application_resume_in_progress == false and main.application_resume_pending and resume_wait_frames < 10:
+		await process_frame
+		resume_wait_frames += 1
+	while main.application_resume_in_progress and resume_wait_frames < 30:
+		await process_frame
+		resume_wait_frames += 1
+	assert(not main.application_resume_pending and not main.application_resume_in_progress, "Foreground resume catch-up should finish exactly once")
 	# Exercise responsive layouts at narrow-phone, reference portrait, and landscape sizes.
 	get_root().size = Vector2i(360, 800)
 	await process_frame
