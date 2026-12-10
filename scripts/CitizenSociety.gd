@@ -61,6 +61,9 @@ func ensure_state(engine):
 			citizen["private_job_id"] = int(citizen.get("private_job_id", 0))
 		citizen["savings"] = int(clamp(int(citizen.get("savings", 0)), 0, 10000))
 		citizen["last_savings_deposit"] = max(0, int(citizen.get("last_savings_deposit", 0)))
+		citizen["financial_strain_days"] = int(clamp(int(citizen.get("financial_strain_days", 0)), 0, 30))
+		citizen["poverty_days"] = int(clamp(int(citizen.get("poverty_days", 0)), 0, 365))
+		citizen["financial_stress"] = int(clamp(int(citizen.get("financial_stress", 0)), 0, 100))
 		if not citizen.has("entrepreneurship"):
 			citizen["entrepreneurship"] = 35 + int((profile_id * 17) % 66)
 		if not citizen.has("risk_tolerance"):
@@ -79,6 +82,51 @@ func ensure_state(engine):
 			citizen["initiative"] = 20 + int((profile_id * 11) % 81)
 		state.citizens[i] = citizen
 	engine.state = state
+
+func _process_household_welfare(engine, report):
+	var state = engine.state
+	var households_in_strain = 0
+	var households_in_poverty = 0
+	var total_stress = 0
+	for citizen_index in range(state.citizens.size()):
+		var citizen = state.citizens[citizen_index]
+		var wallet = max(0, int(citizen.get("wallet", 0)))
+		var savings = max(0, int(citizen.get("savings", 0)))
+		var available_cash = wallet + savings
+		var arrears = max(0, int(citizen.get("wage_arrears", 0)))
+		var food_need = int(state.get("needs", {}).get("food", 60))
+		var under_pressure = available_cash < 60 or (arrears > 0 and available_cash < 120) or food_need < 35
+		var strain_days = int(citizen.get("financial_strain_days", 0))
+		if under_pressure:
+			strain_days = min(30, strain_days + 1)
+		else:
+			strain_days = max(0, strain_days - (2 if available_cash >= 120 and arrears == 0 else 1))
+		var poverty_days = int(citizen.get("poverty_days", 0))
+		if available_cash < 15 and (strain_days >= 5 or arrears > 0):
+			poverty_days = min(365, poverty_days + 1)
+		elif available_cash >= 80 and arrears == 0:
+			poverty_days = max(0, poverty_days - 1)
+		var stress = int(clamp(strain_days * 4 + (12 if arrears > 0 else 0) + (10 if food_need < 35 else 0), 0, 100))
+		citizen["financial_strain_days"] = strain_days
+		citizen["poverty_days"] = poverty_days
+		citizen["financial_stress"] = stress
+		citizen["household_cash_last_check"] = available_cash
+		state.citizens[citizen_index] = citizen
+		if strain_days >= 3:
+			households_in_strain += 1
+		if poverty_days >= 1:
+			households_in_poverty += 1
+		total_stress += stress
+	var summary = {
+		"households_in_strain": households_in_strain,
+		"households_in_poverty": households_in_poverty,
+		"average_financial_stress": int(round(float(total_stress) / float(max(1, state.citizens.size()))))
+	}
+	state["household_economy"] = summary
+	if households_in_poverty > 0:
+		report.append("فشار معیشتی: %d خانوار در فقر شدید و %d خانوار زیر فشار مالی هستند." % [households_in_poverty, households_in_strain])
+	engine.state = state
+	return summary
 
 func _next_request_id(state):
 	var value = int(state.get("next_business_request_id", 1))
@@ -600,7 +648,8 @@ func process_day(engine, report):
 			state = engine.state
 		if not state.business_requests.is_empty():
 			report.append("%d درخواست شهروندان برای زمین، مجوز یا پروژه عمرانی در شهرداری منتظر بررسی است." % state.business_requests.size())
-	engine.state = state
+	summary["household_economy"] = _process_household_welfare(engine, report)
+	engine.state = engine.state
 	return summary
 
 func set_private_request_mode(engine, mode):
