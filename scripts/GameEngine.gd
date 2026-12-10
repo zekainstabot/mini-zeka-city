@@ -254,6 +254,9 @@ func load_game():
 	_sync_population()
 	CitizenSociety.new().ensure_state(self)
 	_ensure_building_locations()
+	# Rebuild resident-to-home links after legacy normalization and building placement.
+	# This keeps saved home indices valid and rehouses residents when capacity permits.
+	_sync_citizen_housing()
 	_sync_missions()
 	return true
 
