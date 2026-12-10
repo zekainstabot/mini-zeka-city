@@ -1,5 +1,10 @@
 extends RefCounted
 
+static func _has_valid_home(s, citizen):
+	var home_index = int(citizen.get("home_building_index", -1))
+	return home_index >= 0 and home_index < s.get("buildings", []).size()
+
+
 # Builds the citizens page while preserving Main.gd as the owner of state and actions.
 static func build(owner, s):
 	var game = owner.game
@@ -68,7 +73,7 @@ static func build(owner, s):
 		# Housing status takes priority: employed residents without a valid home
 		# must remain visible in the homeless group rather than disappearing into job groups.
 		var group_name = "بی‌خانمان‌ها"
-		if int(citizen.get("home_building_index", -1)) >= 0:
+		if _has_valid_home(s, citizen):
 			group_name = "بیکاران"
 			if str(citizen.get("job","")) != "":
 				group_name = "کارمندان شهرداری"
@@ -90,8 +95,9 @@ static func build(owner, s):
 				if str(citizen.get("job","")) != "":
 					citizen_role += ": " + str(citizen.job)
 				var home_index = int(citizen.get("home_building_index", -1))
-				var residence_label = "بدون خانه" if home_index < 0 else "خانه ثبت‌شده"
-				if home_index >= 0 and home_index < s.buildings.size():
+				var has_valid_home = _has_valid_home(s, citizen)
+				var residence_label = "خانه ثبت‌شده" if has_valid_home else "بدون خانه"
+				if has_valid_home:
 					var home_building = s.buildings[home_index]
 					var home_definition = owner.game.BUILDINGS.get(str(home_building.get("id", "")), {})
 					residence_label = str(home_definition.get("name", "خانه")) + " | محله " + str(home_building.get("district_name", home_building.get("district_id", "نامشخص")))
