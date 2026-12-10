@@ -439,6 +439,7 @@ static func sync_citizen_housing(engine):
 			citizen["home_building_index"] = assigned_building_index
 			citizen["home_district_id"] = assigned_district_id
 			citizen["preferred_home_district_id"] = assigned_district_id
+			citizen["homeless_days"] = 0
 		state.citizens[citizen_index] = citizen
 	var housed = 0
 	for citizen in state.get("citizens", []):

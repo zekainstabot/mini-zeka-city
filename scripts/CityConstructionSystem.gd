@@ -346,6 +346,7 @@ static func demolish(engine, index):
 		if home_index == index:
 			citizen["home_building_index"] = -1
 			citizen["home_district_id"] = ""
+			citizen["homeless_days"] = 0
 		elif home_index > index:
 			citizen["home_building_index"] = home_index - 1
 		state.citizens[citizen_index] = citizen
