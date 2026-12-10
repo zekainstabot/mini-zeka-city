@@ -1058,13 +1058,22 @@ func _init():
 	assert(bool(demolition_result.get("ok", false)))
 	assert(demolition_housing_game.state.buildings.size() == 1)
 	assert(demolition_housing_game.get_homeless_count() == 2, "Only residents displaced by the demolished home should become unhoused when remaining capacity is full")
+	var demolition_summary = demolition_housing_game.get_homeless_summary()
+	assert(int(demolition_summary.get("grace_count", 0)) == 2)
+	assert(int(demolition_summary.get("at_risk_count", 0)) == 0)
 	for remaining_citizen in demolition_housing_game.state.citizens:
 		var resident_id = int(remaining_citizen.get("id", 0))
 		if resident_id <= 2:
 			assert(int(remaining_citizen.get("home_building_index", -1)) == -1, "Residents of the demolished home must lose that home reference")
 		else:
 			assert(int(remaining_citizen.get("home_building_index", -1)) == 0, "Residents of the surviving home must retain it after the building index shifts")
-	# Rebuilding connected capacity rehouses the displaced residents without changing population.
+	# Each displaced resident receives two full days before gradual departure begins.
+	assert(demolition_housing_game._process_homeless_departures([]) == 0)
+	assert(demolition_housing_game._process_homeless_departures([]) == 0)
+	assert(demolition_housing_game._process_homeless_departures([]) == 1)
+	assert(demolition_housing_game.state.citizens.size() == 3)
+	assert(demolition_housing_game.get_homeless_count() == 1)
+	# Rebuilding connected capacity rehouses the remaining displaced resident without changing population.
 	var population_before_rebuild = int(demolition_housing_game.state.population)
 	demolition_housing_game.state.buildings.append({"id":"small_house","workers":0,"balance":0,"zone":"district","district_id":"A1","district_name":"آزمایش","plot_index":-1})
 	demolition_housing_game._sync_citizen_housing()
@@ -1254,33 +1263,6 @@ func _init():
 	assert(int(homeless_game.state.get("homeless_count_last_check", -1)) == 0)
 
 
-
-	# Demolishing one of two occupied houses must mark only displaced residents homeless,
-	# preserve the residents in the surviving house, and start a fresh personal grace period.
-	var demolition_housing_game = EngineScript.new()
-	demolition_housing_game.new_game()
-	demolition_housing_game.state.buildings = [
-		{"id":"small_house","workers":0,"balance":0,"zone":"district","district_id":"A1","plot_index":-1},
-		{"id":"small_house","workers":0,"balance":0,"zone":"district","district_id":"A1","plot_index":-1}
-	]
-	demolition_housing_game.state.population = 4
-	demolition_housing_game._sync_population()
-	demolition_housing_game._sync_citizen_housing()
-	assert(demolition_housing_game.get_homeless_count() == 0)
-	var demolition_result = demolition_housing_game.demolish(0)
-	assert(bool(demolition_result.get("ok", false)))
-	assert(demolition_housing_game.get_homeless_count() == 2)
-	var demolition_summary = demolition_housing_game.get_homeless_summary()
-	assert(int(demolition_summary.get("grace_count", 0)) == 2)
-	assert(int(demolition_summary.get("at_risk_count", 0)) == 0)
-	for displaced_citizen in demolition_housing_game.state.citizens:
-		if int(displaced_citizen.get("home_building_index", -1)) < 0:
-			assert(int(displaced_citizen.get("homeless_days", -1)) == 0, "Demolition must start a fresh grace period for displaced residents")
-	assert(demolition_housing_game._process_homeless_departures([]) == 0)
-	assert(demolition_housing_game._process_homeless_departures([]) == 0)
-	assert(demolition_housing_game._process_homeless_departures([]) == 1)
-	assert(demolition_housing_game.state.citizens.size() == 3)
-	assert(demolition_housing_game.get_homeless_count() == 1)
 
 	# A newly homeless resident must receive their own two-day grace period,
 	# even when older homeless residents are already eligible to leave.
