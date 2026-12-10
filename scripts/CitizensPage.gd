@@ -3,7 +3,8 @@ extends RefCounted
 # Builds the citizens page while preserving Main.gd as the owner of state and actions.
 static func build(owner, s):
 	var game = owner.game
-	owner._add_label(" جمعیت: %d | شاغل: %d | بیکار: %d" % [s.population,owner.game.get_employed_count(),owner.game.get_unemployed_count()], 20)
+	var homeless_count = owner.game.get_homeless_count()
+	owner._add_label("جمعیت: %d | شاغل: %d | بیکار: %d | بی‌خانمان: %d" % [s.population,owner.game.get_employed_count(),owner.game.get_unemployed_count(),homeless_count], 20)
 	var poor_citizens = 0
 	var middle_citizens = 0
 	var wealthy_citizens = 0
@@ -17,7 +18,6 @@ static func build(owner, s):
 			wealthy_citizens += 1
 	owner._add_label("وضعیت اقتصادی شهروندان | فقیر: %d نفر  |  متوسط: %d نفر  |  ثروتمند: %d نفر" % [poor_citizens,middle_citizens,wealthy_citizens], 17)
 	owner._add_label("ظرفیت مسکن: %d | ظرفیت شغلی: %d" % [owner.game.get_housing_capacity(),owner.game.get_job_capacity()])
-	var homeless_count = owner.game.get_homeless_count()
 	if homeless_count > 0:
 		owner._add_label("⚠ وضعیت مسکن: %d شهروند بدون خانه هستند؛ پس از دو روز، خروج تدریجی آغاز می‌شود." % homeless_count, 16)
 	else:
@@ -55,12 +55,11 @@ static func build(owner, s):
 		owner._add_label("ظرفیت خانه‌ها پر است؛ برای جذب شهروند جدید خانه بساز.", 15)
 	elif int(s.reputation) < 25:
 		owner._add_label("اعتبار شهر باید حداقل ۲۵ باشد تا متقاضی جدید بیاید.", 15)
-	var citizen_groups = {"بی‌خانمان‌ها":[],"بیکاران":[],"کارمندان شهرداری":[],"کارمندان بخش خصوصی":[],"کارآفرینان بخش خصوصی":[]}
+	var citizen_groups = {"بیکاران":[],"کارمندان شهرداری":[],"کارمندان بخش خصوصی":[],"کارآفرینان بخش خصوصی":[]}
 	var housed_count = max(0, s.citizens.size() - homeless_count)
 	for citizen_index in range(s.citizens.size()):
 		var citizen = s.citizens[citizen_index]
 		if citizen_index >= housed_count:
-			citizen_groups["بی‌خانمان‌ها"].append(citizen)
 			continue
 		var group_name = "بیکاران"
 		if str(citizen.get("job","")) != "":
@@ -70,7 +69,7 @@ static func build(owner, s):
 		elif int(citizen.get("private_job_id",0)) > 0:
 			group_name = "کارمندان بخش خصوصی"
 		citizen_groups[group_name].append(citizen)
-	for group_name in ["بی‌خانمان‌ها","بیکاران","کارمندان شهرداری","کارمندان بخش خصوصی","کارآفرینان بخش خصوصی"]:
+	for group_name in ["بیکاران","کارمندان شهرداری","کارمندان بخش خصوصی","کارآفرینان بخش خصوصی"]:
 		var group_citizens = citizen_groups[group_name]
 		if group_citizens.is_empty():
 			continue
