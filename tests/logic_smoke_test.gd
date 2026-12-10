@@ -1068,6 +1068,28 @@ func _init():
 	for rehoused_citizen in demolition_housing_game.state.citizens:
 		assert(int(rehoused_citizen.get("home_building_index", -1)) >= 0, "Every resident must have a valid home after sufficient capacity is restored")
 
+	# Rehousing uses only vacant capacity and never moves residents out of an already valid home.
+	var partial_vacancy_game = EngineScript.new()
+	partial_vacancy_game.new_game()
+	partial_vacancy_game.state.districts = [{"id":"A1","name":"آزمایش","residential_count":2,"service_count":0,"commercial_count":0}]
+	partial_vacancy_game.state.buildings = [
+		{"id":"small_house","workers":0,"balance":0,"zone":"district","district_id":"A1","district_name":"آزمایش","plot_index":-1},
+		{"id":"small_house","workers":0,"balance":0,"zone":"district","district_id":"A1","district_name":"آزمایش","plot_index":-1}
+	]
+	partial_vacancy_game.state.population = 3
+	partial_vacancy_game.state.citizens = [
+		{"id":21,"home_building_index":0,"home_district_id":"A1"},
+		{"id":22,"home_building_index":0,"home_district_id":"A1"},
+		{"id":23,"home_building_index":-1,"home_district_id":""}
+	]
+	assert(int(partial_vacancy_game.BUILDINGS.small_house.capacity) == 2, "Housing regression assumes two residents per small house")
+	assert(partial_vacancy_game._sync_citizen_housing() == 0)
+	assert(int(partial_vacancy_game.state.citizens[0].get("home_building_index", -1)) == 0, "The first current resident must remain in their valid home")
+	assert(int(partial_vacancy_game.state.citizens[1].get("home_building_index", -1)) == 0, "The second current resident must remain in their valid home")
+	assert(int(partial_vacancy_game.state.citizens[2].get("home_building_index", -1)) == 1, "A homeless resident must take the vacant capacity in the second house")
+	assert(str(partial_vacancy_game.state.citizens[2].get("home_district_id", "")) == "A1")
+	assert(int(partial_vacancy_game.state.population) == 3, "Rehousing must not change the population")
+
 	# Housing assignments survive JSON save/load normalization without stale building indices.
 	var housing_save_game = EngineScript.new()
 	housing_save_game.new_game()
