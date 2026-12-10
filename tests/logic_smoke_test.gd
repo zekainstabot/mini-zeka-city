@@ -1714,6 +1714,38 @@ func _init():
 	assert(recovered_household_present, "A household that has recovered financially must not migrate because of stale poverty history")
 	assert(not poverty_migration_report.is_empty())
 
+
+	# Thirty-day household balance simulation: stable and low-income residents
+	# remain housed, while a household starting in acute hardship leaves only
+	# after sustained poverty rather than a short cash-flow shock.
+	var thirty_day_game = EngineScript.new()
+	thirty_day_game.new_game()
+	thirty_day_game.state.population = 3
+	thirty_day_game.state.buildings = [{"id":"small_house","workers":0,"balance":0}]
+	thirty_day_game.state.needs = {"food":70,"water":70,"power":70,"health":70,"sanitation":70}
+	thirty_day_game.state.citizens = [
+		{"id":901,"wallet":250,"savings":0,"home_building_index":0,"civic_profile_initialized":true,"job":"","wage_arrears":0},
+		{"id":902,"wallet":250,"savings":0,"home_building_index":0,"civic_profile_initialized":true,"job":"","wage_arrears":0},
+		{"id":903,"wallet":20,"savings":0,"home_building_index":0,"civic_profile_initialized":true,"job":"","wage_arrears":0}
+	]
+	var thirty_day_departures = 0
+	for simulated_day in range(30):
+		for citizen_index in range(thirty_day_game.state.citizens.size()):
+			var simulated_citizen = thirty_day_game.state.citizens[citizen_index]
+			var daily_income = 8 if int(simulated_citizen.id) == 901 else (2 if int(simulated_citizen.id) == 902 else 0)
+			simulated_citizen.wallet = int(simulated_citizen.get("wallet", 0)) + daily_income
+			thirty_day_game.state.citizens[citizen_index] = simulated_citizen
+		CitizenSocietyScript.new()._process_household_living_costs(thirty_day_game, [])
+		CitizenSocietyScript.new()._process_household_welfare(thirty_day_game, [])
+		thirty_day_departures += CityPopulationSystemScript.process_poverty_departures(thirty_day_game, [])
+	assert(thirty_day_departures == 1, "Only the household in sustained severe poverty should migrate during the 30-day balance simulation")
+	assert(int(thirty_day_game.state.population) == 2, "A 30-day economic simulation must preserve stable and low-income residents")
+	for thirty_day_citizen in thirty_day_game.state.citizens:
+		if int(thirty_day_citizen.get("id", 0)) == 901:
+			assert(int(thirty_day_citizen.wallet) == 370, "Stable household income must exceed its daily living costs")
+		if int(thirty_day_citizen.get("id", 0)) == 902:
+			assert(int(thirty_day_citizen.wallet) == 190, "Low-income residents should gradually use reserves without being pushed into immediate migration")
+
 	print("Mini ZekaCity logic smoke tests passed.")
 	quit()
 
