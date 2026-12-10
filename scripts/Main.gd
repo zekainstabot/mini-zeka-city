@@ -413,6 +413,9 @@ func _start_game_loading():
 	_set_startup_progress(34, "آماده‌سازی اطلاعات شهر...")
 
 	var has_existing_save = game.load_game()
+	if not has_existing_save and game.has_unsupported_save_version():
+		_show_unsupported_save_dialog()
+		return
 	ui_language = str(game.state.get("ui_language", "fa"))
 	if ui_language not in LanguageManager.LANGUAGES:
 		ui_language = "fa"
@@ -859,6 +862,16 @@ func _choose_random_city_name():
 	# Selecting a suggested name must not save it immediately; let the player
 	# review or edit it before confirming with the primary save button.
 	city_name_input.text = game.get_random_city_name()
+
+
+func _show_unsupported_save_dialog():
+	var dialog = AcceptDialog.new()
+	dialog.title = "ذخیرهٔ بازی قابل بازکردن نیست"
+	dialog.dialog_text = "این شهر با نسخهٔ جدیدتری از بازی ذخیره شده است. برای جلوگیری از پاک‌شدن پیشرفت شهر، بازی متوقف شد. لطفاً نسخهٔ جدیدتر مینی زکا سیتی را نصب کن."
+	dialog.ok_button_text = "متوجه شدم"
+	dialog.dialog_autowrap = true
+	add_child(dialog)
+	dialog.popup_centered(Vector2i(560, 240))
 
 
 func _save_city_name():

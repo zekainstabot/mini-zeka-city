@@ -236,6 +236,20 @@ func new_game():
 	_sync_missions()
 	return state
 
+func _get_save_file_version(path):
+	if not FileAccess.file_exists(path):
+		return 0
+	var file = FileAccess.open(path, FileAccess.READ)
+	if file == null:
+		return 0
+	var parser = JSON.new()
+	var parse_error = parser.parse(file.get_as_text())
+	file.close()
+	if parse_error != OK or typeof(parser.get_data()) != TYPE_DICTIONARY:
+		return 0
+	return int(parser.get_data().get("version", 0))
+
+
 func _read_save_dictionary(path):
 	if not FileAccess.file_exists(path):
 		return {}
@@ -254,13 +268,25 @@ func _read_save_dictionary(path):
 
 
 func _read_save_data(primary_path=SAVE_PATH, backup_path=SAVE_BACKUP_PATH):
+	# Never downgrade a save created by a newer game version. A valid primary
+	# with a future schema takes precedence over every older backup.
+	if _get_save_file_version(primary_path) > 20:
+		return { "state": {}, "recovered": false, "unsupported_version": true }
 	var parsed = _read_save_dictionary(primary_path)
 	if not parsed.is_empty():
-		return { "state": parsed, "recovered": false }
+		return { "state": parsed, "recovered": false, "unsupported_version": false }
+	# If the primary is damaged but the backup belongs to a newer game, do not
+	# restore an older schema over it or start a fresh city.
+	if _get_save_file_version(backup_path) > 20:
+		return { "state": {}, "recovered": false, "unsupported_version": true }
 	parsed = _read_save_dictionary(backup_path)
 	if not parsed.is_empty():
-		return { "state": parsed, "recovered": true }
-	return { "state": {}, "recovered": false }
+		return { "state": parsed, "recovered": true, "unsupported_version": false }
+	return { "state": {}, "recovered": false, "unsupported_version": false }
+
+
+func has_unsupported_save_version():
+	return bool(_read_save_data().get("unsupported_version", false))
 
 
 func load_game():
