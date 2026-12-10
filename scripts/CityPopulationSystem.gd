@@ -421,7 +421,6 @@ static func sync_citizen_housing(engine):
 	var previous_homeless = int(state.get("homeless_count_last_check", homeless_count))
 	if homeless_count < previous_homeless:
 		state["homeless_days"] = 0
-	state["homeless_count_last_check"] = homeless_count
 	return homeless_count
 
 
