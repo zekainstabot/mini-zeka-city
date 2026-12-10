@@ -1146,6 +1146,20 @@ func _init():
 	var province_game = EngineScript.new()
 	province_game.new_game()
 	assert(province_game.get_daily_trade_city_ids().size() == 3)
+	# An older saved daily list with 21 entries must be rebuilt to the level-30 target of 22.
+	var trade_count_game = EngineScript.new()
+	trade_count_game.new_game()
+	trade_count_game.state.level = 30
+	var legacy_daily_ids = []
+	for trade_city_id in trade_count_game.TRADE_CITIES.keys():
+		if str(trade_city_id) not in ["mehrabad","navid","golestan"]:
+			legacy_daily_ids.append(str(trade_city_id))
+	trade_count_game.state.daily_trade_city_ids = legacy_daily_ids.slice(0, 21)
+	trade_count_game.state.daily_trade_city_day = int(trade_count_game.state.day)
+	trade_count_game.state.daily_trade_city_level = 30
+	var repaired_daily_ids = trade_count_game.get_daily_trade_city_ids()
+	assert(repaired_daily_ids.size() == 22, "Level 30 provincial trade must show all 22 configured destinations.")
+	assert(repaired_daily_ids.size() == repaired_daily_ids.duplicate().size())
 	province_game.ensure_trade_proposals()
 	var daily_import_offers = 0
 	var daily_export_offers = 0
