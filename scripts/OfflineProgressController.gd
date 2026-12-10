@@ -273,11 +273,11 @@ static func _show_offline_summary(owner):
 		action_button.text = owner.PersianText.reshaper("ورود به شهر")
 		action_button.tooltip_text = owner.PersianText.reshaper("گزارش را ببند و به شهر برگرد.")
 		action_button.pressed.connect(Callable(owner, "_close_offline_summary"))
-	action_button.custom_minimum_size = Vector2(0, 54 if compact else 58)
+	action_button.custom_minimum_size = Vector2(0, 72 if compact else 76)
 	action_button.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	action_button.focus_mode = Control.FOCUS_ALL
 	action_button.add_theme_constant_override("outline_size", 0)
-	owner._apply_font(action_button, 15 if compact else 17)
+	owner._apply_font(action_button, 18 if compact else 19)
 	owner._style_button(action_button, true)
 	layout.add_child(action_button)
 
