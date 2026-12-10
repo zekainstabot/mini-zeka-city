@@ -16,6 +16,7 @@ const CityProgressSystem = preload("res://scripts/CityProgressSystem.gd")
 const CityRoadNetwork = preload("res://scripts/CityRoadNetwork.gd")
 
 const SAVE_PATH = "user://mini_zeka_city_save.json"
+const SAVE_BACKUP_PATH = "user://mini_zeka_city_save.json.bak"
 const MAX_REPORT_EVENTS = 60
 const STORAGE_RESERVE = 50
 const MAX_CONCURRENT_CONSTRUCTIONS = 2
@@ -235,17 +236,37 @@ func new_game():
 	_sync_missions()
 	return state
 
-func load_game():
-	if not FileAccess.file_exists(SAVE_PATH):
-		return false
-	var file = FileAccess.open(SAVE_PATH, FileAccess.READ)
+func _read_save_dictionary(path):
+	if not FileAccess.file_exists(path):
+		return {}
+	var file = FileAccess.open(path, FileAccess.READ)
 	if file == null:
-		return false
-	var test_json_conv = JSON.new()
-	test_json_conv.parse(file.get_as_text())
-	var parsed = test_json_conv.get_data()
+		return {}
+	var parser = JSON.new()
+	var parse_error = parser.parse(file.get_as_text())
 	file.close()
+	if parse_error != OK:
+		return {}
+	var parsed = parser.get_data()
 	if typeof(parsed) != TYPE_DICTIONARY or int(parsed.get("version", 0)) < 1 or int(parsed.get("version", 0)) > 20:
+		return {}
+	return parsed
+
+
+func _read_save_data(primary_path=SAVE_PATH, backup_path=SAVE_BACKUP_PATH):
+	var parsed = _read_save_dictionary(primary_path)
+	if not parsed.is_empty():
+		return { "state": parsed, "recovered": false }
+	parsed = _read_save_dictionary(backup_path)
+	if not parsed.is_empty():
+		return { "state": parsed, "recovered": true }
+	return { "state": {}, "recovered": false }
+
+
+func load_game():
+	var save_data = _read_save_data()
+	var parsed = save_data.get("state", {})
+	if parsed.is_empty():
 		return false
 	state = parsed
 	state["city_name"] = str(state.get("city_name", "")).strip_edges()
@@ -258,6 +279,9 @@ func load_game():
 	# This keeps saved home indices valid and rehouses residents when capacity permits.
 	_sync_citizen_housing()
 	_sync_missions()
+	# If the primary save was damaged, immediately rebuild it from the valid backup.
+	if bool(save_data.get("recovered", false)):
+		save_game()
 	return true
 
 
@@ -634,11 +658,21 @@ func check_citizen_reports(persist=true):
 	return changed
 
 func save_game():
+	var serialized = JSON.stringify(state)
 	var file = FileAccess.open(SAVE_PATH, FileAccess.WRITE)
 	if file == null:
 		return false
-	file.store_string(JSON.new().stringify(state))
+	file.store_string(serialized)
+	file.flush()
 	file.close()
+	# Keep the last complete snapshot separately. The backup is written only
+	# after the primary succeeds, so an interrupted primary write cannot erase
+	# the previous recoverable city.
+	var backup = FileAccess.open(SAVE_BACKUP_PATH, FileAccess.WRITE)
+	if backup != null:
+		backup.store_string(serialized)
+		backup.flush()
+		backup.close()
 	return true
 
 func _normalize_state():

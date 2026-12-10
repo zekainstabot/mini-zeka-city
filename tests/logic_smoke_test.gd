@@ -18,6 +18,21 @@ func _init():
 	var game = EngineScript.new()
 	game.new_game()
 	assert(int(game.state.version) == 20)
+	# A corrupt primary save must fall back to a valid backup snapshot.
+	var save_recovery_game = EngineScript.new()
+	var recovery_primary = "user://zeka_save_recovery_primary_test.json"
+	var recovery_backup = "user://zeka_save_recovery_backup_test.json"
+	var corrupt_save = FileAccess.open(recovery_primary, FileAccess.WRITE)
+	corrupt_save.store_string("{corrupt json")
+	corrupt_save.close()
+	var valid_backup = FileAccess.open(recovery_backup, FileAccess.WRITE)
+	valid_backup.store_string(JSON.stringify({"version":20,"city_name":"بازیابی آزمایشی"}))
+	valid_backup.close()
+	var recovered_save = save_recovery_game._read_save_data(recovery_primary, recovery_backup)
+	assert(bool(recovered_save.recovered), "A damaged primary save should recover from its backup")
+	assert(str(recovered_save.state.city_name) == "بازیابی آزمایشی")
+	DirAccess.remove_absolute(ProjectSettings.globalize_path(recovery_primary))
+	DirAccess.remove_absolute(ProjectSettings.globalize_path(recovery_backup))
 	assert(game.state.resources.has("food"))
 	assert(game.get_resource_definitions().has("food"))
 	# Transport roads are saved on purchased district plots and consume one land cell.
