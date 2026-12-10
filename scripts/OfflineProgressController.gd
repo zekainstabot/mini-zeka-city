@@ -50,6 +50,11 @@ static func _apply_offline_progress(owner, show_progress=true):
 	owner.game.save_game()
 
 static func _show_offline_summary(owner):
+	# Resuming the app can request the welcome-back summary again while the
+	# previous modal is still visible. Keep the existing modal instead of
+	# stacking duplicate overlays or consuming the pending-summary flag twice.
+	if owner.offline_summary_popup != null and is_instance_valid(owner.offline_summary_popup):
+		return
 	var days = int(owner.game.state.get("pending_offline_days", 0))
 	if days <= 0 or not bool(owner.game.state.get("pending_offline_summary_ready", false)):
 		return

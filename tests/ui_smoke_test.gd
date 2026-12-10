@@ -353,6 +353,11 @@ func _run_tests():
 	main._show_offline_summary()
 	assert(main.offline_summary_popup is Control)
 	assert(main.offline_summary_popup.name == "WelcomeBackOverlay")
+	var original_welcome_popup = main.offline_summary_popup
+	main.game.state["pending_offline_summary_ready"] = true
+	main._show_offline_summary()
+	assert(main.offline_summary_popup == original_welcome_popup, "Repeated resume must not stack duplicate welcome-back overlays")
+	assert(main.get_children().filter(func(node): return node.name == "WelcomeBackOverlay").size() == 1, "Only one welcome-back overlay may exist")
 	var offline_center = main.offline_summary_popup.get_child(1)
 	assert(offline_center is CenterContainer)
 	var offline_card = offline_center.get_child(0)
