@@ -446,6 +446,9 @@ static func sync_citizen_housing(engine):
 		if typeof(citizen) == TYPE_DICTIONARY and int(citizen.get("home_building_index", -1)) >= 0:
 			housed += 1
 	var homeless_count = max(0, int(state.get("population", 0)) - housed)
+	if homeless_count <= 0:
+		state["homeless_days"] = 0
+		state["homeless_count_last_check"] = 0
 	return homeless_count
 
 
