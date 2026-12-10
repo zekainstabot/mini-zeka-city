@@ -59,13 +59,17 @@ static func build(owner, s):
 	var citizen_groups = {"بی‌خانمان‌ها":[],"بیکاران":[],"کارمندان شهرداری":[],"کارمندان بخش خصوصی":[],"کارآفرینان بخش خصوصی":[]}
 	for citizen_index in range(s.citizens.size()):
 		var citizen = s.citizens[citizen_index]
-		var group_name = "بی‌خانمان‌ها" if int(citizen.get("home_building_index", -1)) < 0 else "بیکاران"
-		if str(citizen.get("job","")) != "":
-			group_name = "کارمندان شهرداری"
-		elif int(citizen.get("private_business_id",0)) > 0:
-			group_name = "کارآفرینان بخش خصوصی"
-		elif int(citizen.get("private_job_id",0)) > 0:
-			group_name = "کارمندان بخش خصوصی"
+		# Housing status takes priority: employed residents without a valid home
+		# must remain visible in the homeless group rather than disappearing into job groups.
+		var group_name = "بی‌خانمان‌ها"
+		if int(citizen.get("home_building_index", -1)) >= 0:
+			group_name = "بیکاران"
+			if str(citizen.get("job","")) != "":
+				group_name = "کارمندان شهرداری"
+			elif int(citizen.get("private_business_id",0)) > 0:
+				group_name = "کارآفرینان بخش خصوصی"
+			elif int(citizen.get("private_job_id",0)) > 0:
+				group_name = "کارمندان بخش خصوصی"
 		citizen_groups[group_name].append(citizen)
 	for group_name in ["بی‌خانمان‌ها","بیکاران","کارمندان شهرداری","کارمندان بخش خصوصی","کارآفرینان بخش خصوصی"]:
 		var group_citizens = citizen_groups[group_name]
