@@ -344,6 +344,13 @@ static func demolish(engine, index):
 		var citizen = state.citizens[citizen_index]
 		var home_index = int(citizen.get("home_building_index", -1))
 		if home_index == index:
+			# Older saves may not have preferred_home_district_id. Preserve the
+			# resident's current district before clearing the demolished home.
+			var previous_district_id = str(citizen.get("home_district_id", ""))
+			if previous_district_id.is_empty():
+				previous_district_id = str(state.buildings[index].get("district_id", ""))
+			if not previous_district_id.is_empty():
+				citizen["preferred_home_district_id"] = previous_district_id
 			citizen["home_building_index"] = -1
 			citizen["home_district_id"] = ""
 			citizen["homeless_days"] = 0

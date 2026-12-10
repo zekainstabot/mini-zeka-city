@@ -1251,6 +1251,31 @@ func _init():
 	assert(int(demolished_district_game.state.citizens[1].get("home_building_index", -1)) == 1, "A2 resident must retain their home after index shift")
 	assert(demolished_district_game.get_homeless_count() == 0)
 
+	# Legacy citizens without preferred_home_district_id must keep their
+	# original district when their house is demolished and same-district capacity exists.
+	var legacy_demolition_game = EngineScript.new()
+	legacy_demolition_game.new_game()
+	legacy_demolition_game.state.districts = [
+		{"id":"A1","name":"محله اول","residential_count":2,"service_count":0,"commercial_count":0},
+		{"id":"A2","name":"محله دوم","residential_count":1,"service_count":0,"commercial_count":0}
+	]
+	legacy_demolition_game.state.buildings = [
+		{"id":"small_house","zone":"district","district_id":"A1","district_name":"محله اول","plot_index":-1},
+		{"id":"small_house","zone":"district","district_id":"A1","district_name":"محله اول","plot_index":-1},
+		{"id":"small_house","zone":"district","district_id":"A2","district_name":"محله دوم","plot_index":-1}
+	]
+	legacy_demolition_game.state.population = 2
+	legacy_demolition_game.state.citizens = [
+		{"id":51,"home_building_index":0,"home_district_id":"A1"},
+		{"id":52,"home_building_index":2,"home_district_id":"A2"}
+	]
+	var legacy_demolition_result = CityConstructionSystemScript.demolish(legacy_demolition_game, 0)
+	assert(bool(legacy_demolition_result.get("ok", false)))
+	assert(str(legacy_demolition_game.state.citizens[0].get("preferred_home_district_id", "")) == "A1", "Demolition must preserve the district preference missing from legacy citizen records")
+	assert(int(legacy_demolition_game.state.citizens[0].get("home_building_index", -1)) == 0, "Legacy resident should be rehoused in the vacant house in their original district")
+	assert(int(legacy_demolition_game.state.citizens[1].get("home_building_index", -1)) == 1, "Other district resident must retain their shifted home reference")
+	assert(legacy_demolition_game.get_homeless_count() == 0)
+
 	# Rehousing uses only vacant capacity and never moves residents out of an already valid home.
 	var partial_vacancy_game = EngineScript.new()
 	partial_vacancy_game.new_game()
