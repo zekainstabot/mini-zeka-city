@@ -265,6 +265,7 @@ static func end_day(engine, is_offline=false, persist=true):
 
 	var citizen_economy = engine.CitizenSociety.new().process_day(engine, report)
 	_apply_citizen_economy_to_last_report(state, citizen_economy)
+	engine._process_poverty_departures(report)
 	if not engine.has_central_bank() and int(state.central_bank_rebuild_days_left) > 0:
 		state.central_bank_rebuild_days_left -= 1
 		if int(state.central_bank_rebuild_days_left) == 0:
