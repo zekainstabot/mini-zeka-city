@@ -95,11 +95,11 @@ static func end_day(engine, is_offline=false, persist=true):
 		if str(citizen.get("job", "")) == "":
 			continue
 		var wage = int(engine.BUILDINGS.get(citizen.job, {}).get("wage", 0))
-		var wallet_room = max(0, 500 - int(citizen.get("wallet", 0)))
-		var payable_wage = min(wage, wallet_room)
-		total_wages += payable_wage
-		var payment = min(payable_wage, treasury_for_payroll)
+		var payroll = _calculate_citizen_payroll(citizen, wage, treasury_for_payroll)
+		total_wages += int(payroll.due)
+		var payment = int(payroll.paid)
 		citizen = engine._apply_citizen_payday(citizen, payment)
+		citizen["wage_arrears"] = int(payroll.arrears)
 		state.citizens[citizen_index] = citizen
 		treasury_for_payroll -= payment
 		paid_wages += payment
@@ -360,6 +360,20 @@ static func _apply_citizen_payday(engine, citizen, payment):
 	citizen["savings"] = savings + deposit
 	citizen["last_savings_deposit"] = deposit
 	return citizen
+
+static func _calculate_citizen_payroll(citizen, current_wage, treasury_available):
+	# Unpaid wages remain a real household receivable and are retried on later days.
+	# Never create money: payment is limited by both wallet capacity and treasury cash.
+	var previous_arrears = max(0, int(citizen.get("wage_arrears", 0)))
+	var due = previous_arrears + max(0, int(current_wage))
+	var wallet_room = max(0, 500 - max(0, int(citizen.get("wallet", 0))))
+	var payable = min(due, wallet_room)
+	var paid = min(payable, max(0, int(treasury_available)))
+	return {
+		"due": due,
+		"paid": paid,
+		"arrears": due - paid
+	}
 
 static func _apply_daily_satisfaction_modifiers(engine, weekly_event):
 	var state = engine.state
