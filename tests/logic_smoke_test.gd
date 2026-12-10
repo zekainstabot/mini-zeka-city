@@ -1048,7 +1048,11 @@ func _init():
 	assert(int(homeless_game.state.citizens[0].get("id", 0)) == 1)
 	assert(int(homeless_game.state.citizens[1].get("id", 0)) == 2)
 	assert(int(homeless_game.state.citizens[2].get("id", 0)) == 3)
-	assert(not homeless_game.state.citizens.any(func(citizen): return int(citizen.get("id", 0)) == 5))
+	var departed_employed_resident = false
+	for remaining_citizen in homeless_game.state.citizens:
+		if int(remaining_citizen.get("id", 0)) == 5:
+			departed_employed_resident = true
+	assert(not departed_employed_resident)
 	assert(homeless_game.get_homeless_count() == 4)
 	assert(not homeless_day_three.is_empty())
 	# Restoring a connected house stops departures and clears the homelessness timer.
