@@ -396,11 +396,17 @@ static func sync_citizen_housing(engine):
 			var current_district_id = str(state.buildings[home_index].get("district_id", ""))
 			citizen["home_district_id"] = current_district_id
 			citizen["preferred_home_district_id"] = current_district_id
+			citizen["homeless_days"] = 0
 		else:
 			# Preserve the resident's previous district as a rehousing preference.
 			var previous_district_id = str(citizen.get("home_district_id", citizen.get("preferred_home_district_id", "")))
 			if previous_district_id != "":
 				citizen["preferred_home_district_id"] = previous_district_id
+			# Only a resident who has just lost a valid home gets a fresh grace period.
+			if home_index >= 0:
+				citizen["homeless_days"] = 0
+			else:
+				citizen["homeless_days"] = max(0, int(citizen.get("homeless_days", 0)))
 			citizen["home_building_index"] = -1
 			citizen["home_district_id"] = ""
 		state.citizens[citizen_index] = citizen
@@ -456,28 +462,35 @@ static func process_homeless_departures(engine, report):
 		state["homeless_days"] = 0
 		state["homeless_count_last_check"] = 0
 		return 0
-	var previous_homeless = int(state.get("homeless_count_last_check", homeless))
 	state["homeless_count_last_check"] = homeless
-	# Any increase in connected housing gives the remaining unhoused residents
-	# a fresh two-day grace period.
-	if homeless < previous_homeless:
-		state["homeless_days"] = 0
+	var eligible_indices = []
+	var minimum_homeless_days = 999999
+	for citizen_index in range(state.citizens.size()):
+		var citizen = state.citizens[citizen_index]
+		if int(citizen.get("home_building_index", -1)) >= 0:
+			citizen["homeless_days"] = 0
+			state.citizens[citizen_index] = citizen
+			continue
+		var citizen_homeless_days = int(citizen.get("homeless_days", 0)) + 1
+		citizen["homeless_days"] = citizen_homeless_days
+		state.citizens[citizen_index] = citizen
+		minimum_homeless_days = min(minimum_homeless_days, citizen_homeless_days)
+		if citizen_homeless_days > 2:
+			eligible_indices.append(citizen_index)
+	# Keep the legacy city-wide counter as a UI summary of the newest homeless residents.
+	state["homeless_days"] = (minimum_homeless_days if minimum_homeless_days != 999999 else 0)
+	# A resident gets two full game days after personally losing their home.
+	# Once eligible, no more than 10% of all homeless residents leave per day.
+	if eligible_indices.is_empty():
 		return 0
-	var homeless_days = int(state.get("homeless_days", 0)) + 1
-	state["homeless_days"] = homeless_days
-	# Give the municipality two full game days to restore housing before residents leave.
-	if homeless_days <= 2:
-		return 0
-	# After the grace period, 10% of unhoused residents (at least one) leave each game day.
-	var departures = min(homeless, max(1, int(ceil(float(homeless) * 0.10))))
-	# Prefer residents without a job so a housing crisis does not needlessly
-	# remove active workers while unemployed residents are still available.
+	var departures = min(eligible_indices.size(), max(1, int(ceil(float(homeless) * 0.10))))
 	var actual_departures = 0
 	for departure_number in range(departures):
 		var departure_index = -1
-		# Only residents who are actually unhoused may leave because of the housing crisis.
-		# Prefer unemployed homeless residents, then fall back to an employed homeless resident.
-		for citizen_index in range(state.citizens.size() - 1, -1, -1):
+		# Prefer unemployed residents, but only among those whose own grace period expired.
+		for citizen_index in eligible_indices:
+			if citizen_index < 0 or citizen_index >= state.citizens.size():
+				continue
 			var citizen = state.citizens[citizen_index]
 			if int(citizen.get("home_building_index", -1)) >= 0:
 				continue
@@ -488,23 +501,28 @@ static func process_homeless_departures(engine, report):
 				departure_index = citizen_index
 				break
 		if departure_index < 0:
-			for citizen_index in range(state.citizens.size() - 1, -1, -1):
-				if int(state.citizens[citizen_index].get("home_building_index", -1)) < 0:
+			for citizen_index in eligible_indices:
+				if citizen_index >= 0 and citizen_index < state.citizens.size() and int(state.citizens[citizen_index].get("home_building_index", -1)) < 0:
 					departure_index = citizen_index
 					break
 		if departure_index < 0:
 			break
 		state.citizens.remove_at(departure_index)
+		# Keep the remaining eligible indices aligned after removing a citizen.
+		for i in range(eligible_indices.size()):
+			if eligible_indices[i] > departure_index:
+				eligible_indices[i] -= 1
+			elif eligible_indices[i] == departure_index:
+				eligible_indices[i] = -1
 		actual_departures += 1
 	state.population = max(0, int(state.population) - actual_departures)
 	engine._sync_citizen_housing()
 	engine.assign_jobs()
 	if actual_departures > 0:
-		report.append("%d شهروند به‌دلیل کمبود مسکن و پس از %d روز بی‌خانمانی، شهر را ترک کردند." % [actual_departures, homeless_days])
+		report.append("%d شهروند پس از پایان مهلت شخصی بی‌خانمانی، شهر را ترک کردند." % actual_departures)
 	if get_homeless_count(engine) <= 0:
 		state["homeless_days"] = 0
 	return actual_departures
-
 
 static func get_housing_capacity(engine):
 	var state = engine.state
