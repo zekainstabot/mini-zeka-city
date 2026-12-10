@@ -30,7 +30,7 @@ static func build(owner, s):
 		var at_risk_count = int(homeless_summary.get("at_risk_count", 0))
 		var next_departures = int(homeless_summary.get("next_departures", 0))
 		if at_risk_count > 0:
-			owner._add_label("⚠ %d شهروند هنوز خانه ندارند؛ مهلت شخصی %d نفر تمام شده و در نوبت خروج‌اند. در بررسی روز بعد حداکثر %d نفر ممکن است شهر را ترک کنند." % [homeless_count, at_risk_count, next_departures], 16)
+			owner._add_label("⚠ %d شهروند هنوز خانه ندارند؛ %d نفر در مهلت شخصی و %d نفر در نوبت خروج‌اند. در بررسی روز بعد حداکثر %d نفر ممکن است شهر را ترک کنند." % [homeless_count, grace_count, at_risk_count, next_departures], 16)
 		else:
 			owner._add_label("⚠ %d شهروند بدون خانه‌اند؛ برای هر نفر دو روز کامل از زمان بی‌خانه‌شدن فرصت اسکان وجود دارد. %d نفر هنوز در مهلت هستند." % [homeless_count, grace_count], 16)
 	else:
