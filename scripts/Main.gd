@@ -3040,7 +3040,7 @@ func open_game_settings():
 	MainAudioSettingsController.open_game_settings(self)
 
 func _apply_screen_orientation(mode):
-	MainAudioSettingsController.apply_screen_orientation(mode)
+	MainAudioSettingsController.apply_screen_orientation(self, mode)
 
 func set_screen_orientation(mode):
 	MainAudioSettingsController.set_screen_orientation(self, mode)
