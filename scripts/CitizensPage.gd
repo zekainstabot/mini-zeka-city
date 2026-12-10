@@ -20,7 +20,13 @@ static func build(owner, s):
 	owner._add_label("وضعیت اقتصادی شهروندان | فقیر: %d نفر  |  متوسط: %d نفر  |  ثروتمند: %d نفر" % [poor_citizens,middle_citizens,wealthy_citizens], 17)
 	owner._add_label("ظرفیت مسکن: %d | ظرفیت شغلی: %d" % [owner.game.get_housing_capacity(),owner.game.get_job_capacity()])
 	if homeless_count > 0:
-		owner._add_label("⚠ وضعیت مسکن: %d شهروند بدون خانه هستند؛ پس از دو روز، خروج تدریجی آغاز می‌شود." % homeless_count, 16)
+		var homeless_days = int(s.get("homeless_days", 0))
+		if homeless_days <= 2:
+			var grace_days_left = 2 - homeless_days
+			owner._add_label("⚠ وضعیت مسکن: %d شهروند بدون خانه هستند؛ %d روز مهلت برای ساخت خانه باقی مانده است." % [homeless_count, grace_days_left], 16)
+		else:
+			var expected_departures = min(homeless_count, max(1, int(ceil(float(homeless_count) * 0.10))))
+			owner._add_label("⚠ خروج تدریجی فعال است: روزانه حدود ۱۰٪ از بی‌خانمان‌ها (امروز تا %d نفر) شهر را ترک می‌کنند." % expected_departures, 16)
 	else:
 		owner._add_label("وضعیت مسکن: همه شهروندان ظرفیت اسکان دارند.", 15)
 	owner._add_label("رضایت شهروندان: %d/۱۰۰" % int(s.get("satisfaction",50)))
