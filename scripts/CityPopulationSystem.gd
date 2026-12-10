@@ -226,11 +226,11 @@ static func _pick_unused_district_name(used_names):
 
 static func _sync_population(engine):
 	var state = engine.state
-	# Road connectivity controls how many new residents the city can accept,
-	# not whether existing citizens are erased from the save.
+	# Citizen records are the source of truth for individual residents.
+	# Never erase a resident merely to repair a stale, lower population counter.
 	state.population = max(0, int(state.get("population", 0)))
-	while state.citizens.size() > state.population:
-		state.citizens.pop_back()
+	if state.citizens.size() > state.population:
+		state.population = state.citizens.size()
 	while state.citizens.size() < state.population:
 		state.citizens.append({"id":engine._next_citizen_id(),"job":"","job_building_index":-1,"wallet":100})
 

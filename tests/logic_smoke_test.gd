@@ -1155,6 +1155,27 @@ func _init():
 		district_housed_total += int(district_count)
 	assert(district_housed_total + int(district_population_game.get_homeless_count()) == int(district_population_game.state.population), "District residents plus homeless residents must equal total city population")
 
+	# A stale lower population counter must never delete existing citizen records.
+	var population_integrity_game = EngineScript.new()
+	population_integrity_game.new_game()
+	population_integrity_game.state.population = 1
+	population_integrity_game.state.citizens = [
+		{"id":701,"wallet":321,"job":"کارمند"},
+		{"id":702,"wallet":456,"job":"نانوا"}
+	]
+	population_integrity_game._sync_population()
+	assert(int(population_integrity_game.state.population) == 2, "Population must reconcile upward to preserve existing individual citizens")
+	assert(population_integrity_game.state.citizens.size() == 2, "Population reconciliation must not erase a citizen record")
+	assert(int(population_integrity_game.state.citizens[0].get("wallet", 0)) == 321)
+	assert(int(population_integrity_game.state.citizens[1].get("wallet", 0)) == 456)
+	var missing_population_records_game = EngineScript.new()
+	missing_population_records_game.new_game()
+	missing_population_records_game.state.population = 3
+	missing_population_records_game.state.citizens = [{"id":703,"wallet":789}]
+	missing_population_records_game._sync_population()
+	assert(missing_population_records_game.state.citizens.size() == 3, "Missing citizen records must be restored to match the population counter")
+	assert(int(missing_population_records_game.state.citizens[0].get("wallet", 0)) == 789, "Existing citizen data must survive population reconciliation")
+
 	# Housing assignments survive JSON save/load normalization without stale building indices.
 	var housing_save_game = EngineScript.new()
 	housing_save_game.new_game()
