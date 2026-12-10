@@ -147,6 +147,8 @@ func _process_household_welfare(engine, report):
 	var households_in_strain = 0
 	var households_in_poverty = 0
 	var total_stress = 0
+	var total_health = 0
+	var total_wellbeing = 0
 	for citizen_index in range(state.citizens.size()):
 		var citizen = state.citizens[citizen_index]
 		var wallet = max(0, int(citizen.get("wallet", 0)))
@@ -177,10 +179,10 @@ func _process_household_welfare(engine, report):
 			household_health = max(0, household_health - 2)
 		elif food_need >= 65 and water_need >= 65 and health_need >= 65:
 			household_health = min(100, household_health + 1)
-		var wellbeing = int(clamp(service_quality - int(citizen.get("financial_stress", 0)) / 5, 0, 100))
+		var stress = int(clamp(strain_days * 4 + (12 if arrears > 0 else 0) + (10 if food_need < 35 else 0), 0, 100))
+		var wellbeing = int(clamp(service_quality - stress / 5, 0, 100))
 		citizen["household_health"] = household_health
 		citizen["household_wellbeing"] = wellbeing
-		var stress = int(clamp(strain_days * 4 + (12 if arrears > 0 else 0) + (10 if food_need < 35 else 0), 0, 100))
 		citizen["financial_strain_days"] = strain_days
 		citizen["poverty_days"] = poverty_days
 		citizen["financial_stress"] = stress
@@ -191,10 +193,14 @@ func _process_household_welfare(engine, report):
 		if poverty_days >= 1:
 			households_in_poverty += 1
 		total_stress += stress
+		total_health += household_health
+		total_wellbeing += wellbeing
 	var summary = {
 		"households_in_strain": households_in_strain,
 		"households_in_poverty": households_in_poverty,
-		"average_financial_stress": int(round(float(total_stress) / float(max(1, state.citizens.size()))))
+		"average_financial_stress": int(round(float(total_stress) / float(max(1, state.citizens.size())))),
+		"average_household_health": int(round(float(total_health) / float(max(1, state.citizens.size())))),
+		"average_household_wellbeing": int(round(float(total_wellbeing) / float(max(1, state.citizens.size()))))
 	}
 	state["household_economy"] = summary
 	if households_in_poverty > 0:
