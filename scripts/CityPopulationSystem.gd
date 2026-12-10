@@ -385,6 +385,14 @@ static func process_homeless_departures(engine, report):
 	var homeless = get_homeless_count(engine)
 	if homeless <= 0:
 		state["homeless_days"] = 0
+		state["homeless_count_last_check"] = 0
+		return 0
+	var previous_homeless = int(state.get("homeless_count_last_check", homeless))
+	state["homeless_count_last_check"] = homeless
+	# Any increase in connected housing gives the remaining unhoused residents
+	# a fresh two-day grace period.
+	if homeless < previous_homeless:
+		state["homeless_days"] = 0
 		return 0
 	var homeless_days = int(state.get("homeless_days", 0)) + 1
 	state["homeless_days"] = homeless_days

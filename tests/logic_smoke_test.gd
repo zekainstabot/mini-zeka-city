@@ -1055,13 +1055,23 @@ func _init():
 	assert(not departed_employed_resident)
 	assert(homeless_game.get_homeless_count() == 4)
 	assert(not homeless_day_three.is_empty())
-	# Restoring a connected house stops departures and clears the homelessness timer.
+	# Adding connected housing partially rehoused residents and restarts the grace period.
 	homeless_game.state.buildings[0]["plot_index"] = -1
-	assert(homeless_game.get_housing_capacity() >= 4)
+	assert(homeless_game.get_housing_capacity() == 2)
+	assert(homeless_game.get_homeless_count() == 2)
+	var partial_rehousing_report = []
+	assert(homeless_game._process_homeless_departures(partial_rehousing_report) == 0)
+	assert(int(homeless_game.state.get("homeless_days", 0)) == 0)
+	# A second connected house accommodates everyone; no new residents are created.
+	homeless_game.state.buildings.append({"id":"small_house","workers":0,"balance":0,"zone":"district","district_id":"A1","plot_index":-1})
+	var population_before_rehousing = int(homeless_game.state.population)
+	assert(homeless_game.get_housing_capacity() == 4)
 	assert(homeless_game.get_homeless_count() == 0)
+	assert(int(homeless_game.state.population) == population_before_rehousing)
 	var rehoused_report = []
 	assert(homeless_game._process_homeless_departures(rehoused_report) == 0)
 	assert(int(homeless_game.state.get("homeless_days", 0)) == 0)
+	assert(int(homeless_game.state.get("homeless_count_last_check", -1)) == 0)
 
 	# District roads occupy real plots; connectivity follows only continuous road segments.
 	var road_cells = [
