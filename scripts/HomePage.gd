@@ -276,16 +276,6 @@ static func _add_overview_metric(owner, parent, caption, value, value_color):
 	owner._apply_font(amount, 15)
 	amount.add_theme_color_override("font_color", value_color)
 	stack.add_child(amount)
-	if caption == "👥 جمعیت":
-		var homeless = owner.game.get_homeless_count()
-		var housing_status = Label.new()
-		housing_status.text = owner.PersianText.reshaper("بی‌خانمان: %d نفر" % homeless)
-		housing_status.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-		owner._apply_font(housing_status, 13)
-		housing_status.add_theme_color_override("font_color", Color("#fca5a5") if homeless > 0 else Color("#a7f3d0"))
-		stack.add_child(housing_status)
-
-
 static func _add_municipal_income_metric(owner, parent, economy, total):
 	var button = Button.new()
 	button.name = "MunicipalDailyIncomeDetails"

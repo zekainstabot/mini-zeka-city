@@ -3,6 +3,7 @@ extends RefCounted
 # Builds the citizens page while preserving Main.gd as the owner of state and actions.
 static func build(owner, s):
 	var game = owner.game
+	owner._add_label("👥 جمعیت و شاغلان", 24)
 	var homeless_count = owner.game.get_homeless_count()
 	owner._add_label("جمعیت: %d | شاغل: %d | بیکار: %d | بی‌خانمان: %d" % [s.population,owner.game.get_employed_count(),owner.game.get_unemployed_count(),homeless_count], 20)
 	var poor_citizens = 0

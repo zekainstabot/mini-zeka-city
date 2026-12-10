@@ -3236,9 +3236,6 @@ func _set_report_filter(category):
 	show_page("report")
 
 func show_page(page):
-	# City overview and citizen management are one combined destination.
-	if page == "citizens":
-		page = "home"
 	# Keep every trading destination inside one unified market screen.
 	if page in ["imports", "market"]:
 		page = "commerce"
