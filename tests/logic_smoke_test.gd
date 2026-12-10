@@ -1034,6 +1034,40 @@ func _init():
 	assert(int(province_game.state.city_export_stock.mehrabad.wood) <= province_base_supply)
 
 
+	# Demolishing one home only displaces its residents; surviving residents keep their home after index shifts.
+	var demolition_housing_game = EngineScript.new()
+	demolition_housing_game.new_game()
+	demolition_housing_game.state.districts = [{"id":"A1","name":"آزمایش","residential_count":2,"service_count":0,"commercial_count":0}]
+	demolition_housing_game.state.buildings = [
+		{"id":"small_house","workers":0,"balance":0,"zone":"district","district_id":"A1","district_name":"آزمایش","plot_index":-1},
+		{"id":"small_house","workers":0,"balance":0,"zone":"district","district_id":"A1","district_name":"آزمایش","plot_index":-1}
+	]
+	demolition_housing_game.state.population = 4
+	demolition_housing_game.state.citizens = [
+		{"id":1,"home_building_index":0,"home_district_id":"A1"},
+		{"id":2,"home_building_index":0,"home_district_id":"A1"},
+		{"id":3,"home_building_index":1,"home_district_id":"A1"},
+		{"id":4,"home_building_index":1,"home_district_id":"A1"}
+	]
+	var demolition_result = CityConstructionSystemScript.demolish(demolition_housing_game, 0)
+	assert(bool(demolition_result.get("ok", false)))
+	assert(demolition_housing_game.state.buildings.size() == 1)
+	assert(demolition_housing_game.get_homeless_count() == 2, "Only residents displaced by the demolished home should become unhoused when remaining capacity is full")
+	for remaining_citizen in demolition_housing_game.state.citizens:
+		var resident_id = int(remaining_citizen.get("id", 0))
+		if resident_id <= 2:
+			assert(int(remaining_citizen.get("home_building_index", -1)) == -1, "Residents of the demolished home must lose that home reference")
+		else:
+			assert(int(remaining_citizen.get("home_building_index", -1)) == 0, "Residents of the surviving home must retain it after the building index shifts")
+	# Rebuilding connected capacity rehouses the displaced residents without changing population.
+	var population_before_rebuild = int(demolition_housing_game.state.population)
+	demolition_housing_game.state.buildings.append({"id":"small_house","workers":0,"balance":0,"zone":"district","district_id":"A1","district_name":"آزمایش","plot_index":-1})
+	demolition_housing_game._sync_citizen_housing()
+	assert(demolition_housing_game.get_homeless_count() == 0)
+	assert(int(demolition_housing_game.state.population) == population_before_rebuild)
+	for rehoused_citizen in demolition_housing_game.state.citizens:
+		assert(int(rehoused_citizen.get("home_building_index", -1)) >= 0, "Every resident must have a valid home after sufficient capacity is restored")
+
 	# Unhoused residents receive a two-day grace period, then leave gradually.
 	var homeless_game = EngineScript.new()
 	homeless_game.new_game()
