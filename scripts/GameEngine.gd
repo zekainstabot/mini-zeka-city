@@ -910,11 +910,9 @@ func _normalize_state():
 	if typeof(state.get("districts", null)) != TYPE_ARRAY:
 		state["districts"] = []
 	for id in RESOURCES.keys():
+		# Preserve the exact saved market quantity. A value of 60 can be a
+		# legitimate stock balance and must not be rewritten during loading.
 		var market_amount = int(state.market_stock.get(id, 10))
-		# Legacy saves used 60 as the untouched default; migrate that default
-		# to the current daily allocation instead of leaving the market empty.
-		if previous_save_version < 19 and market_amount == 60:
-			market_amount = 10
 		state.market_stock[id] = int(clamp(market_amount, 0, 100))
 	for city_id in TRADE_CITIES.keys():
 		state.trade_remaining[city_id] = int(clamp(int(state.trade_remaining.get(city_id, TRADE_CITIES[city_id].daily_capacity)), 0, int(TRADE_CITIES[city_id].daily_capacity)))
