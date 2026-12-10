@@ -1636,6 +1636,36 @@ func _init():
 	assert(int(household_welfare.get("households_in_poverty", 0)) == 1)
 	assert(int(household_welfare.get("households_in_strain", 0)) == 1)
 
+	# Daily household costs charge housing upkeep and available basic utilities,
+	# while food remains charged only by the existing citizen market.
+	var living_cost_game = EngineScript.new()
+	living_cost_game.new_game()
+	living_cost_game.state.population = 2
+	living_cost_game.state.buildings = [
+		{"id":"small_house","workers":0,"balance":0},
+		{"id":"high_apartment","workers":0,"balance":0}
+	]
+	living_cost_game.state.needs = {"food":70,"water":70,"power":70,"health":70,"sanitation":70}
+	living_cost_game.state.citizens = [
+		{"id":811,"wallet":10,"savings":0,"home_building_index":0,"living_cost_arrears":0},
+		{"id":812,"wallet":100,"savings":0,"home_building_index":1,"living_cost_arrears":0}
+	]
+	var living_cost_report = []
+	var living_cost_summary = CitizenSocietyScript.new()._process_household_living_costs(living_cost_game, living_cost_report)
+	assert(int(living_cost_summary.get("housing_and_utility_due", 0)) == 8, "Two residents must pay tiered housing upkeep plus three basic utility charges each")
+	assert(int(living_cost_summary.get("paid", 0)) == 8)
+	assert(int(living_cost_game.state.citizens[0].get("living_cost_arrears", 0)) == 0)
+	assert(int(living_cost_game.state.citizens[1].get("wallet", 0)) == 95, "Household expenses must be deducted from cash without touching city treasury")
+	living_cost_game.state.citizens[0]["wallet"] = 0
+	living_cost_game.state.citizens[0]["savings"] = 0
+	living_cost_summary = CitizenSocietyScript.new()._process_household_living_costs(living_cost_game, living_cost_report)
+	assert(int(living_cost_game.state.citizens[0].get("living_cost_arrears", 0)) == 4, "Unpaid living costs must persist as household arrears")
+	living_cost_game.state.needs["water"] = 0
+	living_cost_game.state.needs["power"] = 0
+	living_cost_game.state.needs["sanitation"] = 0
+	living_cost_summary = CitizenSocietyScript.new()._process_household_living_costs(living_cost_game, living_cost_report)
+	assert(int(living_cost_summary.get("housing_and_utility_due", 0)) == 3, "Unavailable utilities must not be billed")
+
 	# Poverty migration requires seven days of severe hardship and is capped at 2% daily.
 	var poverty_migration_game = EngineScript.new()
 	poverty_migration_game.new_game()
