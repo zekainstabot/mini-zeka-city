@@ -1090,6 +1090,30 @@ func _init():
 	assert(str(partial_vacancy_game.state.citizens[2].get("home_district_id", "")) == "A1")
 	assert(int(partial_vacancy_game.state.population) == 3, "Rehousing must not change the population")
 
+	# Residents displaced from one district should first use vacant housing in that same district.
+	var district_rehousing_game = EngineScript.new()
+	district_rehousing_game.new_game()
+	district_rehousing_game.state.districts = [
+		{"id":"A1","name":"محله اول","residential_count":2,"service_count":0,"commercial_count":0},
+		{"id":"A2","name":"محله دوم","residential_count":1,"service_count":0,"commercial_count":0}
+	]
+	district_rehousing_game.state.district_road_cells = {"A1":[0,1,2],"A2":[0,1,2]}
+	district_rehousing_game.state.buildings = [
+		{"id":"small_house","zone":"district","district_id":"A1","district_name":"محله اول","plot_index":8},
+		{"id":"small_house","zone":"district","district_id":"A2","district_name":"محله دوم","plot_index":-1},
+		{"id":"small_house","zone":"district","district_id":"A1","district_name":"محله اول","plot_index":-1}
+	]
+	district_rehousing_game.state.population = 2
+	district_rehousing_game.state.citizens = [
+		{"id":31,"home_building_index":0,"home_district_id":"A1"},
+		{"id":32,"home_building_index":1,"home_district_id":"A2"}
+	]
+	assert(district_rehousing_game._sync_citizen_housing() == 0)
+	assert(int(district_rehousing_game.state.citizens[0].get("home_building_index", -1)) == 2, "A1 resident displaced by a disconnected road must be rehoused in vacant A1 capacity first")
+	assert(str(district_rehousing_game.state.citizens[0].get("home_district_id", "")) == "A1")
+	assert(int(district_rehousing_game.state.citizens[1].get("home_building_index", -1)) == 1, "A2 resident must keep their existing home")
+	assert(int(district_rehousing_game.state.population) == 2)
+
 	# Housing assignments survive JSON save/load normalization without stale building indices.
 	var housing_save_game = EngineScript.new()
 	housing_save_game.new_game()
