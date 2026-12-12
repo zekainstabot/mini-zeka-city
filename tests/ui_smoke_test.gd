@@ -362,25 +362,29 @@ func _run_tests():
 	assert(offline_center is CenterContainer)
 	var offline_card = offline_center.get_child(0)
 	assert(offline_card is PanelContainer)
-	var offline_scroll = offline_card.get_child(0)
+	var card_body = offline_card.get_child(0)
+	assert(card_body is VBoxContainer, "Welcome-back card must separate scrolling content from fixed actions")
+	var offline_scroll = card_body.get_child(0)
 	assert(offline_scroll is ScrollContainer)
 	var offline_layout = offline_scroll.get_child(0)
 	assert(offline_layout is VBoxContainer)
-	# Match the current welcome-back card: icon, heading, intro, stats,
-	# news heading/panel, primary action, and reassurance text.
-	assert(offline_layout.get_child_count() >= 8)
+	# Only the report content scrolls; the footer actions remain pinned and visible.
+	assert(offline_layout.get_child_count() == 6)
 	assert(offline_layout.get_child(0) is CenterContainer)
 	assert(offline_layout.get_child(1) is Label)
 	assert(offline_layout.get_child(2) is Label)
 	assert(offline_layout.get_child(3) is HBoxContainer)
 	assert(offline_layout.get_child(4) is Label)
 	assert(offline_layout.get_child(5) is PanelContainer)
-	assert(offline_layout.get_child(6) is Button)
-	var welcome_action = offline_layout.get_child(6) as Button
-	assert(welcome_action.name == "WelcomeBackActionButton")
-	assert(welcome_action.custom_minimum_size.y >= 72.0, "Welcome-back action must remain easy to tap")
+	var welcome_footer = card_body.get_child(1)
+	assert(welcome_footer is VBoxContainer and welcome_footer.name == "WelcomeBackFooter")
+	var welcome_action = welcome_footer.find_child("WelcomeBackActionButton", true, false) as Button
+	assert(welcome_action is Button and welcome_action.name == "WelcomeBackActionButton")
+	assert(welcome_action.custom_minimum_size.y >= 54.0, "Welcome-back income action must remain easy to tap")
 	assert(welcome_action.size_flags_horizontal == Control.SIZE_EXPAND_FILL)
-	assert(offline_layout.get_child(7) is Label)
+	var welcome_continue = welcome_footer.find_child("WelcomeBackContinueButton", true, false) as Button
+	assert(welcome_continue is Button and welcome_continue.text == "ادامه بازی", "A persistent Continue button must be visible beside income collection")
+	assert(welcome_continue.custom_minimum_size.y >= 50.0)
 	print("Mini ZekaCity UI smoke tests passed.")
 	quit()
 
