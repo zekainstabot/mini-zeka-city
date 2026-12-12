@@ -49,6 +49,20 @@ func _run_tests():
 	assert(main.ui_font is Font)
 	main.game = EngineScript.new()
 	main.game.new_game()
+	# Municipal reputation details must have explicit, reliable close controls
+	# on mobile instead of relying on a native AcceptDialog window.
+	main.show_reputation_details()
+	var reputation_dialog = main.find_child("MunicipalReputationBreakdown", true, false)
+	assert(reputation_dialog is CanvasLayer, "Municipal reputation details did not open as an in-game modal")
+	assert(reputation_dialog.find_child("MunicipalReputationCloseButton", true, false) is Button, "Municipal reputation modal is missing its header close button")
+	assert(reputation_dialog.find_child("MunicipalReputationFooterCloseButton", true, false) is Button, "Municipal reputation modal is missing its footer close button")
+	reputation_dialog.find_child("MunicipalReputationCloseButton", true, false).emit_signal("pressed")
+	await process_frame
+	assert(main.find_child("MunicipalReputationBreakdown", true, false) == null, "Municipal reputation modal did not close from its X button")
+	main.show_reputation_details()
+	main.find_child("MunicipalReputationFooterCloseButton", true, false).emit_signal("pressed")
+	await process_frame
+	assert(main.find_child("MunicipalReputationBreakdown", true, false) == null, "Municipal reputation modal did not close from its footer button")
 	# Android background/foreground lifecycle must persist the game clock and
 	# run the offline catch-up path once when the app returns.
 	main.clock_cycle_seconds = 123.8
