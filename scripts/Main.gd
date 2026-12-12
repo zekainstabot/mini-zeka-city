@@ -3444,6 +3444,9 @@ func _add_service_metric_card(parent, title_text, coverage, need, building_count
 func show_reputation_details():
 	if game == null:
 		return
+	var existing = find_child("MunicipalReputationBreakdown", true, false)
+	if existing != null and is_instance_valid(existing):
+		existing.queue_free()
 	var state = game.state
 	var needs = state.get("needs", {})
 	var need_ids = ["food", "water", "power", "health", "education", "safety", "leisure", "sanitation"]
@@ -3459,14 +3462,93 @@ func show_reputation_details():
 	elif average_services >= 80:
 		service_effect = "میانگین خدمات %d است؛ این وضعیت در هر محاسبه خدمات ۱ امتیاز به اعتبار اضافه می‌کند." % average_services
 	var explanation = "اعتبار فعلی شهرداری: %d از ۱۰۰\\n\\n۵۰ امتیاز، مقدار پایه‌ای است که شهر در شروع بازی با آن آغاز می‌کند. اعتبار با عملکرد شهرداری و اتفاقات شهر بالا و پایین می‌شود؛ این عدد با رضایت شهروندان فرق دارد.\\n\\nوضعیت فعلی خدمات: %s\\n\\nمواردی که اعتبار را کاهش می‌دهند:\\n• پرداخت نشدن کامل حقوق کارکنان: ۳- امتیاز.\\n• پرداخت نشدن کامل هزینه نگهداری ناوگان: ۱- امتیاز.\\n• میانگین خدمات کمتر از ۳۰: هر بار ۲- امتیاز؛ بین ۳۰ تا ۴۴: هر بار ۱- امتیاز.\\n• بعضی رویدادها و تصمیم‌های ناموفق شهری نیز اعتبار را کم می‌کنند.\\n\\nمواردی که اعتبار را افزایش می‌دهند:\\n• میانگین خدمات ۸۰ یا بیشتر: هر بار ۱+ امتیاز.\\n• بعضی رویدادها و تصمیم‌های موفق شهری: ۱+ یا ۲+ امتیاز.\\n\\nاعتبار همیشه بین صفر تا ۱۰۰ نگه داشته می‌شود." % [int(state.get("reputation", 50)), service_effect]
-	var dialog = AcceptDialog.new()
-	dialog.name = "MunicipalReputationBreakdown"
-	dialog.title = PersianText.reshaper("🏛️ دلیل اعتبار شهرداری")
-	dialog.dialog_text = PersianText.reshaper(explanation)
-	add_child(dialog)
-	dialog.confirmed.connect(dialog.queue_free)
-	dialog.close_requested.connect(dialog.queue_free)
-	dialog.popup_centered(Vector2i(560, 520))
+
+	var layer = CanvasLayer.new()
+	layer.name = "MunicipalReputationBreakdown"
+	layer.layer = 87
+	layer.process_mode = Node.PROCESS_MODE_ALWAYS
+	add_child(layer)
+	var backdrop = ColorRect.new()
+	backdrop.name = "MunicipalReputationBackdrop"
+	backdrop.color = Color(0.0, 0.0, 0.0, 0.68)
+	backdrop.mouse_filter = Control.MOUSE_FILTER_STOP
+	backdrop.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	layer.add_child(backdrop)
+	var center = CenterContainer.new()
+	center.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	center.mouse_filter = Control.MOUSE_FILTER_PASS
+	layer.add_child(center)
+	var viewport_size = get_viewport_rect().size
+	var card = PanelContainer.new()
+	card.name = "MunicipalReputationCard"
+	card.custom_minimum_size = Vector2(min(620.0, viewport_size.x * 0.92), 0)
+	card.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
+	card.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	var card_style = StyleBoxFlat.new()
+	card_style.bg_color = Color("#172536")
+	card_style.border_color = Color("#64748b")
+	card_style.set_border_width_all(1)
+	card_style.set_corner_radius_all(16)
+	card_style.content_margin_left = 14
+	card_style.content_margin_right = 14
+	card_style.content_margin_top = 12
+	card_style.content_margin_bottom = 12
+	card.add_theme_stylebox_override("panel", card_style)
+	center.add_child(card)
+	var body = VBoxContainer.new()
+	body.add_theme_constant_override("separation", 10)
+	card.add_child(body)
+	var header = HBoxContainer.new()
+	body.add_child(header)
+	var close_button = Button.new()
+	close_button.name = "MunicipalReputationCloseButton"
+	close_button.text = "✕"
+	close_button.custom_minimum_size = Vector2(48, 48)
+	_apply_font(close_button, 22)
+	_style_button(close_button, false)
+	close_button.pressed.connect(_close_reputation_details)
+	header.add_child(close_button)
+	var spacer = Control.new()
+	spacer.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	header.add_child(spacer)
+	var heading = Label.new()
+	heading.text = PersianText.reshaper("🏛️ دلیل اعتبار شهرداری")
+	heading.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
+	heading.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	_apply_font(heading, 19)
+	heading.add_theme_color_override("font_color", Color("#f8fafc"))
+	header.add_child(heading)
+	var scroll = ScrollContainer.new()
+	scroll.name = "MunicipalReputationScroll"
+	scroll.custom_minimum_size = Vector2(0, min(560.0, viewport_size.y * 0.68))
+	scroll.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	scroll.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
+	body.add_child(scroll)
+	var details = Label.new()
+	details.name = "MunicipalReputationText"
+	details.text = PersianText.reshaper(explanation)
+	details.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
+	details.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	details.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	_apply_font(details, 15)
+	details.add_theme_color_override("font_color", Color("#e2e8f0"))
+	scroll.add_child(details)
+	var footer_close = Button.new()
+	footer_close.name = "MunicipalReputationFooterCloseButton"
+	footer_close.text = PersianText.reshaper("بستن")
+	footer_close.custom_minimum_size = Vector2(0, 50)
+	footer_close.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	_apply_font(footer_close, 17)
+	_style_button(footer_close, true)
+	footer_close.pressed.connect(_close_reputation_details)
+	body.add_child(footer_close)
+
+
+func _close_reputation_details():
+	var dialog = find_child("MunicipalReputationBreakdown", true, false)
+	if dialog != null and is_instance_valid(dialog):
+		dialog.queue_free()
 
 
 func show_satisfaction_details():
