@@ -118,12 +118,21 @@ static func _show_offline_summary(owner):
 	card.add_theme_stylebox_override("panel", card_style)
 	center.add_child(card)
 
+	# Keep the action area outside the scroll view so the main buttons never
+	# disappear below long news text on short phone screens.
+	var card_body = VBoxContainer.new()
+	card_body.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	card_body.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	card_body.add_theme_constant_override("separation", 12 if compact else 15)
+	card.add_child(card_body)
+
 	var scroll = ScrollContainer.new()
 	scroll.name = "WelcomeBackScroll"
 	scroll.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	scroll.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	scroll.size_flags_stretch_ratio = 1.0
 	scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
-	card.add_child(scroll)
+	card_body.add_child(scroll)
 	var layout = VBoxContainer.new()
 	layout.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	layout.add_theme_constant_override("separation", 12 if compact else 15)
@@ -268,30 +277,37 @@ static func _show_offline_summary(owner):
 			event_label.add_theme_color_override("font_color", Color("#e1edf0"))
 			news_list.add_child(event_label)
 
-	var action_button = Button.new()
-	action_button.name = "WelcomeBackActionButton"
+	var footer = VBoxContainer.new()
+	footer.name = "WelcomeBackFooter"
+	footer.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	footer.add_theme_constant_override("separation", 8)
+	card_body.add_child(footer)
+
 	if income > 0:
+		var action_button = Button.new()
+		action_button.name = "WelcomeBackActionButton"
 		action_button.text = owner.PersianText.reshaper("دریافت %s سکه" % str(income))
 		action_button.tooltip_text = owner.PersianText.reshaper("درآمد آمادهٔ دریافت به خزانه واریز می‌شود.")
+		action_button.custom_minimum_size = Vector2(0, 54 if compact else 58)
+		action_button.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		action_button.focus_mode = Control.FOCUS_ALL
+		action_button.add_theme_constant_override("outline_size", 0)
+		owner._apply_font(action_button, 17 if compact else 18)
+		owner._style_button(action_button, true)
 		action_button.pressed.connect(Callable(owner, "_claim_offline_income"))
-	else:
-		action_button.text = owner.PersianText.reshaper("ورود به شهر")
-		action_button.tooltip_text = owner.PersianText.reshaper("گزارش را ببند و به شهر برگرد.")
-		action_button.pressed.connect(Callable(owner, "_close_offline_summary"))
-	action_button.custom_minimum_size = Vector2(0, 72 if compact else 76)
-	action_button.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	action_button.focus_mode = Control.FOCUS_ALL
-	action_button.add_theme_constant_override("outline_size", 0)
-	owner._apply_font(action_button, 18 if compact else 19)
-	owner._style_button(action_button, true)
-	layout.add_child(action_button)
+		footer.add_child(action_button)
 
-	var reassurance = Label.new()
-	reassurance.text = owner.PersianText.reshaper("هر وقت آماده‌ای، ادامه بده.")
-	reassurance.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	owner._apply_font(reassurance, 10 if compact else 11)
-	reassurance.add_theme_color_override("font_color", Color("#819aa8"))
-	layout.add_child(reassurance)
+	var continue_button = Button.new()
+	continue_button.name = "WelcomeBackContinueButton"
+	continue_button.text = owner.PersianText.reshaper("ادامه بازی")
+	continue_button.tooltip_text = owner.PersianText.reshaper("گزارش را ببند و به شهر برگرد.")
+	continue_button.custom_minimum_size = Vector2(0, 50 if compact else 54)
+	continue_button.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	continue_button.focus_mode = Control.FOCUS_ALL
+	owner._apply_font(continue_button, 17 if compact else 18)
+	owner._style_button(continue_button, income <= 0)
+	continue_button.pressed.connect(Callable(owner, "_close_offline_summary"))
+	footer.add_child(continue_button)
 
 	owner.add_child(overlay)
 
@@ -326,8 +342,8 @@ static func _claim_offline_income(owner):
 	owner.game.state["pending_offline_days"] = 0
 	owner.game.state["pending_offline_summary_ready"] = false
 	owner.game.save_game()
-	if is_instance_valid(popup):
-		popup.queue_free()
-	owner.offline_summary_popup = null
-	owner.show_page("home")
+	# Keep the welcome-back report visible after collection; the player chooses
+	# when to leave it with the always-visible Continue button.
+	action_button.disabled = true
+	action_button.text = owner.PersianText.reshaper("درآمد دریافت شد ✓")
 	owner._show_message(message)
