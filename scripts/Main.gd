@@ -3943,6 +3943,21 @@ func adjust_private_land_price(delta):
 	show_page("municipality")
 	_show_message(result.message)
 
+func adjust_society_business_tax(delta):
+	var result = game.adjust_business_tax(delta)
+	show_page("society")
+	_show_message(result.message)
+
+func adjust_society_permit_fee(delta):
+	var result = game.adjust_business_permit_fee(delta)
+	show_page("society")
+	_show_message(result.message)
+
+func adjust_society_private_land_price(delta):
+	var result = game.adjust_private_land_price(delta)
+	show_page("society")
+	_show_message(result.message)
+
 func request_bank_loan(amount, days):
 	var result = game.take_bank_loan(int(amount),int(days))
 	show_page("bank")
