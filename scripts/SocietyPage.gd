@@ -77,7 +77,7 @@ static func build(owner, s):
 		if request_counts.has(request_type):
 			request_counts[request_type] += 1
 	owner._add_label("درخواست‌های اقتصادی در انتظار: %d" % pending_requests.size(), 16)
-	var request_summary = []
+	var request_summary = PackedStringArray()
 	for request_type in request_counts.keys():
 		if int(request_counts[request_type]) > 0:
 			var request_label = {
