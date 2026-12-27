@@ -106,6 +106,35 @@ static func build(owner, s):
 	request_button.name = "SocietyPrivateRequestMode"
 	request_button.custom_minimum_size = Vector2(0, 48)
 	owner._add_label("در حالت خودکار، سیستم درخواست‌های اقتصادی را با توجه به توان مالی و نیاز شهر بررسی می‌کند. در حالت دستی، درخواست‌ها برای رسیدگی باقی می‌مانند.", 14)
+	if request_mode == "manual" and not pending_requests.is_empty():
+		owner._add_label("درخواست‌های آماده بررسی (بدون نمایش هویت شهروندان)", 17)
+		for request in pending_requests:
+			var request_id = int(request.get("id", 0))
+			var request_title = str(request.get("title", "درخواست اقتصادی"))
+			var request_amount = int(request.get("amount", 0))
+			var request_day = int(request.get("day", s.get("day", 0)))
+			owner._add_label("%s | مبلغ: %d سکه | روز: %d" % [request_title, request_amount, request_day], 14)
+			var approve_button = owner._add_button("✓ تأیید درخواست", owner, "resolve_private_request", [request_id, true])
+			approve_button.name = "SocietyRequestApprove_%d" % request_id
+			var reject_button = owner._add_button("رد درخواست", owner, "resolve_private_request", [request_id, false])
+			reject_button.name = "SocietyRequestReject_%d" % request_id
+
+	owner._add_label("سیاست‌های بخش خصوصی", 18)
+	owner._add_label("نرخ مالیات کسب‌وکارها: %d٪" % int(civic.get("tax_rate", 8)), 15)
+	var tax_down = owner._add_button("− کاهش نرخ مالیات", owner, "adjust_society_business_tax", [-1])
+	tax_down.name = "SocietyBusinessTaxDecrease"
+	var tax_up = owner._add_button("+ افزایش نرخ مالیات", owner, "adjust_society_business_tax", [1])
+	tax_up.name = "SocietyBusinessTaxIncrease"
+	owner._add_label("هزینه مجوز: %d سکه" % int(civic.get("permit_fee", 50)), 15)
+	var permit_down = owner._add_button("− کاهش هزینه مجوز", owner, "adjust_society_permit_fee", [-25])
+	permit_down.name = "SocietyPermitFeeDecrease"
+	var permit_up = owner._add_button("+ افزایش هزینه مجوز", owner, "adjust_society_permit_fee", [25])
+	permit_up.name = "SocietyPermitFeeIncrease"
+	owner._add_label("قیمت هر قطعه زمین خصوصی: %d سکه" % int(civic.get("private_land_price", 300)), 15)
+	var land_down = owner._add_button("− کاهش قیمت زمین خصوصی", owner, "adjust_society_private_land_price", [-50])
+	land_down.name = "SocietyPrivateLandPriceDecrease"
+	var land_up = owner._add_button("+ افزایش قیمت زمین خصوصی", owner, "adjust_society_private_land_price", [50])
+	land_up.name = "SocietyPrivateLandPriceIncrease"
 
 	owner._add_button("📦 مشاهده بازار و تجارت", owner, "show_page", ["commerce"])
 	owner._add_button("📋 مشاهده گزارش‌های شهر", owner, "show_page", ["report"])
