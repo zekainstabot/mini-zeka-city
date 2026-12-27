@@ -3259,7 +3259,10 @@ func show_page(page):
 	if page == "missions" and not bool(game.state.get("tutorial_missions_intro_seen", false)):
 		game.state["tutorial_missions_intro_seen"] = true
 		game.save_game()
-	var civic_page_locked = page in ["municipality", "private_economy"] and not game.has_municipal_hall()
+	# Keep legacy destinations, but route citizen/private-economy screens into the aggregate Society section.
+	if page in ["citizens", "private_economy"]:
+		page = "society"
+	var civic_page_locked = page == "municipality" and not game.has_municipal_hall()
 	if civic_page_locked:
 		page = "home"
 	if not suppress_page_history and current_page != page:
