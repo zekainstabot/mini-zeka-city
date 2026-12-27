@@ -12,6 +12,7 @@ const CityReportPage = preload("res://scripts/CityReportPage.gd")
 const BankPage = preload("res://scripts/BankPage.gd")
 const MunicipalityPage = preload("res://scripts/MunicipalityPage.gd")
 const PrivateEconomyPage = preload("res://scripts/PrivateEconomyPage.gd")
+const SocietyPage = preload("res://scripts/SocietyPage.gd")
 const CommercePage = preload("res://scripts/CommercePage.gd")
 const TransportPage = preload("res://scripts/TransportPage.gd")
 const HomePage = preload("res://scripts/HomePage.gd")
@@ -153,6 +154,20 @@ func _center_existing_button_texts(node):
 	for child in node.get_children():
 		_center_existing_button_texts(child)
 
+static func _get_horizontal_swipe_target(page, swipe_delta):
+	if absf(float(swipe_delta)) <= 90.0:
+		return ""
+	if float(swipe_delta) > 90.0:
+		match str(page):
+			"home": return "map"
+			"society": return "home"
+			_: return ""
+	match str(page):
+		"map": return "home"
+		"home": return "society"
+		_: return ""
+
+
 func _input(event):
 	if game != null:
 		var meaningful_input = false
@@ -185,11 +200,9 @@ func _input(event):
 		else:
 			if touch_scroll_active and touch_scroll_dragging and touch_scroll_axis == "horizontal":
 				var swipe_delta = event.position.x - touch_scroll_start.x
-							# Open the map when the finger moves right; return home when it moves left.
-				if swipe_delta > 90.0 and current_page != "map":
-					show_page("map")
-				elif swipe_delta < -90.0 and current_page == "map":
-					show_page("home")
+				var swipe_target = _get_horizontal_swipe_target(current_page, swipe_delta)
+				if swipe_target != "":
+					show_page(swipe_target)
 			touch_scroll_active = false
 			touch_scroll_dragging = false
 			touch_scroll_axis = ""
@@ -3223,7 +3236,11 @@ func _style_progress_missions_tab(button, selected):
 		button.add_theme_color_override(color_name, Color("#ffffff"))
 
 func _on_navigation_pressed(page, button, title):
-	var civic_page_locked = page in ["municipality", "private_economy"] and not game.has_municipal_hall()
+	# The Society section now owns aggregate private-economy and citizen-life views.
+	# Legacy destinations are redirected so individual citizen/business lists stay out of navigation.
+	if page in ["citizens", "private_economy"]:
+		page = "society"
+	var civic_page_locked = page == "municipality" and not game.has_municipal_hall()
 	button.text = PersianText.reshaper(str(title) + (" 🔒" if civic_page_locked else ""))
 	if civic_page_locked:
 		_show_message("برای باز شدن این بخش، ابتدا ساختمان شهرداری را بساز و ساخت آن را کامل کن.")
@@ -3285,6 +3302,8 @@ func show_page(page):
 			HomePage.build(self, s)
 		"map":
 			MapPage.build(self, s)
+		"society":
+			SocietyPage.build(self, s)
 		"buildings":
 			BuildingsPage.build(self, s)
 		"citizens":
@@ -3865,6 +3884,11 @@ func resolve_civic_request(request_id, approved):
 func resolve_private_request(request_id, approved):
 	var result = game.resolve_civic_request(request_id, approved)
 	show_page("private_economy")
+	_show_message(result.message)
+
+func set_private_request_mode(mode):
+	var result = game.set_private_request_mode(mode)
+	show_page("society")
 	_show_message(result.message)
 
 func _add_policy_slider(title, current_value, minimum_value, maximum_value, step_value, method_name, unit_text):
