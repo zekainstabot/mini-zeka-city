@@ -65,8 +65,9 @@ func _run_tests():
 	assert(main.content.find_child("SocietyAggregateOnlyNotice", true, false) is Label, "Society must explain that it displays aggregate data only")
 	assert(main.content.find_child("SocietyRecruitmentMode", true, false) is Button, "Society recruitment management control is missing")
 	assert(main.content.find_child("SocietyPrivateRequestMode", true, false) is Button, "Society private-economy management control is missing")
-	assert(main.content.find_child("SocietyBusinessTaxIncrease", true, false) is Button, "Society business-tax management control is missing")
-	assert(main.content.find_child("SocietyBusinessTaxIncrease", true, false).disabled, "Private-economy policy controls must remain locked until the municipal hall is built")
+	var society_tax_button = main.content.find_child("SocietyBusinessTaxIncrease", true, false)
+	assert(society_tax_button is Button, "Society business-tax management control is missing")
+	assert((society_tax_button as Button).disabled, "Private-economy policy controls must remain locked until the municipal hall is built")
 	main.game.state["private_request_mode"] = "manual"
 	main.game.state["business_requests"] = [{"id":777,"citizen_id":1234,"type":"permit","day":3,"amount":250,"title":"مجوز آزمایشی"}]
 	main.show_page("society")
