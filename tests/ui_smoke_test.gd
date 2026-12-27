@@ -65,6 +65,15 @@ func _run_tests():
 	assert(main.content.find_child("SocietyAggregateOnlyNotice", true, false) is Label, "Society must explain that it displays aggregate data only")
 	assert(main.content.find_child("SocietyRecruitmentMode", true, false) is Button, "Society recruitment management control is missing")
 	assert(main.content.find_child("SocietyPrivateRequestMode", true, false) is Button, "Society private-economy management control is missing")
+	assert(main.content.find_child("SocietyBusinessTaxIncrease", true, false) is Button, "Society business-tax management control is missing")
+	assert(main.content.find_child("SocietyBusinessTaxIncrease", true, false).disabled, "Private-economy policy controls must remain locked until the municipal hall is built")
+	main.game.state["private_request_mode"] = "manual"
+	main.game.state["business_requests"] = [{"id":777,"citizen_id":1234,"type":"permit","day":3,"amount":250,"title":"مجوز آزمایشی"}]
+	main.show_page("society")
+	assert(main.content.find_child("SocietyRequestApprove_777", true, false) is Button, "Manual private-economy requests must be reviewable from Society")
+	assert(main.content.find_child("SocietyRequestReject_777", true, false) is Button, "Manual private-economy requests must be rejectable from Society")
+	main.game.state["private_request_mode"] = "auto"
+	main.game.state["business_requests"] = []
 	main.show_page("citizens")
 	assert(main.current_page == "society", "Legacy Citizens destination must redirect to aggregate Society")
 	main.show_page("private_economy")
