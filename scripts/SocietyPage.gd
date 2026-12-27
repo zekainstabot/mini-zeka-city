@@ -120,21 +120,30 @@ static func build(owner, s):
 			reject_button.name = "SocietyRequestReject_%d" % request_id
 
 	owner._add_label("سیاست‌های بخش خصوصی", 18)
+	var policies_unlocked = game.has_municipal_hall()
+	if not policies_unlocked:
+		owner._add_label("برای تغییر مالیات و قیمت‌گذاری، ابتدا ساختمان شهرداری را بساز و تکمیل کن.", 14)
 	owner._add_label("نرخ مالیات کسب‌وکارها: %d٪" % int(civic.get("tax_rate", 8)), 15)
 	var tax_down = owner._add_button("− کاهش نرخ مالیات", owner, "adjust_society_business_tax", [-1])
 	tax_down.name = "SocietyBusinessTaxDecrease"
+	tax_down.disabled = not policies_unlocked
 	var tax_up = owner._add_button("+ افزایش نرخ مالیات", owner, "adjust_society_business_tax", [1])
 	tax_up.name = "SocietyBusinessTaxIncrease"
+	tax_up.disabled = not policies_unlocked
 	owner._add_label("هزینه مجوز: %d سکه" % int(civic.get("permit_fee", 50)), 15)
 	var permit_down = owner._add_button("− کاهش هزینه مجوز", owner, "adjust_society_permit_fee", [-25])
 	permit_down.name = "SocietyPermitFeeDecrease"
+	permit_down.disabled = not policies_unlocked
 	var permit_up = owner._add_button("+ افزایش هزینه مجوز", owner, "adjust_society_permit_fee", [25])
 	permit_up.name = "SocietyPermitFeeIncrease"
+	permit_up.disabled = not policies_unlocked
 	owner._add_label("قیمت هر قطعه زمین خصوصی: %d سکه" % int(civic.get("private_land_price", 300)), 15)
 	var land_down = owner._add_button("− کاهش قیمت زمین خصوصی", owner, "adjust_society_private_land_price", [-50])
 	land_down.name = "SocietyPrivateLandPriceDecrease"
+	land_down.disabled = not policies_unlocked
 	var land_up = owner._add_button("+ افزایش قیمت زمین خصوصی", owner, "adjust_society_private_land_price", [50])
 	land_up.name = "SocietyPrivateLandPriceIncrease"
+	land_up.disabled = not policies_unlocked
 
 	owner._add_button("📦 مشاهده بازار و تجارت", owner, "show_page", ["commerce"])
 	owner._add_button("📋 مشاهده گزارش‌های شهر", owner, "show_page", ["report"])
