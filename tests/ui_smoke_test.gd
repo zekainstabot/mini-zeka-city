@@ -47,8 +47,28 @@ func _run_tests():
 	var navigation_grid = main_layout.get_node("MainNavigationGrid")
 	assert(navigation_grid.get_combined_minimum_size().x <= main_layout.size.x + 1.0)
 	assert(main.ui_font is Font)
+	# The three primary sections are ordered Map -> My City -> Society.
+	# A horizontal swipe may move only one adjacent section at a time.
+	assert(main._get_horizontal_swipe_target("map", -120.0) == "home", "Swiping left from Map must open My City")
+	assert(main._get_horizontal_swipe_target("home", -120.0) == "society", "Swiping left from My City must open Society")
+	assert(main._get_horizontal_swipe_target("society", 120.0) == "home", "Swiping right from Society must return to My City")
+	assert(main._get_horizontal_swipe_target("home", 120.0) == "map", "Swiping right from My City must open Map")
+	assert(main._get_horizontal_swipe_target("map", 120.0) == "", "Map must not swipe directly to Society")
+	assert(main._get_horizontal_swipe_target("society", -120.0) == "", "Society must not swipe directly to Map")
+	assert(main._get_horizontal_swipe_target("home", 90.0) == "", "A swipe at the threshold must not change sections")
 	main.game = EngineScript.new()
 	main.game.new_game()
+	main.show_page("society")
+	assert(main.current_page == "society", "Society must be available without requiring individual citizen views")
+	assert(main.content.find_child("SocietyPageTitle", true, false) is Label, "Society page title is missing")
+	assert(main.content.find_child("SocietyAggregateOnlyNotice", true, false) is Label, "Society must explain that it displays aggregate data only")
+	assert(main.content.find_child("SocietyRecruitmentMode", true, false) is Button, "Society recruitment management control is missing")
+	assert(main.content.find_child("SocietyPrivateRequestMode", true, false) is Button, "Society private-economy management control is missing")
+	main.show_page("citizens")
+	assert(main.current_page == "society", "Legacy Citizens destination must redirect to aggregate Society")
+	main.show_page("private_economy")
+	assert(main.current_page == "society", "Legacy Private Economy destination must redirect to aggregate Society")
+	main.show_page("home")
 	# Municipal reputation details must have explicit, reliable close controls
 	# on mobile instead of relying on a native AcceptDialog window.
 	main.show_reputation_details()
@@ -123,10 +143,10 @@ func _run_tests():
 	main._cancel_exit_game()
 	var home_report_action = main.content.find_child("HomeAction_report", true, false)
 	var home_municipality_action = main.content.find_child("HomeAction_municipality", true, false)
-	var home_private_economy_action = main.content.find_child("HomeAction_private_economy", true, false)
+	var home_private_economy_action = main.content.find_child("HomeAction_society", true, false)
 	assert(home_report_action is Button, "Reports and problems action must be available from My City")
 	assert(home_municipality_action is Button, "Municipality and city services action must be available from My City")
-	assert(home_private_economy_action is Button, "Private economy action must be available from My City")
+	assert(home_private_economy_action is Button, "Society and private economy action must be available from My City")
 	for action_name in ["toggle_home_city_details"]:
 		var home_action = main.content.find_child("HomeAction_" + action_name, true, false)
 		assert(home_action is Button, "My City management action %s must use a matching action card" % action_name)
@@ -209,7 +229,7 @@ func _run_tests():
 	assert(main._get_geographic_rank_name(7) == "آبادی بزرگ")
 	assert(main._get_geographic_rank_name(9) == "آبادی بزرگ")
 	assert(main._get_geographic_rank_name(10) == "روستای کوچک")
-	for page in ["home","map","buildings","citizens","bank","municipality","private_economy","commerce","transport","imports","storage","report","missions","progress","ranking","settings","audio","help"]:
+	for page in ["home","map","society","buildings","citizens","bank","municipality","private_economy","commerce","transport","imports","storage","report","missions","progress","ranking","settings","audio","help"]:
 		print("UI TEST: opening page %s" % page)
 		main.show_page(page)
 		if page == "ranking":
