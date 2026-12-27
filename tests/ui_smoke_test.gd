@@ -51,12 +51,12 @@ func _run_tests():
 	# The three primary sections are ordered Map -> My City -> Society.
 	# A horizontal swipe may move only one adjacent section at a time.
 	assert(MainScript._get_horizontal_swipe_target("map", -120.0) == "home", "Swiping left from Map must open My City")
-	assert(main._get_horizontal_swipe_target("home", -120.0) == "society", "Swiping left from My City must open Society")
-	assert(main._get_horizontal_swipe_target("society", 120.0) == "home", "Swiping right from Society must return to My City")
-	assert(main._get_horizontal_swipe_target("home", 120.0) == "map", "Swiping right from My City must open Map")
-	assert(main._get_horizontal_swipe_target("map", 120.0) == "", "Map must not swipe directly to Society")
-	assert(main._get_horizontal_swipe_target("society", -120.0) == "", "Society must not swipe directly to Map")
-	assert(main._get_horizontal_swipe_target("home", 90.0) == "", "A swipe at the threshold must not change sections")
+	assert(MainScript._get_horizontal_swipe_target("home", -120.0) == "society", "Swiping left from My City must open Society")
+	assert(MainScript._get_horizontal_swipe_target("society", 120.0) == "home", "Swiping right from Society must return to My City")
+	assert(MainScript._get_horizontal_swipe_target("home", 120.0) == "map", "Swiping right from My City must open Map")
+	assert(MainScript._get_horizontal_swipe_target("map", 120.0) == "", "Map must not swipe directly to Society")
+	assert(MainScript._get_horizontal_swipe_target("society", -120.0) == "", "Society must not swipe directly to Map")
+	assert(MainScript._get_horizontal_swipe_target("home", 90.0) == "", "A swipe at the threshold must not change sections")
 	main.game = EngineScript.new()
 	main.game.new_game()
 	main.show_page("society")
