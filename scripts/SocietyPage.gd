@@ -11,8 +11,10 @@ static func build(owner, s):
 	if typeof(household) != TYPE_DICTIONARY:
 		household = {}
 
-	owner._add_label("👥 جامعه و اقتصاد خصوصی", 24)
-	owner._add_label("نمای کلی زندگی شهروندان، وضعیت معیشت و عملکرد بخش خصوصی؛ اطلاعات در این صفحه فقط به‌صورت آمار تجمیعی نمایش داده می‌شود.", 15)
+	var page_title = owner._add_label("👥 جامعه و اقتصاد خصوصی", 24)
+	page_title.name = "SocietyPageTitle"
+	var aggregate_notice = owner._add_label("نمای کلی زندگی شهروندان، وضعیت معیشت و عملکرد بخش خصوصی؛ اطلاعات در این صفحه فقط به‌صورت آمار تجمیعی نمایش داده می‌شود.", 15)
+	aggregate_notice.name = "SocietyAggregateOnlyNotice"
 
 	owner._add_label("📊 جمعیت و بازار کار", 20)
 	owner._add_label("جمعیت کل: %d نفر" % int(s.get("population", 0)), 18)
@@ -94,12 +96,14 @@ static func build(owner, s):
 	var next_recruitment_mode = "manual" if recruitment_mode == "auto" else "auto"
 	var recruitment_label = "جذب شهروند: خودکار ✓" if recruitment_mode == "auto" else "جذب شهروند: دستی"
 	var recruitment_button = owner._add_button(recruitment_label, owner, "set_recruitment_mode", [next_recruitment_mode])
+	recruitment_button.name = "SocietyRecruitmentMode"
 	recruitment_button.custom_minimum_size = Vector2(0, 48)
 
 	var request_mode = str(civic.get("request_mode", "auto"))
 	var next_request_mode = "manual" if request_mode == "auto" else "auto"
 	var request_mode_label = "رسیدگی به درخواست‌های بخش خصوصی: خودکار ✓" if request_mode == "auto" else "رسیدگی به درخواست‌های بخش خصوصی: دستی"
 	var request_button = owner._add_button(request_mode_label, owner, "set_private_request_mode", [next_request_mode])
+	request_button.name = "SocietyPrivateRequestMode"
 	request_button.custom_minimum_size = Vector2(0, 48)
 	owner._add_label("در حالت خودکار، سیستم درخواست‌های اقتصادی را با توجه به توان مالی و نیاز شهر بررسی می‌کند. در حالت دستی، درخواست‌ها برای رسیدگی باقی می‌مانند.", 14)
 
